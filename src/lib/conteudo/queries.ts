@@ -2,6 +2,8 @@ import config from '@payload-config'
 import { cacheLife, cacheTag } from 'next/cache'
 import { getPayload } from 'payload'
 
+import { normalizarUrlImagem } from './urls'
+
 export const TTL_CONTEUDO_SEGUNDOS = 300
 
 export type ConfiguracaoSitePublica = {
@@ -79,7 +81,7 @@ function normalizarVariante(variante: VariantePayload): VarianteImagemPublica | 
   const url = textoOuNull(variante?.url)
   if (!url) return null
   return {
-    url,
+    url: normalizarUrlImagem(url),
     width: typeof variante?.width === 'number' ? variante.width : null,
     height: typeof variante?.height === 'number' ? variante.height : null,
   }
@@ -94,7 +96,7 @@ function normalizarMidia(doc: DocumentoMidia): MidiaPublica | null {
     id: doc.id,
     alt,
     legenda: textoOuNull(doc.legenda),
-    url,
+    url: normalizarUrlImagem(url),
     width: typeof doc.width === 'number' ? doc.width : null,
     height: typeof doc.height === 'number' ? doc.height : null,
     variantes: {

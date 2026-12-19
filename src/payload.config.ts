@@ -57,7 +57,9 @@ export default buildConfig({
       enabled: Boolean(blobToken),
       token: blobToken,
       collections: {
-        midia: true,
+        // URLs públicas diretas do Blob (aceitas pelo remotePatterns do next/image),
+        // em vez do proxy absoluto {serverURL}/api/midia/file/... .
+        midia: { disablePayloadAccessControl: true },
       },
       // Mantém as colunas do plugin no schema mesmo sem token (dev/CI/testes).
       alwaysInsertFields: true,
