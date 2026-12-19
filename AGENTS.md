@@ -6,7 +6,7 @@ Este arquivo é a fonte de verdade para qualquer agente de IA e para pessoas des
 
 O **Manual do BEM** (Brasileiro Emergente) é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em `https://manualdobem.com.br`. O diferencial é o **Raio-X**: perguntas progressivas montam um manual pessoal, priorizando sobrevivência e direitos antes de poupança e investimento, e funcionam como escudo contra bets, juros abusivos e golpes.
 
-A visão completa de produto está no `README.md` (seção "Documentação de produto"). O repositório está na **Fase 1**; o que ainda não existe está descrito na seção "Fases" do README.
+A visão completa de produto está no `README.md` (seção "Documentação de produto"). A **Fase 1** está concluída e em produção; o próximo trabalho é a **Fase 2** (estado atual e roteiro em `docs/HANDOFF-FASE-2.md`). O que ainda não existe está descrito na seção "Fases" do README.
 
 ## Stack e versões
 
@@ -134,6 +134,7 @@ src/
   lib/
     acesso.ts              # helpers de acesso (admin/editor)
     conteudo/queries.ts    # queries públicas com cache + tags + TTL
+    conteudo/urls.ts       # normalização de URL de imagem para next/image
     revalidacao/           # eventos, segredo (timingSafeEqual), revalidarConteudo
   migrations/              # migrações versionadas do PostgreSQL
   styles/globals.css       # tokens Tailwind 4 e estilos base
@@ -143,6 +144,8 @@ scripts/
   db-migrate.mjs           # wrapper de migrações (env, URL direta, guarda)
   ambiente-migracao.mjs    # guarda APP_ENV x VERCEL_ENV (função pura)
 tests/                     # testes Vitest
+docs/
+  HANDOFF-FASE-2.md        # estado atual e roteiro da Fase 2
 .claude/skills/            # skills: conteudo-cms, raio-x, design-ui, publicar-verificar
 .github/workflows/ci.yml   # lint, typecheck, test, build (Postgres de serviço)
 ```

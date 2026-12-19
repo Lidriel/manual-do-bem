@@ -2,7 +2,7 @@
 
 > **BEM** é um trocadilho para **Brasileiro Emergente**. O Manual do BEM é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em [manualdobem.com.br](https://manualdobem.com.br).
 
-**Estado atual:** Fase 1 — plataforma e corte vertical (Next.js + Payload CMS + Neon + Vercel Blob), publicada em produção na Vercel em `https://manualdobem.com.br`. O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases.
+**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases. Próximo bloco: **Fase 2 — Conteúdo e painel**; o estado atual e o roteiro detalhado estão em [`docs/HANDOFF-FASE-2.md`](docs/HANDOFF-FASE-2.md).
 
 ---
 
@@ -331,8 +331,8 @@ Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (
 
 ## Fases
 
-1. **Fase 1 — Plataforma e corte vertical (atual):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, página pública mínima, CI, README/AGENTS/CLAUDE/skills.
-2. **Fase 2 — Conteúdo e painel (aditiva):** `Topicos` com lista canônica pura, sync e teste de contrato; `Capitulos` com rascunhos, versões, Lexical, blocos, capa, fontes e data de revisão; `PaginaEmergencia`; hooks de revalidação; `/preview` com Draft Mode autenticado e reconferência de sessão; capítulo-exemplo e `docs/GUIA-DE-CONTEUDO.md`.
+1. **Fase 1 — Plataforma e corte vertical (concluída e em produção):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, página pública mínima, CI, README/AGENTS/CLAUDE/skills.
+2. **Fase 2 — Conteúdo e painel (próximo trabalho — ver [`docs/HANDOFF-FASE-2.md`](docs/HANDOFF-FASE-2.md)):** `Topicos` com lista canônica pura, sync e teste de contrato; `Capitulos` com rascunhos, versões, Lexical, blocos, capa, fontes e data de revisão; `PaginaEmergencia`; hooks de revalidação; `/preview` com Draft Mode autenticado e reconferência de sessão; capítulo-exemplo e `docs/GUIA-DE-CONTEUDO.md`.
 3. **Design system, leitura e revisão visual:** layout base, tokens, renderização do capítulo-exemplo e catálogo; revisão visual mobile para fechar o mapa de páginas.
 4. **Raio-X e motor:** perguntas, perfil, regras, armazenamento local com consentimento e testes unitários.
 5. **Experiência personalizada:** páginas aprovadas na revisão visual, `/manual`, progresso, `/emergencia` e `/privacidade`.
@@ -344,6 +344,7 @@ Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (
 ## Documentação para agentes e skills
 
 - [`AGENTS.md`](AGENTS.md): regras invioláveis (Git/PR, privacidade, revalidação, migrações, rascunhos/segurança, tópicos puros, conteúdo, acessibilidade, acesso), comandos, mapa do repositório.
+- [`docs/HANDOFF-FASE-2.md`](docs/HANDOFF-FASE-2.md): estado atual da produção/ambientes e roteiro detalhado para iniciar a Fase 2 em uma janela limpa.
 - `CLAUDE.md`: importa `@AGENTS.md` para o Claude Code.
 - Skills em `.claude/skills/`:
   - `conteudo-cms` — como mexer em coleções, campos, blocos, mídia, tipos e migrações do Payload.
