@@ -1,8 +1,8 @@
 # Manual do BEM
 
-> **BEM** é um trocadilho para **Brasileiro Emergente**. O Manual do BEM é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, que será lançado em [manualdobem.com.br](https://manualdobem.com.br).
+> **BEM** é um trocadilho para **Brasileiro Emergente**. O Manual do BEM é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em [manualdobem.com.br](https://manualdobem.com.br).
 
-**Estado atual:** Fase 1 — plataforma e corte vertical (Next.js + Payload CMS + Neon + Vercel Blob). O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases.
+**Estado atual:** Fase 1 — plataforma e corte vertical (Next.js + Payload CMS + Neon + Vercel Blob), publicada em produção na Vercel em `https://manualdobem.com.br`. O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases.
 
 ---
 
@@ -88,7 +88,7 @@ Leitor (celular) ──▶ Next.js na Vercel ──▶ Neon PostgreSQL (conteúd
 | Aplicação       | Next.js 16 (App Router) + React + TypeScript estrito na Vercel  | Já está no seu stack; páginas públicas renderizadas no servidor/ISR (rápidas e boas para SEO) e painel no mesmo projeto.                                                                                                      |
 | Banco           | Neon (PostgreSQL)                                               | Já é o banco do seu curso. Guarda conteúdo, mídias, usuários e configurações. Dados pessoais do leitor **não** vão para o banco.                                                                                              |
 | CMS e painel    | Payload CMS 3 dentro do Next.js                                 | Painel em `/admin` pronto e bonito, biblioteca de mídia, rascunhos, versões e controle de acesso. Código aberto, sem mensalidade; usa o próprio Next.js e o Neon. Na Fase 2 entra o editor rico (Lexical) com blocos visuais. |
-| Imagens         | Vercel Blob + redimensionamento pelo Payload                    | Upload pelo painel, variantes otimizadas para celular (`miniatura`, `cartao`, `capa`) em WebP, armazenamento fora do repositório.                                                                                             |
+| Imagens         | Vercel Blob + redimensionamento pelo Payload                    | Upload pelo painel, variantes otimizadas para celular (`miniatura`, `cartao`, `capa`) em WebP no Blob público, com URLs diretas aceitas pelo `next/image`; armazenamento fora do repositório.                                   |
 | Estilo          | Tailwind CSS 4 com tokens em CSS variables                      | Mobile-first, tema escuro, contrastes centralizados e componentes consistentes.                                                                                                                                               |
 | Personalização  | Motor de regras em TypeScript, só no navegador (Fase 4)         | Determinístico, testável e transparente ("por que recomendamos isso"), sem custo de IA. Respostas nunca saem do aparelho.                                                                                                     |
 | Dados do leitor | `localStorage` versionado, com consentimento explícito (Fase 4) | Saúde, dívidas, apostas e benefícios ficam só no aparelho. Sem login de leitor e sem risco de vazamento no banco.                                                                                                             |
@@ -104,6 +104,7 @@ Fora do MVP, por decisão consciente: login de leitor, sincronização entre apa
 - Leituras públicas ficam em `src/lib/conteudo/queries.ts`, com `'use cache'`, `cacheTag('site' | 'midia')` e `cacheLife({ stale: 300, revalidate: 300, expire: 600 })` (5 minutos).
 - `revalidateTag` nesta versão exige **dois argumentos**; o endpoint `/revalidar` usa `revalidateTag(tag, { expire: 0 })` e `revalidatePath(path, type?)`.
 - Se o banco estiver indisponível (ex.: build de CI sem banco), as queries logam o erro e devolvem fallback seguro, para o build não quebrar.
+- **URLs de mídia:** o plugin do Vercel Blob usa `disablePayloadAccessControl: true` na coleção `Midia`, gerando URLs públicas diretas (`https://<store>.public.blob.vercel-storage.com/...`), aceitas pelo `remotePatterns` do `next/image`. O helper puro `src/lib/conteudo/urls.ts` (`normalizarUrlImagem`) converte URLs absolutas do próprio site (`SITE_URL`/`VERCEL_URL`) em caminho relativo (`/api/midia/file/...`), cobrindo o fallback local sem `BLOB_READ_WRITE_TOKEN`.
 
 ---
 
@@ -143,7 +144,7 @@ npm run dev
 - Site público: <http://localhost:3000>
 - Painel: <http://localhost:3000/admin>
 - No primeiro acesso ao painel, o Payload permite criar o **primeiro usuário**; ele é forçado a `admin`. Depois disso não há cadastro público — só administradores criam contas.
-- Para testar revalidação local, defina `SITE_URL=http://localhost:3000` no `.env.local` (o helper envia `POST /revalidar` para essa URL).
+- Em produção, `SITE_URL=https://manualdobem.com.br`. Para testar revalidação no servidor local, use temporariamente `SITE_URL=http://localhost:3000` no `.env.local` (o helper envia `POST /revalidar` para essa URL).
 - Sem `BLOB_READ_WRITE_TOKEN`, os uploads são gravados localmente em `./midia` (ignorada pelo Git).
 
 Quality gates:
@@ -177,8 +178,8 @@ Nunca commite valores reais. `.env.example` documenta as chaves sem valores.
 
 - **Production:** `APP_ENV=prod`, `DATABASE_URL` e `DATABASE_URL_DIRECT` da branch Neon `prod`, `PAYLOAD_SECRET`, `REVALIDATE_SECRET`, `SITE_URL=https://manualdobem.com.br`, `BLOB_READ_WRITE_TOKEN`.
 - **Preview:** `APP_ENV=preview`, `DATABASE_URL` e `DATABASE_URL_DIRECT` da branch Neon `preview`, `PAYLOAD_SECRET`, `REVALIDATE_SECRET`, `BLOB_READ_WRITE_TOKEN`. `SITE_URL` pode ficar vazio (usa `VERCEL_URL`) ou apontar para o domínio de preview.
-- **Development / local:** `.env.local` com `APP_ENV=dev`, URL da branch Neon `dev` (ou Postgres local), segredos e `SITE_URL=http://localhost:3000`.
-- O domínio `manualdobem.com.br` é cadastrado no projeto da Vercel e o DNS apontado no Registro.br; `www` deve redirecionar para o domínio principal.
+- **Development / local:** `.env.local` com `APP_ENV=dev`, URL da branch Neon `dev` (ou Postgres local), segredos e `SITE_URL=https://manualdobem.com.br` (use `http://localhost:3000` só ao testar a revalidação no servidor local).
+- O domínio `manualdobem.com.br` é o domínio principal (apex) do projeto `manual-do-bem` na Vercel; o DNS usa os nameservers da Vercel (`ns1.vercel-dns.com`/`ns2.vercel-dns.com`) e `www.manualdobem.com.br` redireciona (308) para o apex.
 
 ### O que configurar no Neon
 

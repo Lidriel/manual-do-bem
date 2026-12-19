@@ -4,7 +4,7 @@ Este arquivo é a fonte de verdade para qualquer agente de IA e para pessoas des
 
 ## Visão do projeto
 
-O **Manual do BEM** (Brasileiro Emergente) é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, com lançamento em `manualdobem.com.br`. O diferencial é o **Raio-X**: perguntas progressivas montam um manual pessoal, priorizando sobrevivência e direitos antes de poupança e investimento, e funcionam como escudo contra bets, juros abusivos e golpes.
+O **Manual do BEM** (Brasileiro Emergente) é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em `https://manualdobem.com.br`. O diferencial é o **Raio-X**: perguntas progressivas montam um manual pessoal, priorizando sobrevivência e direitos antes de poupança e investimento, e funcionam como escudo contra bets, juros abusivos e golpes.
 
 A visão completa de produto está no `README.md` (seção "Documentação de produto"). O repositório está na **Fase 1**; o que ainda não existe está descrito na seção "Fases" do README.
 
@@ -103,7 +103,7 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 
 - **Mobile-first** a partir de 360 px, coluna de leitura única, tema escuro como padrão.
 - Tokens em `src/styles/globals.css` (`@theme`); contrastes WCAG AA, alvos de toque ≥ 44 px, texto base 16–18 px, foco visível e navegação por teclado.
-- Fontes do sistema; ícones SVG inline; imagens otimizadas com `next/image`.
+- Fontes do sistema; ícones SVG inline; imagens otimizadas com `next/image`. A mídia pública vai direto do Vercel Blob público (`disablePayloadAccessControl: true` em `Midia`) e URLs absolutas do próprio site (`SITE_URL`/`VERCEL_URL`) são normalizadas para caminho relativo por `src/lib/conteudo/urls.ts` (o `next/image` só aceita caminhos relativos em `localPatterns`).
 - **`alt` é obrigatório em toda mídia**; não é possível enviar imagem sem texto alternativo, nem pelo painel nem pela API.
 - Conteúdo escaneável: parágrafos curtos, listas, blocos de ação.
 
