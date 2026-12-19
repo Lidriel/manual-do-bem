@@ -1,0 +1,159 @@
+# AGENTS.md — Manual do BEM
+
+Este arquivo é a fonte de verdade para qualquer agente de IA e para pessoas desenvolvedoras do repositório. Leia antes de alterar código, schema, documentação ou configuração.
+
+## Visão do projeto
+
+O **Manual do BEM** (Brasileiro Emergente) é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, com lançamento em `manualdobem.com.br`. O diferencial é o **Raio-X**: perguntas progressivas montam um manual pessoal, priorizando sobrevivência e direitos antes de poupança e investimento, e funcionam como escudo contra bets, juros abusivos e golpes.
+
+A visão completa de produto está no `README.md` (seção "Documentação de produto"). O repositório está na **Fase 1**; o que ainda não existe está descrito na seção "Fases" do README.
+
+## Stack e versões
+
+- Next.js **16.5.3** (App Router, `cacheComponents: true`, `partialPrefetching: true`), React 19, TypeScript estrito.
+- Tailwind CSS 4 (via `@tailwindcss/turbopack`).
+- Payload CMS **3** (`@payloadcms/next`, `@payloadcms/db-postgres`, `@payloadcms/storage-vercel-blob`) em `/admin` e `/api`.
+- Neon PostgreSQL (pooled em runtime, conexão direta em migrações) e Vercel Blob.
+- Vitest, ESLint, Prettier, GitHub Actions e Vercel.
+- Node **>= 24** (`.nvmrc` = 24; prefira Node 24 LTS).
+
+> Este Next.js pode ter mudanças em relação ao que você conhece. Antes de escrever código, leia o guia relevante em `node_modules/next/dist/docs/`. Em especial: `revalidateTag` nesta versão exige **dois argumentos** (`revalidateTag(tag, { expire: 0 })`).
+
+## Comandos
+
+```bash
+npm run dev                 # servidor de desenvolvimento (site + /admin)
+npm run build               # build de produção
+npm run lint                # ESLint
+npm run typecheck           # TypeScript estrito (tsc --noEmit)
+npm test                    # Vitest
+npm run format              # Prettier (corrige)
+npm run format:check        # Prettier (verifica)
+npm run generate:types      # regenera src/payload-types.ts
+npm run generate:importmap  # regenera src/app/(payload)/admin/importMap.js
+npm run db:migrate:create -- <nome>  # cria migração (somente APP_ENV=dev)
+npm run db:migrate          # aplica migrações pendentes
+npm run db:migrate:status   # mostra status das migrações
+```
+
+Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` (o build pode rodar sem banco; as queries públicas têm fallback seguro).
+
+## Regras invioláveis
+
+### 1. Git e PR (obrigatória)
+
+- **Nunca faça `git push` para `main` nem abra/mescle PRs automaticamente.**
+- Trabalhe sempre em uma branch própria (ex.: `feat/fase-1-plataforma`) e faça commits locais limpos.
+- O mantenedor revisa o diff, dá push, abre o PR e aprova manualmente depois que os validadores do GitHub Actions passarem. Não crie `git remote` nem tente publicar nada.
+- Não commite arquivos `.env*`, credenciais, dumps ou dados pessoais. Só `.env.example` (sem valores) é versionado.
+
+### 2. Privacidade e dados sensíveis
+
+- Respostas do Raio-X e progresso do leitor ficam **somente no aparelho** (`localStorage` versionado, com consentimento explícito). Nunca enviar respostas ao servidor, ao Neon, a logs ou a analytics.
+- Não gravar dados sensíveis (saúde, dívidas, apostas, benefícios, situação financeira) em banco, logs ou ferramentas de terceiros.
+- Sem login de leitor e sem pixels/scripts de terceiros. Analytics, se houver, deve ser sem cookies e apenas agregado.
+- Segredos somente em variáveis de ambiente. Nunca hardcode tokens, senhas ou segredos reais; `.env.example` sempre sem valores.
+
+### 3. Revalidação de cache sem deploy
+
+- Toda leitura pública passa por `src/lib/conteudo/queries.ts`, com `'use cache'`, `cacheTag(...)` e TTL de segurança de 5 minutos (`cacheLife({ stale: 300, revalidate: 300, expire: 600 })`).
+- Hooks (`afterChange`/`afterDelete`) **nunca** chamam `revalidatePath`/`revalidateTag` diretamente. Chamam `revalidarConteudo('evento')` (`src/lib/revalidacao/revalidar.ts`), que faz `POST /revalidar` no próprio deployment com `REVALIDATE_SECRET`, timeout curto (~3 s) e erro apenas logado (nunca lança, nunca desfaz o salvamento).
+- O endpoint fica em `src/app/revalidar/route.ts`, **fora de `/api`** (para não colidir com o catch-all do Payload) e não pode ser bloqueado por headers/middleware do `next.config.ts`.
+- O endpoint aceita **apenas eventos conhecidos** (hoje `site` e `midia`; novos eventos entram no mapa fixo `src/lib/revalidacao/eventos.ts`). O corpo é validado com Zod estrito (`{ evento }` apenas); tags e paths vêm sempre de um mapa fixo do servidor — nunca aceite tags/paths/tags arbitrárias do cliente.
+- O segredo é comparado com `segredoConfere` (`sha256` nos dois lados + `timingSafeEqual`), segura para tamanhos diferentes. Nunca logar o segredo.
+- Use a assinatura do Next 16.5.3: `revalidateTag(tag, { expire: 0 })` junto com `revalidatePath(path, type?)`. `expire` deve ser maior que `revalidate` na configuração de cache.
+- Eventos atuais: `site` → tag `site`, `revalidatePath('/', 'layout')`; `midia` → tag `midia`, `revalidatePath('/')`.
+- Mapa aprovado para as próximas fases (implementar junto com as coleções correspondentes):
+  - Capítulo publicado/editado/despublicado/excluído/renomeado → tags `capitulos`, `capitulo:<slug>` (+ antigo) e paths `/`, `/manual`, `/capitulos`, `/capitulos/<slug>` (+ antigo).
+  - `PaginaEmergencia` → tag `emergencia` e paths `/emergencia`, `/`, `/manual`.
+  - Tópico → tags `topicos`, `capitulos` e catálogos.
+- Rascunho salvo **não** revalida. Revalidar somente quando `doc._status === 'published' || previousDoc?._status === 'published'`; exclusão só revalida se o documento era publicado. `context.skipRevalidate` desliga a revalidação em seeds/cargas.
+
+### 4. Migrações e Neon
+
+- `push: false` **sempre** no `postgresAdapter`. O schema muda apenas por migrações versionadas em `src/migrations`, criadas com `payload migrate:create` (via `npm run db:migrate:create`), revisadas e commitadas.
+- Nunca editar uma migração já aplicada. Mudanças destrutivas em dois deploys: **expandir → contrair** (manter compatibilidade com a versão anterior).
+- Branches Neon: `prod` (Vercel Production), `preview` (Vercel Preview) e `dev` (local). CI usa banco efêmero/serviço de teste, nunca produção.
+- `DATABASE_URL` (pooled) é o runtime; `DATABASE_URL_DIRECT` (sem pool) é usado só por migrações/scripts (`scripts/db-migrate.mjs`).
+- Migrações rodam localmente contra `dev`; no `vercel-build` (antes do `next build`) para preview/produção com guarda `APP_ENV` × `VERCEL_ENV` (`scripts/ambiente-migracao.mjs`); falhou a migração, falhou o deploy e a versão anterior continua. Snapshot/branch antes de migração destrutiva.
+- A branch Neon `preview` é compartilhada por enquanto (projeto solo). Se houver concorrência entre previews, use a contingência do README (branch por preview ou mover migrações para fora do build).
+- Sempre rode `npm run generate:types` e `npm run generate:importmap` após mudar coleções, globais ou campos; commite `src/payload-types.ts` e `importMap.js`.
+
+### 5. Rascunhos e pré-visualização (regras para as fases seguintes)
+
+- Leitura pública sempre com `draft: false`, `overrideAccess: false` e `_status = published`. Só isso entra em cache, `generateStaticParams`, sitemap e metadados.
+- Pré-visualização (`/preview?slug=...`) só habilita Draft Mode após `payload.auth({ headers })` confirmar sessão staff; caso contrário, 404. A página só consulta rascunho se `draftMode().isEnabled` **e** a sessão staff for reconfirmada no servidor, com `draft: true`, `overrideAccess: false`, `user`, sem cache, `no-store` e `noindex`. `/preview/sair` desabilita.
+- Nunca confiar apenas no cookie de Draft Mode ou em segredo de URL. Versões (`readVersions`) só para staff.
+
+### 6. Raio-X e tópicos
+
+- `src/lib/raio-x/topicos.ts`, quando criado na Fase 2, é **100% puro**: sem `fs`, sem `payload`, sem variáveis de ambiente. É a única fonte dos slugs (`TOPICOS as const` + tipo `TopicoSlug`).
+- O motor de recomendação é uma função pura no navegador; o servidor entrega só o catálogo público de capítulos publicados. Tópico sem capítulo publicado não gera indicação; slug desconhecido no catálogo é ignorado; existe trilha geral de fallback.
+- No CMS, `Topicos.slug` é imutável e não se cria/apaga tópico pelo admin; apenas nome/descrição são editáveis, sincronizados por script idempotente. Teste de contrato compara o banco com `TOPICOS`.
+- Qualquer sinal de emergência tem prioridade absoluta (alerta com canais oficiais + capítulo de socorro no topo), independente das demais respostas.
+
+### 7. Conteúdo, tom e direitos
+
+- Todo conteúdo educativo precisa de fontes oficiais e data de revisão visíveis.
+- Sem promessas de enriquecimento, sem julgamento moral, tom respeitoso e acolhedor.
+- O site deixa claro que é conteúdo educativo e não substitui CRAS, Defensoria, Procon, serviços de saúde ou emergência.
+- A pessoa escritora não é técnica: o painel `/admin` deve ser simples e bonito; ela não deve precisar de GitHub, terminal ou código.
+
+### 8. Interface e acessibilidade
+
+- **Mobile-first** a partir de 360 px, coluna de leitura única, tema escuro como padrão.
+- Tokens em `src/styles/globals.css` (`@theme`); contrastes WCAG AA, alvos de toque ≥ 44 px, texto base 16–18 px, foco visível e navegação por teclado.
+- Fontes do sistema; ícones SVG inline; imagens otimizadas com `next/image`.
+- **`alt` é obrigatório em toda mídia**; não é possível enviar imagem sem texto alternativo, nem pelo painel nem pela API.
+- Conteúdo escaneável: parágrafos curtos, listas, blocos de ação.
+
+### 9. Acesso e segurança
+
+- Coleção `Usuarios`: papéis `admin` e `editor`, **sem cadastro público**. Só existe criação do primeiro admin quando não há nenhum usuário; depois, apenas admin cria/edita/exclui usuários. Editor só vê o próprio usuário e não altera `papel`.
+- Helpers de acesso ficam em `src/lib/acesso.ts` e devem ser reutilizados (não duplicar regras nas coleções).
+- `Midia`: leitura pública; escrita apenas para staff. `ConfiguracoesSite`: leitura pública, alteração apenas para `admin` (editor não mexe em configurações nem em usuários).
+- Uploads só de imagens (`jpeg`, `png`, `webp`, `avif`), sem SVG. Variantes finais: `miniatura` (320), `cartao` (640), `capa` (1200), geradas em WebP.
+- Headers de segurança em `next.config.ts` não podem bloquear `/revalidar`.
+- Payload: `telemetry: false`.
+
+### 10. Documentação viva
+
+- Toda mudança de arquitetura, schema, regra ou fluxo atualiza `README.md`, este `AGENTS.md` e a skill correspondente em `.claude/skills/` no mesmo trabalho.
+- Mantenha o `README.md` em português claro, com comandos copiáveis.
+
+## Mapa do repositório
+
+```text
+src/
+  app/
+    (frontend)/            # páginas públicas (layout e página inicial mínima)
+    (payload)/             # /admin, /api do Payload e GraphQL
+    revalidar/route.ts     # POST /revalidar (fora de /api)
+  collections/             # Usuarios, Midia
+  globals/                 # ConfiguracoesSite
+  lib/
+    acesso.ts              # helpers de acesso (admin/editor)
+    conteudo/queries.ts    # queries públicas com cache + tags + TTL
+    revalidacao/           # eventos, segredo (timingSafeEqual), revalidarConteudo
+  migrations/              # migrações versionadas do PostgreSQL
+  styles/globals.css       # tokens Tailwind 4 e estilos base
+  payload.config.ts        # config do Payload (push: false, Blob)
+  payload-types.ts         # tipos gerados (não editar à mão)
+scripts/
+  db-migrate.mjs           # wrapper de migrações (env, URL direta, guarda)
+  ambiente-migracao.mjs    # guarda APP_ENV x VERCEL_ENV (função pura)
+tests/                     # testes Vitest
+.claude/skills/            # skills: conteudo-cms, raio-x, design-ui, publicar-verificar
+.github/workflows/ci.yml   # lint, typecheck, test, build (Postgres de serviço)
+```
+
+## Skills disponíveis
+
+- `.claude/skills/conteudo-cms/SKILL.md` — coleções, campos, blocos, mídia, tipos e migrações no Payload.
+- `.claude/skills/raio-x/SKILL.md` — perfil, perguntas, tópicos, motor de regras e privacidade.
+- `.claude/skills/design-ui/SKILL.md` — tokens, componentes mobile-first, tema escuro e acessibilidade.
+- `.claude/skills/publicar-verificar/SKILL.md` — checklist de deploy, migrações no Neon, variáveis na Vercel e verificação do preview.
+
+## Lembretes do Next.js
+
+- O bloco "This is NOT the Next.js you know" e os avisos de upgrade emitidos por `next dev`/`next build` são gerados pelo `experimental.agentUpgrade` e re-adicionados pelo `next dev`; não os remova sem necessidade. Siga os avisos de upgrade respeitando decisões do mantenedor.

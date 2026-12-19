@@ -1,0 +1,54 @@
+{
+  "name": "manual-do-bem",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Manual do BEM — livro interativo e adaptativo de educação socioeconômica e financeira.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "vercel-build": "node scripts/db-migrate.mjs migrate && next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "payload": "payload",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap",
+    "db:migrate": "node scripts/db-migrate.mjs migrate",
+    "db:migrate:create": "node scripts/db-migrate.mjs migrate:create",
+    "db:migrate:status": "node scripts/db-migrate.mjs migrate:status"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "^3.97.0",
+    "@payloadcms/next": "^3.97.0",
+    "@payloadcms/storage-vercel-blob": "^3.97.0",
+    "graphql": "^16.15.0",
+    "next": "16.5.3",
+    "payload": "^3.97.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "prettier": "^3.10.3",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}
