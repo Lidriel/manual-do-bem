@@ -6,7 +6,7 @@ Este arquivo é a fonte de verdade para qualquer agente de IA e para pessoas des
 
 O **Manual do BEM** (Brasileiro Emergente) é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em `https://manualdobem.com.br`. O diferencial é o **Raio-X**: perguntas progressivas montam um manual pessoal, priorizando sobrevivência e direitos antes de poupança e investimento, e funcionam como escudo contra bets, juros abusivos e golpes.
 
-A visão completa de produto está no `README.md` (seção "Documentação de produto"). A **Fase 1** está concluída e em produção; o roteiro oficial das próximas fases está em `docs/ROADMAP.md` e o estado dos ambientes em `docs/HANDOFF.md`. O próximo trabalho é a **Fase 2 — Laboratório visual e ferramentas**: visual e ferramentas do produto primeiro, com dados fictícios, depois CMS mínimo e só então operação de conteúdo completa e endurecimento. O que ainda não existe está descrito em `docs/ROADMAP.md`.
+A visão completa de produto está no `README.md` (seção "Documentação de produto"). A **Fase 1** está concluída e em produção; o roteiro oficial das próximas fases está em `docs/ROADMAP.md` e o estado dos ambientes em `docs/HANDOFF.md`. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` e seu mapa de telas, inventário do MVP e fluxo de verificação estão em `docs/DIRECAO-VISUAL.md`; aguarda validação visual do mantenedor antes da Fase 3. O que ainda não existe está descrito em `docs/ROADMAP.md`.
 
 ## Stack e versões
 
@@ -129,17 +129,19 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 src/
   app/
     (frontend)/            # páginas públicas (layout e página inicial mínima)
-    (frontend)/laboratorio/  # laboratório visual (criar na Fase 2; 404 em produção)
+    (frontend)/laboratorio/  # laboratório visual e de ferramentas (404 em produção)
     (payload)/             # /admin, /api do Payload e GraphQL
     revalidar/route.ts     # POST /revalidar (fora de /api)
-  components/              # componentes reutilizáveis (criar nas Fases 2–3)
+  components/              # kit inicial: estrutura, ui, conteúdo e raio-x (Fases 2–4)
   conteudo-demo/           # dados fictícios, importados só pelo laboratório (Fases 2–3)
   collections/             # Usuarios, Midia
   globals/                 # ConfiguracoesSite
   lib/
     acesso.ts              # helpers de acesso (admin/editor)
     conteudo/queries.ts    # queries públicas com cache + tags + TTL
+    conteudo/tipos.ts      # tipos públicos de conteúdo (sem Payload)
     conteudo/urls.ts       # normalização de URL de imagem para next/image
+    laboratorio/disponivel.ts  # guarda pura do laboratório (APP_ENV=prod → 404)
     revalidacao/           # eventos, segredo (timingSafeEqual), revalidarConteudo
   migrations/              # migrações versionadas do PostgreSQL
   styles/globals.css       # tokens Tailwind 4 e estilos base
@@ -152,7 +154,7 @@ tests/                     # testes Vitest
 docs/
   ROADMAP.md               # roteiro oficial das fases (vibe coding)
   HANDOFF.md               # estado atual, ambientes e como retomar
-  DIRECAO-VISUAL.md        # direção visual, telas e ferramentas do MVP (criar na Fase 2)
+  DIRECAO-VISUAL.md        # direção visual, telas, ferramentas do MVP e verificação visual
   GUIA-DE-CONTEUDO.md      # guia da pessoa escritora (criar na Fase 4)
 .claude/skills/            # skills: conteudo-cms, raio-x, design-ui, publicar-verificar
 .github/workflows/ci.yml   # lint, typecheck, test, build (Postgres de serviço)

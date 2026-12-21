@@ -15,6 +15,7 @@ import {
   PERGUNTA_RAIO_X_DEMO,
 } from '@/conteudo-demo/emergencia'
 import { CAPITULOS_DEMO, RESUMOS_CAPITULOS_DEMO } from '@/conteudo-demo/capitulos'
+import { MAPA_COMPONENTES_DEMO, MAPA_TELAS_DEMO } from '@/conteudo-demo/mapa'
 import { laboratorioDisponivel } from '@/lib/laboratorio/disponivel'
 
 export const metadata: Metadata = {
@@ -64,6 +65,73 @@ export default function LaboratorioPage() {
           </BotaoLink>
         </div>
       </header>
+
+      <section id="mapa" aria-labelledby="titulo-mapa" className="flex scroll-mt-6 flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <Selo>Índice do laboratório</Selo>
+          <h2 id="titulo-mapa" className="font-titulo text-3xl font-semibold text-texto">
+            Mapa do laboratório
+          </h2>
+          <p className="max-w-2xl text-texto-suave">
+            Atalhos para o que já está validável nesta página e para as telas da jornada que serão
+            montadas com dados fictícios na Fase 3. O inventário completo de ferramentas fica em{' '}
+            <code className="font-mono text-sm text-texto">docs/DIRECAO-VISUAL.md</code>.
+          </p>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+          <Cartao className="flex flex-col gap-3">
+            <h3 className="font-titulo text-xl font-semibold text-texto">
+              Componentes nesta página
+            </h3>
+            <ul className="flex list-none flex-col p-0">
+              {MAPA_COMPONENTES_DEMO.map((item) => (
+                <li key={item.rotulo}>
+                  <a
+                    href={item.href}
+                    className="inline-flex min-h-11 items-center text-destaque underline decoration-destaque/50 underline-offset-4 hover:decoration-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+                  >
+                    {item.rotulo}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Cartao>
+
+          <Cartao className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h3 className="font-titulo text-xl font-semibold text-texto">
+                Telas planejadas para a jornada
+              </h3>
+              <p className="text-sm text-texto-suave">
+                Proposta registrada em docs/DIRECAO-VISUAL.md, aguardando validação do mantenedor.
+              </p>
+            </div>
+            <ol className="grid list-none gap-3 p-0 sm:grid-cols-2">
+              {MAPA_TELAS_DEMO.map((tela, indice) => (
+                <li
+                  key={tela.nome}
+                  className="flex flex-col gap-1.5 rounded-controle border border-borda bg-superficie-alta p-3.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-titulo text-lg font-semibold text-texto">
+                      <span
+                        className="mr-1.5 font-sans text-sm text-texto-suave"
+                        aria-hidden="true"
+                      >
+                        {indice + 1}.
+                      </span>
+                      {tela.nome}
+                    </h4>
+                    <Selo>Fase 3</Selo>
+                  </div>
+                  <p className="text-sm leading-relaxed text-texto-suave">{tela.descricao}</p>
+                </li>
+              ))}
+            </ol>
+          </Cartao>
+        </div>
+      </section>
 
       <section
         id="direcao"
@@ -207,7 +275,7 @@ export default function LaboratorioPage() {
           </Cartao>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div id="emergencia" className="flex scroll-mt-6 flex-col gap-3">
           <h3 className="text-sm font-semibold tracking-wide text-texto-suave uppercase">
             Alerta de emergência
           </h3>

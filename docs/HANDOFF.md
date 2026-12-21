@@ -18,7 +18,8 @@
 - Limpeza feita pelo mantenedor: `postgres.txt` apagado e branch remota `feat/teste-preview` removida.
 - Ainda existem as branches `fix/midia-url-publica-blob` (local e remota) e `fix/midia-url-publica-blob` já mesclada; podem ser removidas quando incomodarem.
 - O planejamento antigo (issue #3 e `docs/HANDOFF-FASE-2.md`) foi substituído pelo novo roteiro em `docs/ROADMAP.md` e por issues menores por fatia.
-- **Próximo trabalho:** Fase 2 do novo roteiro — **Laboratório visual e ferramentas**.
+- **Fase 2 implementada localmente em 21/12/2026** (F2.1 e F2.2): rota `/laboratorio` com guarda de produção, dados fictícios isolados, tokens, kit inicial de componentes, `docs/DIRECAO-VISUAL.md` com mapa de telas, inventário do MVP e fluxo de verificação visual. As branches locais (`docs/roadmap-vibe-coding`, `feat/f2.1-laboratorio-visual`, `feat/f2.2-mapa-telas-ferramentas`) aguardam revisão, push e PR do mantenedor.
+- **Próximo trabalho:** validação visual do mantenedor no laboratório e, depois, **Fase 3 — Jornada navegável com dados fictícios** (issues #6–#8).
 
 ## 2. Ambientes e configuração (sem valores secretos)
 
@@ -61,7 +62,8 @@ Nunca coloque segredos, connection strings ou tokens neste repositório, em logs
 - **Revalidação:** `src/lib/revalidacao/revalidar.ts` (`revalidarConteudo`) chama `POST {SITE_URL ou https://VERCEL_URL}/revalidar` com `x-revalidate-secret`, timeout de 3 s, nunca lança nem desfaz o salvamento. `src/app/revalidar/route.ts` fica fora de `/api`, valida segredo com `segredoConfere` (sha256 + `timingSafeEqual`) e corpo com Zod estrito `{ evento }`; tags/paths vêm do mapa fixo `src/lib/revalidacao/eventos.ts`.
 - **Eventos atuais:** apenas `site` (tag `site`, path `/` layout) e `midia` (tag `midia`, path `/`).
 - **Headers/segurança:** `next.config.ts` adiciona headers de segurança sem bloquear `/revalidar`; imagens aceitam `*.public.blob.vercel-storage.com` e `/api/midia/file/**`; Payload com `telemetry: false`; `push: false` no adapter Postgres e migrações em `src/migrations`.
-- **Testes:** 8 arquivos / 38 testes na Fase 1.
+- **Testes:** 9 arquivos / 40 testes (Fase 1 + guarda do laboratório).
+- **Laboratório visual (Fase 2):** `src/app/(frontend)/laboratorio/page.tsx` fora da navegação pública, `noindex/nofollow` e `notFound()` quando `APP_ENV=prod` (guarda pura em `src/lib/laboratorio/disponivel.ts`). Dados fictícios em `src/conteudo-demo/` (capítulos, emergência, mapa) e tipos públicos em `src/lib/conteudo/tipos.ts`. Tokens evoluídos em `src/styles/globals.css`; kit inicial em `src/components/` (estrutura, ui, conteúdo, raio-x). Direção visual, mapa de telas e inventário do MVP em `docs/DIRECAO-VISUAL.md`.
 - **Acessos e documentos:** `AGENTS.md` é a fonte de verdade; `CLAUDE.md` importa `@AGENTS.md`; skills em `.claude/skills/`.
 
 ### Cuidados conhecidos
@@ -81,12 +83,12 @@ Nunca coloque segredos, connection strings ou tokens neste repositório, em logs
 - Antes de encerrar uma tarefa, rode `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`. Atualize `README.md`, `AGENTS.md` e a skill correspondente quando arquitetura, schema, regra ou fluxo mudar.
 - Commits devem terminar com `Co-Authored-By: Claude Code <noreply@anthropic.com>`; corpos de PR devem terminar com `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 
-## 5. Próxima etapa (Fase 2 do novo roteiro)
+## 5. Próxima etapa (validação da Fase 2 → Fase 3)
 
-Escopo detalhado em [`docs/ROADMAP.md`](ROADMAP.md): montar o laboratório visual em `/laboratorio`, validar identidade/tokens/kit de componentes, definir o mapa de telas e ferramentas do MVP em `docs/DIRECAO-VISUAL.md` e registrar o fluxo de verificação visual — sem alterar schema, migrações ou CMS.
+A Fase 2 está pronta no laboratório (`docs/DIRECAO-VISUAL.md`). O mantenedor revisa `/laboratorio` em `dev`/preview (screenshots 360 px e desktop) e aprova o mapa de telas e o inventário do MVP na seção 11 do documento. Depois, a **Fase 3 — Jornada navegável com dados fictícios** (issues #6–#8 do roteiro) monta leitura, Raio-X com motor puro e armazenamento local, manual pessoal, progresso, emergência e privacidade dentro de `/laboratorio`, sem banco nem CMS.
 
 ### Como retomar
 
 Abra o Claude Code na pasta do repositório e comece com algo como:
 
-> Leia `AGENTS.md`, `README.md`, `docs/ROADMAP.md`, `docs/HANDOFF.md` e as skills `design-ui` e `publicar-verificar`. Vamos executar a Fase 2 (Laboratório visual e ferramentas). Antes de alterar código, confirme o estado do Git e me apresente o plano curto da primeira fatia.
+> Leia `AGENTS.md`, `README.md`, `docs/ROADMAP.md`, `docs/HANDOFF.md` e as skills `design-ui`, `raio-x` e `publicar-verificar`. Confirme o estado do Git e o que ficou registrado em `docs/DIRECAO-VISUAL.md`; depois vamos executar a próxima issue da Fase 3.
