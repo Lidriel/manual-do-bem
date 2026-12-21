@@ -1,8 +1,8 @@
 # Direção visual — Manual do BEM
 
-> Documento vivo da Fase 2. Registra as decisões visuais, o tom de voz, o kit de componentes, o mapa de telas e o inventário de ferramentas do MVP. A identidade escura com verde-água veio da Fase 1 como **ponto de partida a validar**, não como algo fechado.
+> Documento vivo da Fase 2. Registra as decisões visuais, o tom de voz, o kit de componentes, o mapa de telas e o inventário de ferramentas do MVP. A identidade escura veio da Fase 1 como **ponto de partida a validar** e foi refinada na paleta “Caderno noturno”, ainda sujeita à validação visual do mantenedor.
 
-**Versão atual:** v2 (F2.2 — mapa de telas, inventário de ferramentas e fluxo de verificação visual; proposta aguardando validação do mantenedor).
+**Versão atual:** v3 (F2.3 — paleta “Caderno noturno” aplicada aos tokens e ao laboratório; mapa de telas e inventário da F2.2 aguardando validação do mantenedor).
 **Onde ver:** `/laboratorio` (índice em `/laboratorio#mapa`) em desenvolvimento ou preview; em produção responde 404.
 
 ## 1. Intenção
@@ -23,31 +23,33 @@ Tokens ficam em `src/styles/globals.css` (`@theme`). Componentes usam classes de
 
 | Papel            | Token                      | Valor     | Uso                                          |
 | ---------------- | -------------------------- | --------- | -------------------------------------------- |
-| Fundo            | `--color-fundo`            | `#081014` | Fundo geral da página                        |
-| Superfície       | `--color-superficie`       | `#111b20` | Cartões e barras                             |
-| Superfície alta  | `--color-superficie-alta`  | `#18262c` | Blocos "Saiba mais", estados hover e seleção |
-| Borda            | `--color-borda`            | `#273a42` | Divisores e contornos padrão                 |
-| Borda forte      | `--color-borda-forte`      | `#3c5660` | Contornos de controles em destaque           |
-| Texto            | `--color-texto`            | `#f2f6f4` | Texto principal                              |
-| Texto suave      | `--color-texto-suave`      | `#b4c2bd` | Apoio, metadados e legendas                  |
-| Destaque         | `--color-destaque`         | `#7ce3c4` | Ações primárias, links e foco                |
-| Destaque forte   | `--color-destaque-forte`   | `#4ccba6` | Hover de ação primária                       |
-| Destaque suave   | `--color-destaque-suave`   | `#11342c` | Fundo de blocos de ação e seleção            |
-| Destaque texto   | `--color-destaque-texto`   | `#03241c` | Texto sobre destaque                         |
-| Alerta           | `--color-alerta`           | `#f6c453` | Títulos e ícones de atenção                  |
-| Alerta suave     | `--color-alerta-suave`     | `#352812` | Fundo do bloco "Atenção"                     |
-| Alerta borda     | `--color-alerta-borda`     | `#6b521d` | Borda do bloco "Atenção"                     |
-| Alerta texto     | `--color-alerta-texto`     | `#ffe2a1` | Texto do bloco "Atenção"                     |
-| Emergência       | `--color-emergencia`       | `#ff9b8a` | Destaques de urgência e contatos             |
-| Emergência suave | `--color-emergencia-suave` | `#3a1815` | Fundo do alerta de emergência                |
-| Emergência borda | `--color-emergencia-borda` | `#7a2f27` | Borda do alerta de emergência                |
-| Emergência texto | `--color-emergencia-texto` | `#ffd9d2` | Texto do alerta de emergência                |
+| Fundo            | `--color-fundo`            | `#0b1412` | Fundo geral da página (tinta verde-escura)   |
+| Superfície       | `--color-superficie`       | `#13201d` | Cartões e barras                             |
+| Superfície alta  | `--color-superficie-alta`  | `#1b2c28` | Blocos "Saiba mais", estados hover e seleção |
+| Borda            | `--color-borda`            | `#2b403a` | Divisores e contornos padrão                 |
+| Borda forte      | `--color-borda-forte`      | `#466259` | Contornos de controles em destaque           |
+| Texto            | `--color-texto`            | `#f5f2e9` | Texto principal (branco-papel quente)        |
+| Texto suave      | `--color-texto-suave`      | `#bdc8c0` | Apoio, metadados e legendas                  |
+| Destaque         | `--color-destaque`         | `#7adbc2` | Ações primárias, links e foco                |
+| Destaque forte   | `--color-destaque-forte`   | `#55c7aa` | Hover de ação primária                       |
+| Destaque suave   | `--color-destaque-suave`   | `#12352c` | Fundo de blocos de ação e seleção            |
+| Destaque texto   | `--color-destaque-texto`   | `#04251e` | Texto sobre destaque                         |
+| Alerta           | `--color-alerta`           | `#f4c45b` | Títulos e ícones de atenção                  |
+| Alerta suave     | `--color-alerta-suave`     | `#382a12` | Fundo do bloco "Atenção"                     |
+| Alerta borda     | `--color-alerta-borda`     | `#70551d` | Borda do bloco "Atenção"                     |
+| Alerta texto     | `--color-alerta-texto`     | `#ffe4a8` | Texto do bloco "Atenção"                     |
+| Emergência       | `--color-emergencia`       | `#ff9e8c` | Destaques de urgência e contatos             |
+| Emergência suave | `--color-emergencia-suave` | `#3b1915` | Fundo do alerta de emergência                |
+| Emergência borda | `--color-emergencia-borda` | `#7f3027` | Borda do alerta de emergência                |
+| Emergência texto | `--color-emergencia-texto` | `#ffdcd5` | Texto do alerta de emergência                |
+
+**Paleta “Caderno noturno” (F2.3):** tinta verde-escura no fundo, texto em branco-papel quente e superfícies levemente esverdeadas lembram um manual impresso à noite, em vez de um painel financeiro ou de um app de apostas. O verde-água sereno orienta a ação, o âmbar avisa sem alarmar e o coral fica reservado à emergência.
 
 Regras de cor:
 
 - Verde-água é a cor de ação e orientação; âmbar avisa sem alarmar; coral é reservado para emergência.
 - Emergência não depende só de cor: tem ícone, rótulo "Emergência" e texto explicativo.
-- Contraste conferido na Fase 2 para texto e estados; qualquer token novo precisa passar por WCAG AA antes de entrar no kit.
+- Contraste conferido na Fase 2 para texto e estados; qualquer token novo precisa passar por WCAG AA antes de entrar no kit. Na paleta “Caderno noturno”, os pares principais ficam entre 7,9:1 e 16,7:1 (texto/fundo 16,7:1; texto/superfície 15,0:1; texto suave/superfície alta 8,5:1; destaque/fundo 11,3:1; alerta/superfície 10,3:1; emergência/superfície 8,4:1).
 
 ## 3. Tipografia
 
@@ -195,5 +197,9 @@ Propostas na F2.2, **aguardando validação do mantenedor**:
 - Inventário de ferramentas e lista explícita do que fica fora do MVP (seção 9).
 - Fluxo de consentimento em duas opções ("Salvar neste aparelho" ou "Continuar sem salvar") antes de qualquer gravação local.
 - Fluxo de verificação visual e guardrails do laboratório (seção 10).
+
+Registrada na F2.3, **aguardando validação visual do mantenedor**:
+
+- Paleta “Caderno noturno”: tinta verde-escura, branco-papel quente, verde-água sereno para ação, âmbar para atenção e coral para emergência, aplicada aos tokens e ao laboratório.
 
 Ajustes de identidade após a revisão do mantenedor continuam abertos e devem ser registrados aqui antes da Fase 3.

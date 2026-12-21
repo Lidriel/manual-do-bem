@@ -141,11 +141,12 @@ export default function LaboratorioPage() {
         <div className="flex flex-col gap-2">
           <Selo>Fundação</Selo>
           <h2 id="titulo-direcao" className="font-titulo text-3xl font-semibold text-texto">
-            Direção visual v1
+            Direção visual — Caderno noturno
           </h2>
           <p className="max-w-2xl text-texto-suave">
-            Tema escuro calmo, tipografia editorial nos títulos e leitura confortável no celular.
-            Verde-água orienta ações; âmbar avisa; coral aparece só quando há urgência.
+            Tinta verde-escura, texto em branco-papel e superfícies em camadas, com tipografia
+            editorial e leitura confortável no celular. Verde-água orienta ações; âmbar avisa; coral
+            aparece só quando há urgência.
           </p>
         </div>
 

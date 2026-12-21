@@ -1,33 +1,33 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Base escura: tinta profunda, superfícies em camadas e texto de alto contraste */
-  --color-fundo: #081014;
-  --color-superficie: #111b20;
-  --color-superficie-alta: #18262c;
-  --color-borda: #273a42;
-  --color-borda-forte: #3c5660;
+  /* Caderno noturno: tinta verde-escura, superfícies em camadas e texto em branco-papel */
+  --color-fundo: #0b1412;
+  --color-superficie: #13201d;
+  --color-superficie-alta: #1b2c28;
+  --color-borda: #2b403a;
+  --color-borda-forte: #466259;
 
-  --color-texto: #f2f6f4;
-  --color-texto-suave: #b4c2bd;
+  --color-texto: #f5f2e9;
+  --color-texto-suave: #bdc8c0;
 
-  /* Destaque principal: verde-água calmo, usado em ações e links */
-  --color-destaque: #7ce3c4;
-  --color-destaque-forte: #4ccba6;
-  --color-destaque-suave: #11342c;
-  --color-destaque-texto: #03241c;
+  /* Destaque principal: verde-água sereno, usado em ações, links e foco */
+  --color-destaque: #7adbc2;
+  --color-destaque-forte: #55c7aa;
+  --color-destaque-suave: #12352c;
+  --color-destaque-texto: #04251e;
 
   /* Atenção: âmbar quente para avisos que pedem cuidado, sem alarme */
-  --color-alerta: #f6c453;
-  --color-alerta-suave: #352812;
-  --color-alerta-borda: #6b521d;
-  --color-alerta-texto: #ffe2a1;
+  --color-alerta: #f4c45b;
+  --color-alerta-suave: #382a12;
+  --color-alerta-borda: #70551d;
+  --color-alerta-texto: #ffe4a8;
 
   /* Emergência: coral claro de alto contraste, separado de cor de marca */
-  --color-emergencia: #ff9b8a;
-  --color-emergencia-suave: #3a1815;
-  --color-emergencia-borda: #7a2f27;
-  --color-emergencia-texto: #ffd9d2;
+  --color-emergencia: #ff9e8c;
+  --color-emergencia-suave: #3b1915;
+  --color-emergencia-borda: #7f3027;
+  --color-emergencia-texto: #ffdcd5;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-titulo:
