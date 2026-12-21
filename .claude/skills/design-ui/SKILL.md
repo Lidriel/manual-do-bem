@@ -26,13 +26,25 @@ Qualquer mudança visual: páginas, componentes, layout, tokens de cor/tipografi
 
 - Layout público em `src/app/(frontend)/layout.tsx` (html `lang="pt-BR"`, metadata via `getConfiguracoesSite`).
 - Página inicial mínima em `src/app/(frontend)/page.tsx`.
-- Nas próximas fases: `src/components/` (layout, cartões, alerta de emergência, quiz, progresso, blocos do editor).
+- **Laboratório visual (Fases 2–3):** `src/app/(frontend)/laboratorio/` é a rota para validar tokens, componentes e telas com dados fictícios antes de promover para as rotas reais. Fica fora da navegação pública, com `notFound()` quando `APP_ENV=prod`, `noindex` e fora de sitemap/robots. Os dados fictícios ficam em `src/conteudo-demo/` e só podem ser importados pelo laboratório.
+- **Direção visual:** decisões de paleta, tipografia, tom, mapa de telas e ferramentas do MVP ficam em `docs/DIRECAO-VISUAL.md` (criado e mantido na Fase 2). A identidade atual é ponto de partida a validar, não algo fechado.
+- **Reaproveitamento:** componentes em `src/components/` recebem dados via props usando os tipos públicos de `src/lib/conteudo/tipos.ts`; o mesmo componente deve servir ao laboratório (fonte fictícia) e às rotas reais (fonte CMS).
+- **Ferramentas:** o laboratório é o "Storybook leve". Não instalar Storybook, kit de UI pesado nem biblioteca de componentes sem necessidade real; usar HTML semântico + tokens e só adicionar primitiva headless se algum componente exigir.
+- Nas fases seguintes: `src/components/` (layout, cartões, alerta de emergência, quiz, progresso, blocos do editor).
+
+## Fluxo de verificação visual
+
+1. Alterar/validar no laboratório primeiro (dados fictícios).
+2. Tirar screenshots em 360 px e em desktop pelo navegador e conferir com o mantenedor.
+3. Só depois promover para as rotas reais.
+4. Registrar decisões e exceções em `docs/DIRECAO-VISUAL.md`.
 
 ## Checklist
 
-- [ ] Testado em 360 px de largura (emulação mobile) e em desktop.
+- [ ] Testado em 360 px de largura (emulação mobile) e em desktop, com screenshots.
 - [ ] Contraste e foco visível conferidos; navegação por teclado funciona.
 - [ ] Nenhuma imagem sem `alt`; nenhum texto essencial dentro de imagem.
 - [ ] `prefers-reduced-motion` respeitado em animações, se houver.
+- [ ] Nenhum dado fictício fora de `/laboratorio`; guarda de produção (`APP_ENV=prod` → 404) conferida.
 - [ ] `npm run lint`, `npm run typecheck` e `npm run build` verdes.
-- [ ] `AGENTS.md` e `README.md` atualizados se tokens/estrutura mudarem.
+- [ ] `AGENTS.md`, `README.md` e `docs/DIRECAO-VISUAL.md` atualizados se tokens/estrutura/decisão visual mudarem.

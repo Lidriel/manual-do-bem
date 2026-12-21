@@ -13,7 +13,8 @@ Tarefas sobre o questionário progressivo, o perfil do leitor, o catálogo de t�
 
 - **Respostas nunca saem do aparelho.** Nunca enviar perfil, respostas ou progresso para servidor, Neon, logs ou analytics.
 - Consentimento explícito antes de gravar em `localStorage`; se recusar, guardar só em memória. Botão "Apagar meus dados" remove tudo. JSON inválido ou versão antiga volta ao padrão sem quebrar.
-- `src/lib/raio-x/topicos.ts` (Fase 2) é **100% puro**: sem `fs`, sem `payload`, sem variáveis de ambiente. Contém `TOPICOS as const` e o tipo `TopicoSlug`; é a única fonte de slugs.
+- `src/lib/raio-x/topicos.ts` (criado na Fase 3) é **100% puro**: sem `fs`, sem `payload`, sem variáveis de ambiente. Contém `TOPICOS as const` e o tipo `TopicoSlug`; é a única fonte de slugs.
+- Nas Fases 2 e 3, perguntas, motor, armazenamento e telas são validados no laboratório com dados fictícios e catálogo de exemplo; nenhuma resposta sai do aparelho. O CMS só entra nas Fases 4–5, conforme `docs/ROADMAP.md`.
 - O servidor entrega apenas o catálogo público de capítulos publicados (slug, título, resumo, eixo, tópicos, tempo de leitura). O perfil é combinado com o catálogo no navegador.
 - Qualquer sinal de emergência tem prioridade absoluta: alerta com canais oficiais + capítulo de socorro no topo, independente das demais respostas.
 - Motor é função pura `recomendar(...)` devolvendo `alertas`, `prioridades`, `trilha` e `motivos`. Nada de condições espalhadas pelos componentes. Sempre mostrar o motivo ("Recomendado porque você disse que...").
@@ -37,7 +38,7 @@ src/lib/progresso/  # progresso de capítulos no aparelho
 ## Ao adicionar pergunta, tópico ou regra
 
 1. Verifique se a pergunta realmente muda uma recomendação e documente o motivo.
-2. Se criar tópico: adicionar em `TOPICOS` (puro) e rodar o sync/contrato do CMS na Fase 2.
+2. Se criar tópico: adicionar em `TOPICOS` (puro) e, na Fase 5, rodar o sync/contrato do CMS; na Fase 4 os tópicos ainda são só a lista canônica usada como opções no capítulo.
 3. Atualizar o motor com testes: perfil vazio, emergência, prioridades (dívida, bets, benefícios), tópico sem capítulo, slug desconhecido, JSON inválido no armazenamento, respostas sem consentimento.
 4. Confirmar na aba Rede do navegador que nenhuma resposta aparece em requisições ou URLs.
 

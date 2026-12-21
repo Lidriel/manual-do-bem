@@ -16,7 +16,7 @@ Antes de pedir revisão/push de uma branch, ao configurar Vercel/Neon, ao invest
 
 ## Checklist local antes de encerrar a tarefa
 
-- [ ] `npm run format:check` (ou `npm run format`)
+- [ ] Formatar apenas os arquivos novos/alterados (não rode `npm run format` no repositório inteiro; há falhas pré-existentes de `format:check`)
 - [ ] `npm run lint`
 - [ ] `npm run typecheck`
 - [ ] `npm test`
@@ -51,3 +51,16 @@ Antes de pedir revisão/push de uma branch, ao configurar Vercel/Neon, ao invest
 - [ ] Em previews, confirmar que `VERCEL_URL` foi usada para `/revalidar` e que headers de segurança não bloquearam o endpoint.
 - [ ] Em produção, conferir HTTPS, redirecionamento de `www`, 404 e metadados de compartilhamento.
 - [ ] Testar em emulação mobile (360×800) e, nas fases seguintes, QA de acessibilidade e rede sem dados sensíveis.
+
+## Fase 6 — endurecimento e lançamento (checklist final)
+
+Só depois de as telas, o CMS e a operação de conteúdo estarem estáveis (ver `docs/ROADMAP.md`):
+
+- [ ] Acessibilidade: navegação por teclado, foco visível, contraste WCAG AA, `prefers-reduced-motion`, alvos de toque ≥ 44 px.
+- [ ] Desempenho em celular real e Lighthouse/PageSpeed; imagens com `sizes` e dimensões corretas.
+- [ ] SEO/OG/sitemap/robots, página 404 e estados de erro; `/laboratorio` fora de sitemap e respondendo 404 em produção.
+- [ ] Revisão de privacidade e da aba Rede: nenhuma resposta do Raio-X ou progresso em requisições, logs ou analytics.
+- [ ] Headers de segurança sem bloquear `/revalidar`; nenhum segredo no repositório ou no build.
+- [ ] Testes E2E e de regressão visual (Playwright) passando no CI.
+- [ ] Backup/restauração do Neon testado; observabilidade mínima definida; analytics sem cookies, se houver.
+- [ ] Produção conferida em 360 px e desktop; checklist de lançamento revisado com o mantenedor.
