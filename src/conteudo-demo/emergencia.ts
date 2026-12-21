@@ -18,6 +18,7 @@ export const CANAIS_EMERGENCIA_DEMO: CanalEmergencia[] = [
 ]
 
 export const NAVEGACAO_DEMO: ItemNavegacao[] = [
+  { rotulo: 'Mapa', href: '#mapa' },
   { rotulo: 'Direção', href: '#direcao' },
   { rotulo: 'Componentes', href: '#componentes' },
   { rotulo: 'Raio-X', href: '#raio-x' },

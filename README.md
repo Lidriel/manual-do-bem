@@ -2,7 +2,7 @@
 
 > **BEM** é um trocadilho para **Brasileiro Emergente**. O Manual do BEM é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em [manualdobem.com.br](https://manualdobem.com.br).
 
-**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases. O roteiro foi reordenado para vibe coding: **Fase 2 — Laboratório visual e ferramentas** vem antes de qualquer nova infraestrutura. Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
+**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (dados fictícios, tokens, kit inicial, mapa de telas e inventário do MVP) e aguarda a validação do mantenedor antes da Fase 3. Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -309,23 +309,28 @@ scripts/
   ambiente-migracao.mjs
 src/
   app/
-    (frontend)/              # layout e página inicial pública mínima
+    (frontend)/              # layout, página inicial e laboratório (oculto em produção)
+    (frontend)/laboratorio/  # laboratório visual e de ferramentas (404 em produção)
     (payload)/               # /admin, /api e GraphQL do Payload
     revalidar/route.ts       # endpoint interno de revalidação
+  components/                # kit inicial: estrutura, ui, conteúdo e raio-x
+  conteudo-demo/             # dados fictícios, importados só pelo laboratório
   collections/               # Usuarios, Midia
   globals/                   # ConfiguracoesSite
   lib/
     acesso.ts
-    conteudo/queries.ts
+    conteudo/{queries,urls,tipos}.ts
+    laboratorio/disponivel.ts
     revalidacao/{eventos,segredo,revalidar}.ts
   migrations/                # migração inicial versionada
   styles/globals.css         # tokens Tailwind 4
   payload.config.ts
   payload-types.ts
+docs/DIRECAO-VISUAL.md       # direção visual, telas, ferramentas e verificação visual
 tests/
 ```
 
-Estrutura planejada para as próximas fases (ainda não criada): `src/app/(frontend)/laboratorio/` (laboratório visual e de ferramentas, fora do site público em produção), `src/conteudo-demo/` (dados fictícios usados só pelo laboratório), `src/lib/conteudo/tipos.ts` (tipos públicos de conteúdo), `src/components/`, `src/lib/raio-x/` (`perguntas.ts`, `perfil.ts`, `motor.ts`, `topicos.ts`, `armazenamento.ts`), `src/lib/progresso/`, `src/blocks/` (FacaAgora, Atencao, SaibaMais, na Fase 5), `docs/DIRECAO-VISUAL.md`, `docs/GUIA-DE-CONTEUDO.md`, coleções `Topicos` e `Capitulos`, global `PaginaEmergencia`.
+Estrutura planejada para as próximas fases (ainda não criada): `src/lib/raio-x/` (`perguntas.ts`, `perfil.ts`, `motor.ts`, `topicos.ts`, `armazenamento.ts`), `src/lib/progresso/`, `src/blocks/` (FacaAgora, Atencao, SaibaMais, na Fase 5), `docs/GUIA-DE-CONTEUDO.md`, coleções `Topicos` e `Capitulos`, global `PaginaEmergencia` (Fases 3–5).
 
 ---
 
@@ -334,7 +339,7 @@ Estrutura planejada para as próximas fases (ainda não criada): `src/app/(front
 O roteiro oficial, com entregáveis, guardrails e modelo de issue, está em [`docs/ROADMAP.md`](docs/ROADMAP.md). Resumo:
 
 1. **Fase 1 — Plataforma e corte vertical (concluída e em produção):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, página pública mínima, CI, README/AGENTS/CLAUDE/skills.
-2. **Fase 2 — Laboratório visual e ferramentas (próximo trabalho):** direção visual validada, tokens, kit de componentes, mapa de telas e ferramentas do MVP e fluxo de verificação visual em `/laboratorio`, com dados fictícios. Sem schema, migrações ou CMS novo.
+2. **Fase 2 — Laboratório visual e ferramentas (em validação):** direção visual, tokens, kit de componentes, mapa de telas e ferramentas do MVP e fluxo de verificação visual em `/laboratorio`, com dados fictícios. Sem schema, migrações ou CMS novo.
 3. **Fase 3 — Jornada navegável com dados fictícios:** leitura (início, catálogo, capítulo), Raio-X com motor puro e armazenamento local, plano pessoal, progresso, emergência e privacidade navegáveis no laboratório. Nada sai do aparelho.
 4. **Fase 4 — Conteúdo real mínimo (piloto):** `Capitulos` enxuto no `/admin`, rotas públicas reais lendo do CMS, guia v0 e primeiro capítulo publicado pela pessoa escritora. Sem rascunhos/versões, Lexical completo, preview, coleção de tópicos ou revalidação por slug.
 5. **Fase 5 — Operação de conteúdo completa:** `Topicos` com sync e contrato, `Capitulos` com rascunhos/versões, Lexical e blocos, `/preview` autenticado, `PaginaEmergencia`, revalidação por slug com templates fixos e guia final.
