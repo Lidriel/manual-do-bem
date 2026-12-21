@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import type { ItemNavegacao } from '@/lib/conteudo/tipos'
@@ -7,10 +8,18 @@ import { NavegacaoSite } from './NavegacaoSite'
 type ShellPaginaProps = {
   children: ReactNode
   itensNavegacao: ItemNavegacao[]
+  itensRodape?: ItemNavegacao[]
+  hrefInicio?: string
   largura?: 'leitura' | 'ampla'
 }
 
-export function ShellPagina({ children, itensNavegacao, largura = 'leitura' }: ShellPaginaProps) {
+export function ShellPagina({
+  children,
+  itensNavegacao,
+  itensRodape,
+  hrefInicio,
+  largura = 'leitura',
+}: ShellPaginaProps) {
   return (
     <div className="min-h-dvh bg-fundo">
       <a
@@ -26,7 +35,7 @@ export function ShellPagina({ children, itensNavegacao, largura = 'leitura' }: S
           largura === 'ampla' ? 'max-w-4xl' : 'max-w-2xl',
         ].join(' ')}
       >
-        <NavegacaoSite itens={itensNavegacao} />
+        <NavegacaoSite itens={itensNavegacao} hrefInicio={hrefInicio} />
 
         <main
           id="conteudo"
@@ -36,7 +45,23 @@ export function ShellPagina({ children, itensNavegacao, largura = 'leitura' }: S
           {children}
         </main>
 
-        <footer className="border-t border-borda pt-6 text-sm leading-relaxed text-texto-suave">
+        <footer className="flex flex-col gap-4 border-t border-borda pt-6 text-sm leading-relaxed text-texto-suave">
+          {itensRodape && itensRodape.length > 0 ? (
+            <nav aria-label="Navegação de rodapé">
+              <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                {itensRodape.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="inline-flex min-h-11 items-center rounded-controle text-texto-suave underline decoration-borda-forte underline-offset-4 hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+                    >
+                      {item.rotulo}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
           <p>
             Conteúdo educativo. Não substitui CRAS, Defensoria, Procon, serviços de saúde ou
             emergência.

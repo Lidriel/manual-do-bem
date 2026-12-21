@@ -1,3 +1,5 @@
+import type { CondicaoPerfil } from '@/lib/raio-x/perfil'
+
 /**
  * Tipos públicos de conteúdo do Manual do BEM.
  * Devem permanecer puros: sem imports do Payload, banco ou ambiente de servidor.
@@ -10,22 +12,31 @@ export type FonteOficial = {
   url: string
 }
 
+/**
+ * Bloco de conteúdo. `para` marca um trecho condicional: o bloco aparece
+ * somente para perfis que tenham ao menos uma das condições listadas.
+ * Sem `para` (ou lista vazia), o bloco é geral.
+ */
+type BlocoBase = {
+  para?: CondicaoPerfil[]
+}
+
 export type BlocoConteudo =
-  | {
+  | ({
       tipo: 'paragrafo'
       texto: string
-    }
-  | {
+    } & BlocoBase)
+  | ({
       tipo: 'facaAgora'
       titulo?: string
       itens: string[]
-    }
-  | {
+    } & BlocoBase)
+  | ({
       tipo: 'atencao'
       titulo?: string
       texto: string
-    }
-  | {
+    } & BlocoBase)
+  | ({
       tipo: 'saibaMais'
       titulo?: string
       texto: string
@@ -33,7 +44,7 @@ export type BlocoConteudo =
         rotulo: string
         url: string
       }
-    }
+    } & BlocoBase)
 
 export type CapituloResumo = {
   slug: string

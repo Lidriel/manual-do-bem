@@ -2,7 +2,7 @@
 
 > **BEM** é um trocadilho para **Brasileiro Emergente**. O Manual do BEM é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em [manualdobem.com.br](https://manualdobem.com.br).
 
-**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (dados fictícios, tokens, kit inicial, mapa de telas e inventário do MVP) e aguarda a validação do mantenedor antes da Fase 3. Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
+**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (dados fictícios, tokens, kit inicial, mapa de telas e inventário do MVP) e aguarda a validação do mantenedor. A **Fase 3 — Jornada adaptativa** está implementada no laboratório em `/laboratorio/jornada` (8 telas navegáveis: Início, Manual, Capítulo, Raio-X, Meu manual, Progresso, Emergência e Privacidade), com motor puro no navegador, blocos condicionais por perfil e dados somente no aparelho; o mapa em fluxograma está em [`docs/FLUXO-ADAPTATIVO.md`](docs/FLUXO-ADAPTATIVO.md). Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -49,7 +49,7 @@ O grande diferencial tecnológico da plataforma. O texto lido no navegador se mo
 - **Hábitos, vícios e traumas:** vícios comuns (cigarro, bets/apostas, álcool), histórico de golpes, dívida com agiota, nível de estresse.
 - **Propósito:** sonho de vida, sonho profissional.
 
-No MVP, só entra pergunta que muda alguma recomendação; as respostas ficam **somente no aparelho** do leitor. Detalhes das regras em [`AGENTS.md`](AGENTS.md).
+No MVP, só entra pergunta que muda alguma recomendação; as respostas ficam **somente no aparelho** do leitor. O fluxo completo — necessidade → perfil → regra → página e trecho condicional, com fluxogramas Mermaid, catálogo N01–N28, regras do motor e contrato de cada tela — está em [`docs/FLUXO-ADAPTATIVO.md`](docs/FLUXO-ADAPTATIVO.md). As regras invioláveis estão em [`AGENTS.md`](AGENTS.md).
 
 ### 3. Estrutura de Conteúdo e Solução de Problemas
 
@@ -83,18 +83,18 @@ Leitor (celular) ──▶ Next.js na Vercel ──▶ Neon PostgreSQL (conteúd
                          └─▶ Vercel Blob (imagens e variantes WebP)
 ```
 
-| Área            | Escolha                                                         | Por quê                                                                                                                                                                                                                       |
-| --------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aplicação       | Next.js 16 (App Router) + React + TypeScript estrito na Vercel  | Já está no seu stack; páginas públicas renderizadas no servidor/ISR (rápidas e boas para SEO) e painel no mesmo projeto.                                                                                                      |
-| Banco           | Neon (PostgreSQL)                                               | Já é o banco do seu curso. Guarda conteúdo, mídias, usuários e configurações. Dados pessoais do leitor **não** vão para o banco.                                                                                              |
-| CMS e painel    | Payload CMS 3 dentro do Next.js                                 | Painel em `/admin` pronto e bonito, biblioteca de mídia, rascunhos, versões e controle de acesso. Código aberto, sem mensalidade; usa o próprio Next.js e o Neon. Na Fase 4 entra um CMS mínimo de capítulos; o editor rico (Lexical) com blocos visuais fica para a Fase 5. |
-| Imagens         | Vercel Blob + redimensionamento pelo Payload                    | Upload pelo painel, variantes otimizadas para celular (`miniatura`, `cartao`, `capa`) em WebP no Blob público, com URLs diretas aceitas pelo `next/image`; armazenamento fora do repositório.                                   |
-| Estilo          | Tailwind CSS 4 com tokens em CSS variables                      | Mobile-first, tema escuro, contrastes centralizados e componentes consistentes.                                                                                                                                               |
-| Personalização  | Motor de regras em TypeScript, só no navegador (Fases 3–4)      | Determinístico, testável e transparente ("por que recomendamos isso"), sem custo de IA. Respostas nunca saem do aparelho.                                                                                                     |
-| Dados do leitor | `localStorage` versionado, com consentimento explícito (Fases 3–4) | Saúde, dívidas, apostas e benefícios ficam só no aparelho. Sem login de leitor e sem risco de vazamento no banco.                                                                                                             |
-| Hospedagem      | Vercel (plano Hobby)                                            | Deploy automático, previews de cada branch/PR, HTTPS e domínio próprio.                                                                                                                                                       |
-| Analytics       | Cloudflare Web Analytics (sem cookies) ou nenhum (fase futura)  | Só visitas agregadas. Nunca enviar respostas do Raio-X nem usar pixels de terceiros.                                                                                                                                          |
-| Qualidade       | ESLint, Prettier, Vitest e GitHub Actions                       | A cada push: lint, tipos, testes e build.                                                                                                                                                                                     |
+| Área            | Escolha                                                            | Por quê                                                                                                                                                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aplicação       | Next.js 16 (App Router) + React + TypeScript estrito na Vercel     | Já está no seu stack; páginas públicas renderizadas no servidor/ISR (rápidas e boas para SEO) e painel no mesmo projeto.                                                                                                                                                     |
+| Banco           | Neon (PostgreSQL)                                                  | Já é o banco do seu curso. Guarda conteúdo, mídias, usuários e configurações. Dados pessoais do leitor **não** vão para o banco.                                                                                                                                             |
+| CMS e painel    | Payload CMS 3 dentro do Next.js                                    | Painel em `/admin` pronto e bonito, biblioteca de mídia, rascunhos, versões e controle de acesso. Código aberto, sem mensalidade; usa o próprio Next.js e o Neon. Na Fase 4 entra um CMS mínimo de capítulos; o editor rico (Lexical) com blocos visuais fica para a Fase 5. |
+| Imagens         | Vercel Blob + redimensionamento pelo Payload                       | Upload pelo painel, variantes otimizadas para celular (`miniatura`, `cartao`, `capa`) em WebP no Blob público, com URLs diretas aceitas pelo `next/image`; armazenamento fora do repositório.                                                                                |
+| Estilo          | Tailwind CSS 4 com tokens em CSS variables                         | Mobile-first, tema escuro, contrastes centralizados e componentes consistentes.                                                                                                                                                                                              |
+| Personalização  | Motor de regras em TypeScript, só no navegador (Fases 3–4)         | Determinístico, testável e transparente ("por que recomendamos isso"), sem custo de IA. Respostas nunca saem do aparelho.                                                                                                                                                    |
+| Dados do leitor | `localStorage` versionado, com consentimento explícito (Fases 3–4) | Saúde, dívidas, apostas e benefícios ficam só no aparelho. Sem login de leitor e sem risco de vazamento no banco.                                                                                                                                                            |
+| Hospedagem      | Vercel (plano Hobby)                                               | Deploy automático, previews de cada branch/PR, HTTPS e domínio próprio.                                                                                                                                                                                                      |
+| Analytics       | Cloudflare Web Analytics (sem cookies) ou nenhum (fase futura)     | Só visitas agregadas. Nunca enviar respostas do Raio-X nem usar pixels de terceiros.                                                                                                                                                                                         |
+| Qualidade       | ESLint, Prettier, Vitest e GitHub Actions                          | A cada push: lint, tipos, testes e build.                                                                                                                                                                                                                                    |
 
 Fora do MVP, por decisão consciente: login de leitor, sincronização entre aparelhos, IA generativa, app nativo e CMS próprio.
 
@@ -286,7 +286,7 @@ git push -u origin feat/fase-1-plataforma
 ## Segurança e privacidade
 
 - Sem cadastro público de leitores; `/admin` é só para a equipe (`admin` e `editor`).
-- Respostas do Raio-X e progresso ficarão só no aparelho do leitor, com consentimento e botão de apagar (a partir da Fase 3). Nada de dados sensíveis em banco, logs ou analytics.
+- Respostas do Raio-X e progresso ficam só no aparelho do leitor, com consentimento explícito e botão de apagar (implementado no laboratório na Fase 3; chave `manual-do-bem:estado`, versão 1). Nada de dados sensíveis em banco, logs ou analytics.
 - Segredos apenas em variáveis de ambiente; `.env*` fora do Git, exceto `.env.example` sem valores.
 - Headers de segurança em `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) sem bloquear `/revalidar`.
 - `alt` obrigatório em toda imagem; apenas formatos de imagem seguros (`jpeg`, `png`, `webp`, `avif`), sem SVG.
@@ -311,26 +311,34 @@ src/
   app/
     (frontend)/              # layout, página inicial e laboratório (oculto em produção)
     (frontend)/laboratorio/  # laboratório visual e de ferramentas (404 em produção)
+    (frontend)/laboratorio/jornada/  # jornada adaptativa fictícia: 8 telas (Fase 3, 404 em produção)
     (payload)/               # /admin, /api e GraphQL do Payload
     revalidar/route.ts       # endpoint interno de revalidação
-  components/                # kit inicial: estrutura, ui, conteúdo e raio-x
+  components/                # kit: estrutura, ui, conteúdo, raio-x e jornada
   conteudo-demo/             # dados fictícios, importados só pelo laboratório
   collections/               # Usuarios, Midia
   globals/                   # ConfiguracoesSite
   lib/
     acesso.ts
     conteudo/{queries,urls,tipos}.ts
+    jornada/rotas.ts         # rotas da jornada (laboratório)
     laboratorio/disponivel.ts
+    progresso/progresso.ts   # progresso de leitura no aparelho
+    raio-x/{topicos,perfil,perguntas,motor,armazenamento}.ts  # puros, sem rede/ambiente
     revalidacao/{eventos,segredo,revalidar}.ts
   migrations/                # migração inicial versionada
   styles/globals.css         # tokens Tailwind 4
   payload.config.ts
   payload-types.ts
-docs/DIRECAO-VISUAL.md       # direção visual, telas, ferramentas e verificação visual
+docs/
+  ROADMAP.md                 # roteiro oficial das fases
+  HANDOFF.md                 # estado atual, ambientes e como retomar
+  DIRECAO-VISUAL.md          # direção visual, telas, ferramentas e verificação visual
+  FLUXO-ADAPTATIVO.md        # fluxograma perfil → páginas e trechos (fonte da jornada adaptativa)
 tests/
 ```
 
-Estrutura planejada para as próximas fases (ainda não criada): `src/lib/raio-x/` (`perguntas.ts`, `perfil.ts`, `motor.ts`, `topicos.ts`, `armazenamento.ts`), `src/lib/progresso/`, `src/blocks/` (FacaAgora, Atencao, SaibaMais, na Fase 5), `docs/GUIA-DE-CONTEUDO.md`, coleções `Topicos` e `Capitulos`, global `PaginaEmergencia` (Fases 3–5).
+Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (FacaAgora, Atencao, SaibaMais, na Fase 5), `docs/GUIA-DE-CONTEUDO.md`, coleções `Topicos` e `Capitulos`, global `PaginaEmergencia` (Fases 4–5). As rotas públicas e o CMS da jornada entram na Fase 4, reaproveitando os módulos puros e os componentes das telas já validadas no laboratório.
 
 ---
 
@@ -340,7 +348,7 @@ O roteiro oficial, com entregáveis, guardrails e modelo de issue, está em [`do
 
 1. **Fase 1 — Plataforma e corte vertical (concluída e em produção):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, página pública mínima, CI, README/AGENTS/CLAUDE/skills.
 2. **Fase 2 — Laboratório visual e ferramentas (em validação):** direção visual, tokens, kit de componentes, mapa de telas e ferramentas do MVP e fluxo de verificação visual em `/laboratorio`, com dados fictícios. Sem schema, migrações ou CMS novo.
-3. **Fase 3 — Jornada navegável com dados fictícios:** leitura (início, catálogo, capítulo), Raio-X com motor puro e armazenamento local, plano pessoal, progresso, emergência e privacidade navegáveis no laboratório. Nada sai do aparelho.
+3. **Fase 3 — Jornada navegável com dados fictícios (implementada no laboratório, aguardando validação):** leitura (início, catálogo, capítulo), Raio-X com motor puro e armazenamento local, plano pessoal, progresso, emergência e privacidade navegáveis em `/laboratorio/jornada`, com blocos condicionais por perfil e documento-fluxograma em `docs/FLUXO-ADAPTATIVO.md`. Nada sai do aparelho.
 4. **Fase 4 — Conteúdo real mínimo (piloto):** `Capitulos` enxuto no `/admin`, rotas públicas reais lendo do CMS, guia v0 e primeiro capítulo publicado pela pessoa escritora. Sem rascunhos/versões, Lexical completo, preview, coleção de tópicos ou revalidação por slug.
 5. **Fase 5 — Operação de conteúdo completa:** `Topicos` com sync e contrato, `Capitulos` com rascunhos/versões, Lexical e blocos, `/preview` autenticado, `PaginaEmergencia`, revalidação por slug com templates fixos e guia final.
 6. **Fase 6 — Endurecimento e lançamento:** acessibilidade, desempenho, SEO/OG/sitemap/404, revisão de privacidade e segurança, headers, testes E2E/visuais, operação e checklist de lançamento.
@@ -354,6 +362,8 @@ A produção de conteúdo começa como piloto na Fase 4 e corre em paralelo às 
 - [`AGENTS.md`](AGENTS.md): regras invioláveis (Git/PR, privacidade, revalidação, migrações, rascunhos/segurança, tópicos puros, conteúdo, acessibilidade, acesso), comandos, mapa do repositório.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): roteiro oficial das fases, princípios de vibe coding, guardrails e modelo de issue.
 - [`docs/HANDOFF.md`](docs/HANDOFF.md): estado atual da produção/ambientes, o que existe no código e como retomar na próxima fatia.
+- [`docs/FLUXO-ADAPTATIVO.md`](docs/FLUXO-ADAPTATIVO.md): fluxograma e contratos da jornada adaptativa (perfil → recomendação → página/trecho condicional), com catálogo N01–N28 e regras R0–R8.
+- [`docs/DIRECAO-VISUAL.md`](docs/DIRECAO-VISUAL.md): direção visual, mapa de telas, inventário do MVP e verificação visual.
 - `CLAUDE.md`: importa `@AGENTS.md` para o Claude Code.
 - Skills em `.claude/skills/`:
   - `conteudo-cms` — como mexer em coleções, campos, blocos, mídia, tipos e migrações do Payload.

@@ -11,8 +11,8 @@ export function FontesOficiais({ fontes }: FontesOficiaisProps) {
     <section aria-label="Fontes e referências" className="border-t border-borda pt-6">
       <h2 className="font-titulo text-lg font-semibold text-texto">Fontes e referências</h2>
       <ul className="mt-3 flex list-none flex-col gap-3 p-0">
-        {fontes.map((fonte) => (
-          <li key={`${fonte.orgao}-${fonte.titulo}`} className="text-sm leading-relaxed">
+        {fontes.map((fonte, indice) => (
+          <li key={`${fonte.orgao}-${fonte.titulo}-${indice}`} className="text-sm leading-relaxed">
             <span className="block font-semibold text-texto-suave">{fonte.orgao}</span>
             {fonte.url ? (
               <a

@@ -203,3 +203,12 @@ Registrada na F2.3, **aguardando validação visual do mantenedor**:
 - Paleta “Caderno noturno”: tinta verde-escura, branco-papel quente, verde-água sereno para ação, âmbar para atenção e coral para emergência, aplicada aos tokens e ao laboratório.
 
 Ajustes de identidade após a revisão do mantenedor continuam abertos e devem ser registrados aqui antes da Fase 3.
+
+Registrado na Fase 3 (jornada adaptativa no laboratório, **aguardando validação do mantenedor**):
+
+- **Decisão de adaptação:** o perfil do leitor decide **quais capítulos são recomendados e em que ordem** (motor puro no navegador, regras R0–R8, sempre com motivo visível) e, dentro do capítulo, o texto tem **blocos gerais + blocos condicionais** marcados com `para` (condições derivadas do perfil), filtrados no navegador. Sem perfil, aparecem só blocos gerais e convite ao Raio-X.
+- **Mapa em fluxograma:** `docs/FLUXO-ADAPTATIVO.md` passa a ser a fonte de verdade de necessidades (N01–N28), perguntas, condições, regras e contrato das telas, complementando o mapa visual desta seção.
+- **Telas navegáveis no laboratório:** as 8 telas da seção 8 estão implementadas sob `/laboratorio/jornada` com dados fictícios, guarda de produção e `noindex/nofollow`: Início (`/laboratorio/jornada`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`) e Privacidade (`/privacidade`). A página `/laboratorio` ganhou a seção "Telas da jornada (demonstração)" com links.
+- **Dados só no aparelho:** consentimento em duas opções antes de gravar (`manual-do-bem:estado` v1); "Continuar sem salvar" mantém perfil e progresso em memória na sessão; "Apagar meus dados" remove tudo; sem `localStorage`, aviso claro e fluxo continua.
+- **Verificação manual realizada (Fase 3):** percorridas as telas em 360 px e 1280 px com dois perfis distintos (com e sem emergência), sem perfil, sem salvar, sem `localStorage` e depois de apagar dados; nenhuma resposta do Raio-X em requisições ou URL; console limpo exceto pelo aviso esperado de fallback do banco ausente em desenvolvimento.
+- **Continua fora (Fase 4 em diante):** rotas públicas reais, coleções/queries do CMS, preview, revalidação por slug e canais reais de emergência.

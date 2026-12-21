@@ -27,6 +27,7 @@ Qualquer mudança visual: páginas, componentes, layout, tokens de cor/tipografi
 - Layout público em `src/app/(frontend)/layout.tsx` (html `lang="pt-BR"`, metadata via `getConfiguracoesSite`).
 - Página inicial mínima em `src/app/(frontend)/page.tsx`.
 - **Laboratório visual (Fases 2–3):** `src/app/(frontend)/laboratorio/` é a rota para validar tokens, componentes e telas com dados fictícios antes de promover para as rotas reais. Fica fora da navegação pública, com `notFound()` quando `APP_ENV=prod`, `noindex` e fora de sitemap/robots. Os dados fictícios ficam em `src/conteudo-demo/` e só podem ser importados pelo laboratório. O índice da página fica em `/laboratorio#mapa`.
+- **Jornada adaptativa no laboratório (Fase 3):** `/laboratorio/jornada` (e subrotas `manual`, `capitulos/[slug]`, `raio-x`, `meu-manual`, `progresso`, `emergencia`, `privacidade`) traz as 8 telas navegáveis com dados fictícios, layout aninhado com a mesma guarda de produção e `noindex/nofollow`. A moldura é `ShellPagina` com navegação e rodapé da jornada (`NAVEGACAO_JORNADA_DEMO`, `RODAPE_JORNADA_DEMO`); telas com perfil usam o contexto `SessaoJornadaProvider`; trechos condicionais ativos aparecem com `Selo variante="destaque"` "Para você". O fluxograma e o contrato de cada tela estão em `docs/FLUXO-ADAPTATIVO.md` (seções 3 e 8). O restante da vitrine de `/laboratorio` continua sem filtragem de perfil.
 - **Direção visual:** decisões de paleta, tipografia, tom, mapa de telas e ferramentas do MVP ficam em `docs/DIRECAO-VISUAL.md` (criado e mantido na Fase 2; seções 8–11 trazem mapa de telas, inventário do MVP, fluxo de verificação e pendências). A identidade atual é a paleta “Caderno noturno” (F2.3), ainda ponto de partida a validar, não algo fechado.
 - **Reaproveitamento:** componentes em `src/components/` recebem dados via props usando os tipos públicos de `src/lib/conteudo/tipos.ts`; o mesmo componente deve servir ao laboratório (fonte fictícia) e às rotas reais (fonte CMS).
 - **Ferramentas do MVP:** Raio-X progressivo, manual pessoal, catálogo/manual, leitura de capítulo, progresso local, emergência e privacidade/apagar dados. Login, busca, comunidade, simuladores, IA, pagamentos, analytics com cookies e PWA ficam fora do MVP; consulte a seção 9 de `docs/DIRECAO-VISUAL.md` antes de adicionar ferramenta.
@@ -35,7 +36,7 @@ Qualquer mudança visual: páginas, componentes, layout, tokens de cor/tipografi
 
 ## Fluxo de verificação visual
 
-1. Alterar/validar no laboratório primeiro (dados fictícios) com `npm run dev` e abrir `/laboratorio`.
+1. Alterar/validar no laboratório primeiro (dados fictícios) com `npm run dev` e abrir `/laboratorio` (ou a tela da jornada em `/laboratorio/jornada`). Na jornada, percorrer também os estados sem perfil, com perfil salvo, sem salvar, emergência e sem `localStorage`.
 2. Capturar screenshots de página inteira em **360 × 800 px** e **1280 × 900 px** (opcional 390 × 844 px); anexar à issue/PR ou mostrar ao mantenedor — não commitar imagens no repositório.
 3. Conferir contraste, foco visível, teclado (`Tab`, `Enter`/`Espaço`, setas em rádio, "Pular para o conteúdo"), estados vazio/erro/carregando/selecionado/desabilitado, `prefers-reduced-motion` e ausência de rolagem horizontal em 360 px.
 4. Conferir o console: sem erros de aplicação (avisos de fallback de banco em local sem banco são esperados).
@@ -48,7 +49,7 @@ Qualquer mudança visual: páginas, componentes, layout, tokens de cor/tipografi
 - [ ] Contraste e foco visível conferidos; navegação por teclado funciona.
 - [ ] Nenhuma imagem sem `alt`; nenhum texto essencial dentro de imagem.
 - [ ] `prefers-reduced-motion` respeitado em animações, se houver.
-- [ ] Nenhum dado fictício fora de `/laboratorio`; guarda de produção (`APP_ENV=prod` → 404), `noindex/nofollow` e isolamento de `src/conteudo-demo/` conferidos.
+- [ ] Nenhum dado fictício fora de `/laboratorio` (incluindo `/laboratorio/jornada/*`); guarda de produção (`APP_ENV=prod` → 404), `noindex/nofollow` e isolamento de `src/conteudo-demo/` conferidos.
 - [ ] Nenhuma resposta de Raio-X, progresso ou dado pessoal sai do aparelho.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` verdes.
 - [ ] `AGENTS.md`, `README.md` e `docs/DIRECAO-VISUAL.md` atualizados se tokens/estrutura/decisão visual mudarem.

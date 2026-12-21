@@ -1,4 +1,6 @@
 import type { CapituloPublico } from '@/lib/conteudo/tipos'
+import { filtrarBlocosPorPerfil, type CondicaoPerfil } from '@/lib/raio-x/perfil'
+import { nomeDoTopico } from '@/lib/raio-x/topicos'
 
 import { Selo } from '../ui/Selo'
 import { BlocoConteudo } from './BlocoConteudo'
@@ -7,6 +9,14 @@ import { FontesOficiais } from './FontesOficiais'
 type LeituraCapituloProps = {
   capitulo: CapituloPublico
   nivelTitulo?: 1 | 2
+  /**
+   * Condições ativas do perfil local. Quando informado (mesmo vazio), os
+   * trechos condicionais (`para`) são filtrados. Quando omitido — como na
+   * vitrine visual do laboratório — todos os blocos são exibidos.
+   */
+  condicoesAtivas?: readonly CondicaoPerfil[]
+  /** Marca os trechos condicionais que apareceram por causa do perfil. */
+  marcarParaVoce?: boolean
 }
 
 function formatarData(dataIso: string): string {
@@ -15,8 +25,18 @@ function formatarData(dataIso: string): string {
   return `${dia}/${mes}/${ano}`
 }
 
-export function LeituraCapitulo({ capitulo, nivelTitulo = 1 }: LeituraCapituloProps) {
+export function LeituraCapitulo({
+  capitulo,
+  nivelTitulo = 1,
+  condicoesAtivas,
+  marcarParaVoce = false,
+}: LeituraCapituloProps) {
   const Titulo = nivelTitulo === 1 ? 'h1' : 'h2'
+
+  const blocos =
+    condicoesAtivas === undefined
+      ? capitulo.blocos.map((bloco) => ({ bloco, paraVoce: false }))
+      : filtrarBlocosPorPerfil(capitulo.blocos, condicoesAtivas)
 
   return (
     <article className="flex flex-col gap-8">
@@ -39,14 +59,26 @@ export function LeituraCapitulo({ capitulo, nivelTitulo = 1 }: LeituraCapituloPr
             Revisado em{' '}
             <time dateTime={capitulo.revisadoEm}>{formatarData(capitulo.revisadoEm)}</time>
           </p>
-          <p>{capitulo.topicos.map((topico) => `#${topico}`).join(' · ')}</p>
+          <p>{capitulo.topicos.map((topico) => `#${nomeDoTopico(topico)}`).join(' · ')}</p>
         </div>
       </header>
 
       <div className="flex flex-col gap-6 text-[1.0625rem] leading-[1.75] text-texto sm:text-lg">
-        {capitulo.blocos.map((bloco, indice) => (
-          <BlocoConteudo key={`${bloco.tipo}-${indice}`} bloco={bloco} />
-        ))}
+        {blocos.map(({ bloco, paraVoce }, indice) => {
+          const chave = `${bloco.tipo}-${indice}`
+          if (paraVoce && marcarParaVoce) {
+            return (
+              <div
+                key={chave}
+                className="flex flex-col gap-3 rounded-cartao border border-destaque/35 bg-destaque-suave/25 p-4 sm:p-5"
+              >
+                <Selo variante="destaque">Para você</Selo>
+                <BlocoConteudo bloco={bloco} />
+              </div>
+            )
+          }
+          return <BlocoConteudo key={chave} bloco={bloco} />
+        })}
       </div>
 
       <FontesOficiais fontes={capitulo.fontes} />

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { AlertaEmergencia } from '@/components/conteudo/AlertaEmergencia'
@@ -59,9 +60,12 @@ export default function LaboratorioPage() {
           CMS. Todo o conteúdo desta página é fictício e existe apenas em desenvolvimento e preview.
         </p>
         <div className="flex flex-wrap gap-3">
-          <BotaoLink href="#componentes">Ver componentes</BotaoLink>
-          <BotaoLink href="#raio-x" variante="secundario">
-            Testar campos do Raio-X
+          <BotaoLink href="/laboratorio/jornada">Abrir a jornada de demonstração</BotaoLink>
+          <BotaoLink href="#mapa" variante="secundario">
+            Mapa do laboratório
+          </BotaoLink>
+          <BotaoLink href="#componentes" variante="secundario">
+            Ver componentes
           </BotaoLink>
         </div>
       </header>
@@ -73,8 +77,10 @@ export default function LaboratorioPage() {
             Mapa do laboratório
           </h2>
           <p className="max-w-2xl text-texto-suave">
-            Atalhos para o que já está validável nesta página e para as telas da jornada que serão
-            montadas com dados fictícios na Fase 3. O inventário completo de ferramentas fica em{' '}
+            Atalhos para o que já está validável nesta página e para as telas da jornada adaptativa,
+            navegáveis com dados fictícios na Fase 3 e explicadas em{' '}
+            <code className="font-mono text-sm text-texto">docs/FLUXO-ADAPTATIVO.md</code>. O
+            inventário completo de ferramentas fica em{' '}
             <code className="font-mono text-sm text-texto">docs/DIRECAO-VISUAL.md</code>.
           </p>
         </div>
@@ -101,10 +107,11 @@ export default function LaboratorioPage() {
           <Cartao className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <h3 className="font-titulo text-xl font-semibold text-texto">
-                Telas planejadas para a jornada
+                Telas da jornada (demonstração)
               </h3>
               <p className="text-sm text-texto-suave">
-                Proposta registrada em docs/DIRECAO-VISUAL.md, aguardando validação do mantenedor.
+                As oito telas já estão navegáveis no laboratório com dados fictícios e perfil apenas
+                neste aparelho. Aguardando validação do mantenedor antes da Fase 4.
               </p>
             </div>
             <ol className="grid list-none gap-3 p-0 sm:grid-cols-2">
@@ -123,9 +130,18 @@ export default function LaboratorioPage() {
                       </span>
                       {tela.nome}
                     </h4>
-                    <Selo>Fase 3</Selo>
+                    <Selo variante="destaque">Disponível</Selo>
                   </div>
                   <p className="text-sm leading-relaxed text-texto-suave">{tela.descricao}</p>
+                  <Link
+                    href={tela.href}
+                    className="inline-flex min-h-11 items-center self-start text-sm font-medium text-destaque underline decoration-destaque/50 underline-offset-4 hover:decoration-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+                  >
+                    Abrir tela
+                    <span aria-hidden="true" className="ml-1">
+                      →
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ol>
@@ -302,7 +318,15 @@ export default function LaboratorioPage() {
           </h2>
           <p className="max-w-2xl text-texto-suave">
             Opções grandes, com alvo de toque confortável e estado selecionado que não depende só da
-            cor. As respostas ficam no aparelho e nunca são enviadas ao servidor.
+            cor. As respostas ficam no aparelho e nunca são enviadas ao servidor. O fluxo completo
+            está em{' '}
+            <Link
+              href="/laboratorio/jornada/raio-x"
+              className="inline-flex min-h-11 items-center text-destaque underline decoration-destaque/50 underline-offset-4 hover:decoration-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+            >
+              Raio-X de demonstração
+            </Link>
+            .
           </p>
         </div>
 

@@ -6,7 +6,7 @@ Este arquivo é a fonte de verdade para qualquer agente de IA e para pessoas des
 
 O **Manual do BEM** (Brasileiro Emergente) é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em `https://manualdobem.com.br`. O diferencial é o **Raio-X**: perguntas progressivas montam um manual pessoal, priorizando sobrevivência e direitos antes de poupança e investimento, e funcionam como escudo contra bets, juros abusivos e golpes.
 
-A visão completa de produto está no `README.md` (seção "Documentação de produto"). A **Fase 1** está concluída e em produção; o roteiro oficial das próximas fases está em `docs/ROADMAP.md` e o estado dos ambientes em `docs/HANDOFF.md`. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` e seu mapa de telas, inventário do MVP e fluxo de verificação estão em `docs/DIRECAO-VISUAL.md`; aguarda validação visual do mantenedor antes da Fase 3. O que ainda não existe está descrito em `docs/ROADMAP.md`.
+A visão completa de produto está no `README.md` (seção "Documentação de produto"). A **Fase 1** está concluída e em produção; o roteiro oficial das próximas fases está em `docs/ROADMAP.md` e o estado dos ambientes em `docs/HANDOFF.md`. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` e seu mapa de telas, inventário do MVP e fluxo de verificação estão em `docs/DIRECAO-VISUAL.md`. A **Fase 3 — Jornada adaptativa** foi implementada no laboratório em `/laboratorio/jornada` (8 telas navegáveis com dados fictícios, motor puro, blocos condicionais por perfil e dados só no aparelho) e seu fluxograma/contratos estão em `docs/FLUXO-ADAPTATIVO.md`; aguarda validação do mantenedor antes da Fase 4. O que ainda não existe está descrito em `docs/ROADMAP.md`.
 
 ## Stack e versões
 
@@ -87,10 +87,15 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 
 ### 6. Raio-X e tópicos
 
-- `src/lib/raio-x/topicos.ts`, criado na Fase 3, é **100% puro**: sem `fs`, sem `payload`, sem variáveis de ambiente. É a única fonte dos slugs (`TOPICOS as const` + tipo `TopicoSlug`).
-- O motor de recomendação é uma função pura no navegador; o servidor entrega só o catálogo público de capítulos publicados. Tópico sem capítulo publicado não gera indicação; slug desconhecido no catálogo é ignorado; existe trilha geral de fallback.
-- Na Fase 5, no CMS, `Topicos.slug` é imutável e não se cria/apaga tópico pelo admin; apenas nome/descrição são editáveis, sincronizados por script idempotente. Teste de contrato compara o banco com `TOPICOS`. Na Fase 4, os tópicos ainda são só a lista canônica pura usada como opções no capítulo.
-- Qualquer sinal de emergência tem prioridade absoluta (alerta com canais oficiais + capítulo de socorro no topo), independente das demais respostas.
+- `docs/FLUXO-ADAPTATIVO.md` é o mapa-fluxograma da jornada adaptativa (perguntas, 38 condições derivadas, catálogo N01–N28, regras R0–R8, contrato das 8 telas). Mudou regra, pergunta, tópico ou tela? Atualize o documento junto.
+- `src/lib/raio-x/topicos.ts` (criado na Fase 3) é **100% puro**: sem `fs`, sem `payload`, sem variáveis de ambiente. É a única fonte dos slugs (`TOPICOS as const` + tipo `TopicoSlug`, 28 tópicos com eixo; N26–N28 são horizonte 5 pós-MVP).
+- Os módulos `src/lib/raio-x/` (`perfil.ts`, `perguntas.ts`, `motor.ts`, `armazenamento.ts`) e `src/lib/progresso/progresso.ts` são **puros e sem rede**: sem `fs`, `payload`, `process.env` ou `fetch`. O servidor entrega só o catálogo público de capítulos publicados; o perfil é combinado com o catálogo no navegador.
+- **Perfil e condições:** `Perfil` tem campos opcionais validados por `VALORES_POR_CAMPO`; `normalizarPerfil` descarta valores inválidos. Regras e blocos nunca leem respostas cruas: leem as 38 condições derivadas de `condicoesDoPerfil` (`CONDICOES`), na ordem canônica. Só entra pergunta que ativa ao menos uma condição ou recomendação (teste automatizado).
+- **Motor:** `recomendar(perfil, catalogo)` devolve `{ alertas, prioridades, trilha, motivos }`, é determinístico e não muta entradas. As regras são avaliadas na ordem fixa `R0 → R8`; tópico repetido aparece uma vez; dois tópicos que apontam para o mesmo capítulo geram **um** cartão com os motivos unidos; a trilha geral é deduplicada por capítulo. Todo item traz motivo legível ("Por que aparece para você"). Tópico sem capítulo publicado não gera indicação; slug desconhecido no catálogo é ignorado; perfil vazio devolve só a trilha geral.
+- **Blocos condicionais:** todo `BlocoConteudo` (`src/lib/conteudo/tipos.ts`) aceita `para?: CondicaoPerfil[]`. Sem `para` é bloco geral (aparece sempre); com `para`, aparece se **qualquer** condição listada estiver ativa (OU lógico). `filtrarBlocosPorPerfil` é pura e roda no cliente; sem perfil, só blocos gerais + convite ao Raio-X; blocos ativos ganham o selo "Para você" em `LeituraCapituloJornada`. Na vitrine do laboratório (sem prop `condicoesAtivas`), `LeituraCapitulo` continua exibindo todos os blocos.
+- **Armazenamento:** chave `manual-do-bem:estado`, versão 1 (`{ versao, consentimento, perfil, progresso, atualizadoEm }`). Grava só com consentimento explícito; "Continuar sem salvar" mantém perfil e progresso em memória na sessão (contexto `SessaoJornadaProvider`); falha ou ausência de `localStorage` nunca lança e é avisada na tela; "Apagar meus dados" remove tudo. Nunca colocar respostas em URL, query, cookie, requisição, log ou analytics.
+- Qualquer sinal de emergência tem prioridade absoluta (alerta com canais oficiais + capítulo de socorro no topo), independente das demais respostas; o alerta não depende de o catálogo ter capítulo de socorro.
+- Na Fase 5, no CMS, `Topicos.slug` é imutável e não se cria/apaga tópico pelo admin; apenas nome/descrição são editáveis, sincronizados por script idempotente. Teste de contrato compara o banco com `TOPICOS`. Na Fase 4, os tópicos ainda são só a lista canônica pura usada como opções no capítulo e os blocos ganham `para` como seleção de condições no painel.
 
 ### 7. Conteúdo, tom e direitos
 
@@ -106,7 +111,7 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 - Fontes do sistema; ícones SVG inline; imagens otimizadas com `next/image`. A mídia pública vai direto do Vercel Blob público (`disablePayloadAccessControl: true` em `Midia`) e URLs absolutas do próprio site (`SITE_URL`/`VERCEL_URL`) são normalizadas para caminho relativo por `src/lib/conteudo/urls.ts` (o `next/image` só aceita caminhos relativos em `localPatterns`).
 - **`alt` é obrigatório em toda mídia**; não é possível enviar imagem sem texto alternativo, nem pelo painel nem pela API.
 - Conteúdo escaneável: parágrafos curtos, listas, blocos de ação.
-- **Laboratório e dados fictícios (Fases 2–3):** a rota `/laboratorio` fica fora da navegação pública, com `notFound()` quando `APP_ENV=prod`, `noindex` e fora de sitemap/robots. Conteúdo fictício vive em `src/conteudo-demo/` e só pode ser importado pelo laboratório; nunca em rotas públicas, queries, cache ou metadados. Componentes e tipos públicos de conteúdo (`src/lib/conteudo/tipos.ts`) devem ser reaproveitados quando as rotas reais forem promovidas na Fase 4.
+- **Laboratório e dados fictícios (Fases 2–3):** a rota `/laboratorio` e sua subárvore `/laboratorio/jornada/*` (layout aninhado em `src/app/(frontend)/laboratorio/jornada/layout.tsx`) ficam fora da navegação pública, com `notFound()` quando `APP_ENV=prod`, `noindex/nofollow` e fora de sitemap/robots. Conteúdo fictício vive em `src/conteudo-demo/` e só pode ser importado pelo laboratório (há teste estático); nunca em rotas públicas, queries, cache ou metadados. As 8 telas da jornada (`/laboratorio/jornada`, `/manual`, `/capitulos/[slug]`, `/raio-x`, `/meu-manual`, `/progresso`, `/emergencia`, `/privacidade` sob o prefixo) correspondem às rotas públicas planejadas em `docs/FLUXO-ADAPTATIVO.md` e `docs/DIRECAO-VISUAL.md`. Componentes e tipos públicos de conteúdo (`src/lib/conteudo/tipos.ts`) devem ser reaproveitados quando as rotas reais forem promovidas na Fase 4; fontes fictícias usam `example.org` e são marcadas como demonstração.
 - **Visual antes de infraestrutura:** decisões visuais, tom e ferramentas do MVP ficam em `docs/DIRECAO-VISUAL.md` (Fase 2). Não adiantar schema, CMS, preview ou revalidação antes da fase indicada em `docs/ROADMAP.md`.
 
 ### 9. Acesso e segurança
@@ -130,18 +135,22 @@ src/
   app/
     (frontend)/            # páginas públicas (layout e página inicial mínima)
     (frontend)/laboratorio/  # laboratório visual e de ferramentas (404 em produção)
+    (frontend)/laboratorio/jornada/  # jornada adaptativa fictícia: 8 telas + layout com guarda (Fase 3)
     (payload)/             # /admin, /api do Payload e GraphQL
     revalidar/route.ts     # POST /revalidar (fora de /api)
-  components/              # kit inicial: estrutura, ui, conteúdo e raio-x (Fases 2–4)
+  components/              # kit: estrutura, ui, conteúdo, raio-x e jornada (Fases 2–4)
   conteudo-demo/           # dados fictícios, importados só pelo laboratório (Fases 2–3)
   collections/             # Usuarios, Midia
   globals/                 # ConfiguracoesSite
   lib/
     acesso.ts              # helpers de acesso (admin/editor)
     conteudo/queries.ts    # queries públicas com cache + tags + TTL
-    conteudo/tipos.ts      # tipos públicos de conteúdo (sem Payload)
+    conteudo/tipos.ts      # tipos públicos de conteúdo (sem Payload) + para?: CondicaoPerfil[]
     conteudo/urls.ts       # normalização de URL de imagem para next/image
+    jornada/rotas.ts       # rotas da jornada (laboratório)
     laboratorio/disponivel.ts  # guarda pura do laboratório (APP_ENV=prod → 404)
+    progresso/progresso.ts # progresso de leitura no aparelho (puro)
+    raio-x/                # puros: topicos, perfil, perguntas, motor, armazenamento
     revalidacao/           # eventos, segredo (timingSafeEqual), revalidarConteudo
   migrations/              # migrações versionadas do PostgreSQL
   styles/globals.css       # tokens Tailwind 4 e estilos base
@@ -150,11 +159,12 @@ src/
 scripts/
   db-migrate.mjs           # wrapper de migrações (env, URL direta, guarda)
   ambiente-migracao.mjs    # guarda APP_ENV x VERCEL_ENV (função pura)
-tests/                     # testes Vitest
+tests/                     # testes Vitest (lógica pura, demo e isolamento)
 docs/
   ROADMAP.md               # roteiro oficial das fases (vibe coding)
   HANDOFF.md               # estado atual, ambientes e como retomar
   DIRECAO-VISUAL.md        # direção visual, telas, ferramentas do MVP e verificação visual
+  FLUXO-ADAPTATIVO.md      # fluxograma perfil → páginas/trechos, catálogo N01–N28, regras R0–R8
   GUIA-DE-CONTEUDO.md      # guia da pessoa escritora (criar na Fase 4)
 .claude/skills/            # skills: conteudo-cms, raio-x, design-ui, publicar-verificar
 .github/workflows/ci.yml   # lint, typecheck, test, build (Postgres de serviço)

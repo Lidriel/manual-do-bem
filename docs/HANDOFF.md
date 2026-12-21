@@ -18,8 +18,9 @@
 - Limpeza feita pelo mantenedor: `postgres.txt` apagado e branch remota `feat/teste-preview` removida.
 - Ainda existem as branches `fix/midia-url-publica-blob` (local e remota) e `fix/midia-url-publica-blob` já mesclada; podem ser removidas quando incomodarem.
 - O planejamento antigo (issue #3 e `docs/HANDOFF-FASE-2.md`) foi substituído pelo novo roteiro em `docs/ROADMAP.md` e por issues menores por fatia.
-- **Fase 2 implementada localmente em 21/12/2026** (F2.1 e F2.2): rota `/laboratorio` com guarda de produção, dados fictícios isolados, tokens, kit inicial de componentes, `docs/DIRECAO-VISUAL.md` com mapa de telas, inventário do MVP e fluxo de verificação visual. As branches locais (`docs/roadmap-vibe-coding`, `feat/f2.1-laboratorio-visual`, `feat/f2.2-mapa-telas-ferramentas`) aguardam revisão, push e PR do mantenedor.
-- **Próximo trabalho:** validação visual do mantenedor no laboratório e, depois, **Fase 3 — Jornada navegável com dados fictícios** (issues #6–#8).
+- **Fase 2 implementada localmente em 21/12/2026** (F2.1 e F2.2): rota `/laboratorio` com guarda de produção, dados fictícios isolados, tokens, kit inicial de componentes, `docs/DIRECAO-VISUAL.md` com mapa de telas, inventário do MVP e fluxo de verificação visual. A paleta “Caderno noturno” entrou na F2.3.
+- **Fase 3 implementada localmente em 21/12/2026** (branch `feat/f3-jornada-laboratorio`, sem push): documento-fluxograma `docs/FLUXO-ADAPTATIVO.md`; módulos puros em `src/lib/raio-x/` (`topicos`, `perfil`, `perguntas`, `motor`, `armazenamento`) e `src/lib/progresso/`; blocos condicionais `para` em `BlocoConteudo`; 8 telas navegáveis em `/laboratorio/jornada` com dados fictícios (Início, Manual, Capítulo, Raio-X, Meu manual, Progresso, Emergência, Privacidade), consentimento, modo sem salvar, apagar dados e alerta de emergência sempre no topo; 16 arquivos de teste / 92 testes. Verificação manual feita no navegador em 360 px e 1280 px.
+- **Próximo trabalho:** o mantenedor revisa o diff, dá push e abre o PR da Fase 3; depois valida as telas em `/laboratorio/jornada` (screenshots 360 px e desktop) e, aprovado, começa a **Fase 4 — Conteúdo real mínimo (piloto)**.
 
 ## 2. Ambientes e configuração (sem valores secretos)
 
@@ -62,8 +63,10 @@ Nunca coloque segredos, connection strings ou tokens neste repositório, em logs
 - **Revalidação:** `src/lib/revalidacao/revalidar.ts` (`revalidarConteudo`) chama `POST {SITE_URL ou https://VERCEL_URL}/revalidar` com `x-revalidate-secret`, timeout de 3 s, nunca lança nem desfaz o salvamento. `src/app/revalidar/route.ts` fica fora de `/api`, valida segredo com `segredoConfere` (sha256 + `timingSafeEqual`) e corpo com Zod estrito `{ evento }`; tags/paths vêm do mapa fixo `src/lib/revalidacao/eventos.ts`.
 - **Eventos atuais:** apenas `site` (tag `site`, path `/` layout) e `midia` (tag `midia`, path `/`).
 - **Headers/segurança:** `next.config.ts` adiciona headers de segurança sem bloquear `/revalidar`; imagens aceitam `*.public.blob.vercel-storage.com` e `/api/midia/file/**`; Payload com `telemetry: false`; `push: false` no adapter Postgres e migrações em `src/migrations`.
-- **Testes:** 9 arquivos / 40 testes (Fase 1 + guarda do laboratório).
+- **Testes:** 16 arquivos / 92 testes (Fase 1 + guarda do laboratório + Raio-X, jornada demo e isolamento de `conteudo-demo`).
 - **Laboratório visual (Fase 2):** `src/app/(frontend)/laboratorio/page.tsx` fora da navegação pública, `noindex/nofollow` e `notFound()` quando `APP_ENV=prod` (guarda pura em `src/lib/laboratorio/disponivel.ts`). Dados fictícios em `src/conteudo-demo/` (capítulos, emergência, mapa) e tipos públicos em `src/lib/conteudo/tipos.ts`. Tokens evoluídos em `src/styles/globals.css`; kit inicial em `src/components/` (estrutura, ui, conteúdo, raio-x). Direção visual, mapa de telas e inventário do MVP em `docs/DIRECAO-VISUAL.md`.
+- **Jornada adaptativa (Fase 3, no laboratório):** `src/app/(frontend)/laboratorio/jornada/` (layout com guarda de produção + 8 telas) e componentes em `src/components/jornada/` e `src/components/raio-x/FluxoRaioX.tsx`. Lógica pura: `src/lib/raio-x/{topicos,perfil,perguntas,motor,armazenamento}.ts`, `src/lib/progresso/progresso.ts`, `src/lib/jornada/rotas.ts`; `para?: CondicaoPerfil[]` em `BlocoConteudo`. Catálogo fictício com 18 capítulos cobrindo os 28 tópicos canônicos (N01–N28) e as 38 condições derivadas. Armazenamento local versionado `manual-do-bem:estado` v1, só com consentimento; nenhuma resposta sai do aparelho. Mapa completo em `docs/FLUXO-ADAPTATIVO.md`.
+- **Como verificar a Fase 3 localmente:** `npm run dev` e abrir `http://localhost:3000/laboratorio/jornada`; percorrer Raio-X (com "Salvar neste aparelho" e "Continuar sem salvar"), Meu manual, um capítulo com trechos "Para você", marcar como lido, Progresso, Emergência, Privacidade → Apagar meus dados; conferir a aba Rede sem respostas do perfil. Com `APP_ENV=prod`, `/laboratorio/jornada` deve responder 404.
 - **Acessos e documentos:** `AGENTS.md` é a fonte de verdade; `CLAUDE.md` importa `@AGENTS.md`; skills em `.claude/skills/`.
 
 ### Cuidados conhecidos
@@ -83,12 +86,12 @@ Nunca coloque segredos, connection strings ou tokens neste repositório, em logs
 - Antes de encerrar uma tarefa, rode `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`. Atualize `README.md`, `AGENTS.md` e a skill correspondente quando arquitetura, schema, regra ou fluxo mudar.
 - Commits devem terminar com `Co-Authored-By: Claude Code <noreply@anthropic.com>`; corpos de PR devem terminar com `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 
-## 5. Próxima etapa (validação da Fase 2 → Fase 3)
+## 5. Próxima etapa (validação da Fase 3 → Fase 4)
 
-A Fase 2 está pronta no laboratório (`docs/DIRECAO-VISUAL.md`). O mantenedor revisa `/laboratorio` em `dev`/preview (screenshots 360 px e desktop) e aprova o mapa de telas e o inventário do MVP na seção 11 do documento. Depois, a **Fase 3 — Jornada navegável com dados fictícios** (issues #6–#8 do roteiro) monta leitura, Raio-X com motor puro e armazenamento local, manual pessoal, progresso, emergência e privacidade dentro de `/laboratorio`, sem banco nem CMS.
+A Fase 3 está pronta no laboratório (`/laboratorio/jornada`) e registrada em `docs/DIRECAO-VISUAL.md` (seção 11) e `docs/FLUXO-ADAPTATIVO.md`. O mantenedor revisa o diff da branch `feat/f3-jornada-laboratorio`, dá push e abre o PR; em seguida valida as 8 telas em `dev`/preview (screenshots 360 px e desktop) e aprova o fluxo adaptativo. Aprovada, começa a **Fase 4 — Conteúdo real mínimo (piloto)**: coleção `Capitulos` enxuta no `/admin` (incluindo `eixo`, `topicos` e blocos com `para`), rotas públicas reais lendo `src/lib/conteudo/queries.ts`, canais reais de emergência e primeiro capítulo publicado pela pessoa escritora. Antes da primeira migração da Fase 4, aplicar a migração inicial na branch Neon `dev` (`npm run db:migrate`).
 
 ### Como retomar
 
 Abra o Claude Code na pasta do repositório e comece com algo como:
 
-> Leia `AGENTS.md`, `README.md`, `docs/ROADMAP.md`, `docs/HANDOFF.md` e as skills `design-ui`, `raio-x` e `publicar-verificar`. Confirme o estado do Git e o que ficou registrado em `docs/DIRECAO-VISUAL.md`; depois vamos executar a próxima issue da Fase 3.
+> Leia `AGENTS.md`, `README.md`, `docs/ROADMAP.md`, `docs/HANDOFF.md`, `docs/FLUXO-ADAPTATIVO.md` e as skills `design-ui`, `raio-x` e `publicar-verificar`. Confirme o estado do Git e o que ficou registrado em `docs/DIRECAO-VISUAL.md`; depois vamos planejar a Fase 4 a partir do que já foi validado no laboratório.
