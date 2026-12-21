@@ -1,20 +1,42 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-fundo: #0b1016;
-  --color-superficie: #121a23;
-  --color-superficie-alta: #182330;
-  --color-borda: #243244;
-  --color-texto: #edf2f7;
-  --color-texto-suave: #a9b7c6;
-  --color-destaque: #5eead4;
-  --color-destaque-forte: #2dd4bf;
-  --color-destaque-texto: #042f2e;
-  --color-alerta: #fbbf24;
+  /* Base escura: tinta profunda, superfícies em camadas e texto de alto contraste */
+  --color-fundo: #081014;
+  --color-superficie: #111b20;
+  --color-superficie-alta: #18262c;
+  --color-borda: #273a42;
+  --color-borda-forte: #3c5660;
+
+  --color-texto: #f2f6f4;
+  --color-texto-suave: #b4c2bd;
+
+  /* Destaque principal: verde-água calmo, usado em ações e links */
+  --color-destaque: #7ce3c4;
+  --color-destaque-forte: #4ccba6;
+  --color-destaque-suave: #11342c;
+  --color-destaque-texto: #03241c;
+
+  /* Atenção: âmbar quente para avisos que pedem cuidado, sem alarme */
+  --color-alerta: #f6c453;
+  --color-alerta-suave: #352812;
+  --color-alerta-borda: #6b521d;
+  --color-alerta-texto: #ffe2a1;
+
+  /* Emergência: coral claro de alto contraste, separado de cor de marca */
+  --color-emergencia: #ff9b8a;
+  --color-emergencia-suave: #3a1815;
+  --color-emergencia-borda: #7a2f27;
+  --color-emergencia-texto: #ffd9d2;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-titulo:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
 
-  --radius-cartao: 1rem;
+  --radius-cartao: 1.125rem;
+  --radius-controle: 0.75rem;
+
+  --shadow-cartao: inset 0 1px 0 rgb(255 255 255 / 0.035), 0 18px 40px -28px rgb(0 0 0 / 0.9);
 }
 
 @layer base {
@@ -30,8 +52,14 @@
   body {
     background-color: var(--color-fundo);
     color: var(--color-texto);
-    font-family: var(--font-sans);
+    font-family: var(--font-sans, system-ui, sans-serif);
     line-height: 1.65;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-destaque);
+    color: var(--color-destaque-texto);
   }
 
   :focus-visible {
@@ -40,8 +68,18 @@
     border-radius: 4px;
   }
 
-  ::selection {
-    background-color: var(--color-destaque);
-    color: var(--color-destaque-texto);
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
