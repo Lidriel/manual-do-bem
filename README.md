@@ -2,7 +2,7 @@
 
 > **BEM** é um trocadilho para **Brasileiro Emergente**. O Manual do BEM é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em [manualdobem.com.br](https://manualdobem.com.br).
 
-**Estado atual:** Fase 1 — plataforma e corte vertical (Next.js + Payload CMS + Neon + Vercel Blob), publicada em produção na Vercel em `https://manualdobem.com.br`. O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases.
+**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases. O roteiro foi reordenado para vibe coding: **Fase 2 — Laboratório visual e ferramentas** vem antes de qualquer nova infraestrutura. Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -87,11 +87,11 @@ Leitor (celular) ──▶ Next.js na Vercel ──▶ Neon PostgreSQL (conteúd
 | --------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Aplicação       | Next.js 16 (App Router) + React + TypeScript estrito na Vercel  | Já está no seu stack; páginas públicas renderizadas no servidor/ISR (rápidas e boas para SEO) e painel no mesmo projeto.                                                                                                      |
 | Banco           | Neon (PostgreSQL)                                               | Já é o banco do seu curso. Guarda conteúdo, mídias, usuários e configurações. Dados pessoais do leitor **não** vão para o banco.                                                                                              |
-| CMS e painel    | Payload CMS 3 dentro do Next.js                                 | Painel em `/admin` pronto e bonito, biblioteca de mídia, rascunhos, versões e controle de acesso. Código aberto, sem mensalidade; usa o próprio Next.js e o Neon. Na Fase 2 entra o editor rico (Lexical) com blocos visuais. |
+| CMS e painel    | Payload CMS 3 dentro do Next.js                                 | Painel em `/admin` pronto e bonito, biblioteca de mídia, rascunhos, versões e controle de acesso. Código aberto, sem mensalidade; usa o próprio Next.js e o Neon. Na Fase 4 entra um CMS mínimo de capítulos; o editor rico (Lexical) com blocos visuais fica para a Fase 5. |
 | Imagens         | Vercel Blob + redimensionamento pelo Payload                    | Upload pelo painel, variantes otimizadas para celular (`miniatura`, `cartao`, `capa`) em WebP no Blob público, com URLs diretas aceitas pelo `next/image`; armazenamento fora do repositório.                                   |
 | Estilo          | Tailwind CSS 4 com tokens em CSS variables                      | Mobile-first, tema escuro, contrastes centralizados e componentes consistentes.                                                                                                                                               |
-| Personalização  | Motor de regras em TypeScript, só no navegador (Fase 4)         | Determinístico, testável e transparente ("por que recomendamos isso"), sem custo de IA. Respostas nunca saem do aparelho.                                                                                                     |
-| Dados do leitor | `localStorage` versionado, com consentimento explícito (Fase 4) | Saúde, dívidas, apostas e benefícios ficam só no aparelho. Sem login de leitor e sem risco de vazamento no banco.                                                                                                             |
+| Personalização  | Motor de regras em TypeScript, só no navegador (Fases 3–4)      | Determinístico, testável e transparente ("por que recomendamos isso"), sem custo de IA. Respostas nunca saem do aparelho.                                                                                                     |
+| Dados do leitor | `localStorage` versionado, com consentimento explícito (Fases 3–4) | Saúde, dívidas, apostas e benefícios ficam só no aparelho. Sem login de leitor e sem risco de vazamento no banco.                                                                                                             |
 | Hospedagem      | Vercel (plano Hobby)                                            | Deploy automático, previews de cada branch/PR, HTTPS e domínio próprio.                                                                                                                                                       |
 | Analytics       | Cloudflare Web Analytics (sem cookies) ou nenhum (fase futura)  | Só visitas agregadas. Nunca enviar respostas do Raio-X nem usar pixels de terceiros.                                                                                                                                          |
 | Qualidade       | ESLint, Prettier, Vitest e GitHub Actions                       | A cada push: lint, tipos, testes e build.                                                                                                                                                                                     |
@@ -286,7 +286,7 @@ git push -u origin feat/fase-1-plataforma
 ## Segurança e privacidade
 
 - Sem cadastro público de leitores; `/admin` é só para a equipe (`admin` e `editor`).
-- Respostas do Raio-X e progresso ficarão só no aparelho do leitor, com consentimento e botão de apagar (Fases 4–5). Nada de dados sensíveis em banco, logs ou analytics.
+- Respostas do Raio-X e progresso ficarão só no aparelho do leitor, com consentimento e botão de apagar (a partir da Fase 3). Nada de dados sensíveis em banco, logs ou analytics.
 - Segredos apenas em variáveis de ambiente; `.env*` fora do Git, exceto `.env.example` sem valores.
 - Headers de segurança em `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) sem bloquear `/revalidar`.
 - `alt` obrigatório em toda imagem; apenas formatos de imagem seguros (`jpeg`, `png`, `webp`, `avif`), sem SVG.
@@ -325,30 +325,35 @@ src/
 tests/
 ```
 
-Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (FacaAgora, Atencao, SaibaMais), `src/components/`, `src/lib/raio-x/` (`perguntas.ts`, `perfil.ts`, `motor.ts`, `topicos.ts`, `armazenamento.ts`), `src/lib/progresso/`, `docs/GUIA-DE-CONTEUDO.md`, coleções `Topicos` e `Capitulos`, global `PaginaEmergencia`.
+Estrutura planejada para as próximas fases (ainda não criada): `src/app/(frontend)/laboratorio/` (laboratório visual e de ferramentas, fora do site público em produção), `src/conteudo-demo/` (dados fictícios usados só pelo laboratório), `src/lib/conteudo/tipos.ts` (tipos públicos de conteúdo), `src/components/`, `src/lib/raio-x/` (`perguntas.ts`, `perfil.ts`, `motor.ts`, `topicos.ts`, `armazenamento.ts`), `src/lib/progresso/`, `src/blocks/` (FacaAgora, Atencao, SaibaMais, na Fase 5), `docs/DIRECAO-VISUAL.md`, `docs/GUIA-DE-CONTEUDO.md`, coleções `Topicos` e `Capitulos`, global `PaginaEmergencia`.
 
 ---
 
 ## Fases
 
-1. **Fase 1 — Plataforma e corte vertical (atual):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, página pública mínima, CI, README/AGENTS/CLAUDE/skills.
-2. **Fase 2 — Conteúdo e painel (aditiva):** `Topicos` com lista canônica pura, sync e teste de contrato; `Capitulos` com rascunhos, versões, Lexical, blocos, capa, fontes e data de revisão; `PaginaEmergencia`; hooks de revalidação; `/preview` com Draft Mode autenticado e reconferência de sessão; capítulo-exemplo e `docs/GUIA-DE-CONTEUDO.md`.
-3. **Design system, leitura e revisão visual:** layout base, tokens, renderização do capítulo-exemplo e catálogo; revisão visual mobile para fechar o mapa de páginas.
-4. **Raio-X e motor:** perguntas, perfil, regras, armazenamento local com consentimento e testes unitários.
-5. **Experiência personalizada:** páginas aprovadas na revisão visual, `/manual`, progresso, `/emergencia` e `/privacidade`.
-6. **Produção de conteúdo:** treinamento da pessoa escritora e publicação do lote inicial com fontes revisadas e data de revisão.
-7. **Endurecimento e lançamento:** SEO/OG/sitemap, 404, headers, analytics sem cookies, QA de acessibilidade e desempenho em celular, revisão de privacidade e checklist de lançamento.
+O roteiro oficial, com entregáveis, guardrails e modelo de issue, está em [`docs/ROADMAP.md`](docs/ROADMAP.md). Resumo:
+
+1. **Fase 1 — Plataforma e corte vertical (concluída e em produção):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, página pública mínima, CI, README/AGENTS/CLAUDE/skills.
+2. **Fase 2 — Laboratório visual e ferramentas (próximo trabalho):** direção visual validada, tokens, kit de componentes, mapa de telas e ferramentas do MVP e fluxo de verificação visual em `/laboratorio`, com dados fictícios. Sem schema, migrações ou CMS novo.
+3. **Fase 3 — Jornada navegável com dados fictícios:** leitura (início, catálogo, capítulo), Raio-X com motor puro e armazenamento local, plano pessoal, progresso, emergência e privacidade navegáveis no laboratório. Nada sai do aparelho.
+4. **Fase 4 — Conteúdo real mínimo (piloto):** `Capitulos` enxuto no `/admin`, rotas públicas reais lendo do CMS, guia v0 e primeiro capítulo publicado pela pessoa escritora. Sem rascunhos/versões, Lexical completo, preview, coleção de tópicos ou revalidação por slug.
+5. **Fase 5 — Operação de conteúdo completa:** `Topicos` com sync e contrato, `Capitulos` com rascunhos/versões, Lexical e blocos, `/preview` autenticado, `PaginaEmergencia`, revalidação por slug com templates fixos e guia final.
+6. **Fase 6 — Endurecimento e lançamento:** acessibilidade, desempenho, SEO/OG/sitemap/404, revisão de privacidade e segurança, headers, testes E2E/visuais, operação e checklist de lançamento.
+
+A produção de conteúdo começa como piloto na Fase 4 e corre em paralelo às Fases 5 e 6.
 
 ---
 
 ## Documentação para agentes e skills
 
 - [`AGENTS.md`](AGENTS.md): regras invioláveis (Git/PR, privacidade, revalidação, migrações, rascunhos/segurança, tópicos puros, conteúdo, acessibilidade, acesso), comandos, mapa do repositório.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): roteiro oficial das fases, princípios de vibe coding, guardrails e modelo de issue.
+- [`docs/HANDOFF.md`](docs/HANDOFF.md): estado atual da produção/ambientes, o que existe no código e como retomar na próxima fatia.
 - `CLAUDE.md`: importa `@AGENTS.md` para o Claude Code.
 - Skills em `.claude/skills/`:
   - `conteudo-cms` — como mexer em coleções, campos, blocos, mídia, tipos e migrações do Payload.
   - `raio-x` — perfil, perguntas, tópicos, regras do motor e privacidade.
-  - `design-ui` — tokens, componentes mobile-first, tema escuro e acessibilidade.
+  - `design-ui` — tokens, componentes mobile-first, tema escuro, laboratório visual e acessibilidade.
   - `publicar-verificar` — checklist de deploy, migrações no Neon, variáveis na Vercel e verificação do preview.
 
 > Em caso de dúvida sobre o Next.js instalado, leia `node_modules/next/dist/docs/` antes de codar: esta versão pode diferir do que você conhece (ex.: `revalidateTag` com dois argumentos).

@@ -27,11 +27,13 @@ Sempre que a tarefa envolver o painel `/admin`, coleções, globais, campos, blo
 - Leitura pública futura (`Capitulos` etc.): `draft: false`, `overrideAccess: false`, `_status = published`. Rascunhos e preview só para staff — veja `AGENTS.md` seção 5.
 - A pessoa escritora não é técnica: priorize campos claros, com `description` em português, agrupamento no admin e nada que exija código.
 
-## Fase 2 (quando chegar)
+## Ordem das fases de conteúdo (ver `docs/ROADMAP.md`)
 
-- `Topicos`: `slug` imutável, sem create/delete pelo admin; `nome`/`descricao` editáveis; `src/lib/raio-x/topicos.ts` puro (sem `fs`, `payload` ou env). Sync idempotente + teste de contrato.
-- `Capitulos`: rascunhos/versões, Lexical (`@payloadcms/richtext-lexical`), blocos `FacaAgora`, `Atencao`, `SaibaMais`, fontes oficiais, data de revisão, capa opcional. Adicionar eventos de revalidação ao mapa fixo e testar.
-- `PaginaEmergencia`: global somente staff edita; evento `emergencia`.
+O visual e as ferramentas do produto vêm antes do CMS. As Fases 2 e 3 não alteram schema, coleções, globais nem migrações.
+
+- **Fase 4 — CMS mínimo (piloto):** apenas `Capitulos` enxuto — título, slug, resumo, eixo, tópicos (seleção a partir da lista canônica pura), tempo de leitura, capa, corpo em blocos simples (parágrafo e destaque), fontes oficiais, data de revisão e campo `publicado`. Sem rascunhos/versões, sem Lexical com blocos customizados, sem `Topicos` no CMS, sem `PaginaEmergencia`, sem preview e sem hooks de revalidação (atraso de até 5 min do TTL é aceitável no piloto). Leitura pública só do que está publicado.
+- **Fase 5 — operação completa:** `Topicos` com `slug` imutável, sem create/delete pelo admin, `nome`/`descricao` editáveis, `src/lib/raio-x/topicos.ts` puro (sem `fs`, `payload` ou env), sync idempotente + teste de contrato; `Capitulos` com rascunhos/versões, Lexical (`@payloadcms/richtext-lexical`), blocos `FacaAgora`, `Atencao`, `SaibaMais` (migração aditiva sobre o schema mínimo), fontes oficiais, data de revisão, capa opcional, preview autenticado e eventos de revalidação no mapa fixo; `PaginaEmergencia` (global somente staff edita, evento `emergencia`); guia final da pessoa escritora.
+- A pessoa escritora recebe o guia v0 (`docs/GUIA-DE-CONTEUDO.md`) já na Fase 4 e começa o piloto de conteúdo.
 
 ## Checklist de verificação
 

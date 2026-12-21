@@ -6,7 +6,7 @@ Este arquivo é a fonte de verdade para qualquer agente de IA e para pessoas des
 
 O **Manual do BEM** (Brasileiro Emergente) é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em `https://manualdobem.com.br`. O diferencial é o **Raio-X**: perguntas progressivas montam um manual pessoal, priorizando sobrevivência e direitos antes de poupança e investimento, e funcionam como escudo contra bets, juros abusivos e golpes.
 
-A visão completa de produto está no `README.md` (seção "Documentação de produto"). O repositório está na **Fase 1**; o que ainda não existe está descrito na seção "Fases" do README.
+A visão completa de produto está no `README.md` (seção "Documentação de produto"). A **Fase 1** está concluída e em produção; o roteiro oficial das próximas fases está em `docs/ROADMAP.md` e o estado dos ambientes em `docs/HANDOFF.md`. O próximo trabalho é a **Fase 2 — Laboratório visual e ferramentas**: visual e ferramentas do produto primeiro, com dados fictícios, depois CMS mínimo e só então operação de conteúdo completa e endurecimento. O que ainda não existe está descrito em `docs/ROADMAP.md`.
 
 ## Stack e versões
 
@@ -79,17 +79,17 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 - A branch Neon `preview` é compartilhada por enquanto (projeto solo). Se houver concorrência entre previews, use a contingência do README (branch por preview ou mover migrações para fora do build).
 - Sempre rode `npm run generate:types` e `npm run generate:importmap` após mudar coleções, globais ou campos; commite `src/payload-types.ts` e `importMap.js`.
 
-### 5. Rascunhos e pré-visualização (regras para as fases seguintes)
+### 5. Rascunhos e pré-visualização (regras para a Fase 5 em diante)
 
-- Leitura pública sempre com `draft: false`, `overrideAccess: false` e `_status = published`. Só isso entra em cache, `generateStaticParams`, sitemap e metadados.
+- Leitura pública sempre com `draft: false`, `overrideAccess: false` e somente conteúdo publicado (`_status = published` quando houver rascunhos/versões; na Fase 4, o campo `publicado` do CMS mínimo). Só isso entra em cache, `generateStaticParams`, sitemap e metadados.
 - Pré-visualização (`/preview?slug=...`) só habilita Draft Mode após `payload.auth({ headers })` confirmar sessão staff; caso contrário, 404. A página só consulta rascunho se `draftMode().isEnabled` **e** a sessão staff for reconfirmada no servidor, com `draft: true`, `overrideAccess: false`, `user`, sem cache, `no-store` e `noindex`. `/preview/sair` desabilita.
 - Nunca confiar apenas no cookie de Draft Mode ou em segredo de URL. Versões (`readVersions`) só para staff.
 
 ### 6. Raio-X e tópicos
 
-- `src/lib/raio-x/topicos.ts`, quando criado na Fase 2, é **100% puro**: sem `fs`, sem `payload`, sem variáveis de ambiente. É a única fonte dos slugs (`TOPICOS as const` + tipo `TopicoSlug`).
+- `src/lib/raio-x/topicos.ts`, criado na Fase 3, é **100% puro**: sem `fs`, sem `payload`, sem variáveis de ambiente. É a única fonte dos slugs (`TOPICOS as const` + tipo `TopicoSlug`).
 - O motor de recomendação é uma função pura no navegador; o servidor entrega só o catálogo público de capítulos publicados. Tópico sem capítulo publicado não gera indicação; slug desconhecido no catálogo é ignorado; existe trilha geral de fallback.
-- No CMS, `Topicos.slug` é imutável e não se cria/apaga tópico pelo admin; apenas nome/descrição são editáveis, sincronizados por script idempotente. Teste de contrato compara o banco com `TOPICOS`.
+- Na Fase 5, no CMS, `Topicos.slug` é imutável e não se cria/apaga tópico pelo admin; apenas nome/descrição são editáveis, sincronizados por script idempotente. Teste de contrato compara o banco com `TOPICOS`. Na Fase 4, os tópicos ainda são só a lista canônica pura usada como opções no capítulo.
 - Qualquer sinal de emergência tem prioridade absoluta (alerta com canais oficiais + capítulo de socorro no topo), independente das demais respostas.
 
 ### 7. Conteúdo, tom e direitos
@@ -106,6 +106,8 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 - Fontes do sistema; ícones SVG inline; imagens otimizadas com `next/image`. A mídia pública vai direto do Vercel Blob público (`disablePayloadAccessControl: true` em `Midia`) e URLs absolutas do próprio site (`SITE_URL`/`VERCEL_URL`) são normalizadas para caminho relativo por `src/lib/conteudo/urls.ts` (o `next/image` só aceita caminhos relativos em `localPatterns`).
 - **`alt` é obrigatório em toda mídia**; não é possível enviar imagem sem texto alternativo, nem pelo painel nem pela API.
 - Conteúdo escaneável: parágrafos curtos, listas, blocos de ação.
+- **Laboratório e dados fictícios (Fases 2–3):** a rota `/laboratorio` fica fora da navegação pública, com `notFound()` quando `APP_ENV=prod`, `noindex` e fora de sitemap/robots. Conteúdo fictício vive em `src/conteudo-demo/` e só pode ser importado pelo laboratório; nunca em rotas públicas, queries, cache ou metadados. Componentes e tipos públicos de conteúdo (`src/lib/conteudo/tipos.ts`) devem ser reaproveitados quando as rotas reais forem promovidas na Fase 4.
+- **Visual antes de infraestrutura:** decisões visuais, tom e ferramentas do MVP ficam em `docs/DIRECAO-VISUAL.md` (Fase 2). Não adiantar schema, CMS, preview ou revalidação antes da fase indicada em `docs/ROADMAP.md`.
 
 ### 9. Acesso e segurança
 
@@ -127,13 +129,17 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 src/
   app/
     (frontend)/            # páginas públicas (layout e página inicial mínima)
+    (frontend)/laboratorio/  # laboratório visual (criar na Fase 2; 404 em produção)
     (payload)/             # /admin, /api do Payload e GraphQL
     revalidar/route.ts     # POST /revalidar (fora de /api)
+  components/              # componentes reutilizáveis (criar nas Fases 2–3)
+  conteudo-demo/           # dados fictícios, importados só pelo laboratório (Fases 2–3)
   collections/             # Usuarios, Midia
   globals/                 # ConfiguracoesSite
   lib/
     acesso.ts              # helpers de acesso (admin/editor)
     conteudo/queries.ts    # queries públicas com cache + tags + TTL
+    conteudo/urls.ts       # normalização de URL de imagem para next/image
     revalidacao/           # eventos, segredo (timingSafeEqual), revalidarConteudo
   migrations/              # migrações versionadas do PostgreSQL
   styles/globals.css       # tokens Tailwind 4 e estilos base
@@ -143,6 +149,11 @@ scripts/
   db-migrate.mjs           # wrapper de migrações (env, URL direta, guarda)
   ambiente-migracao.mjs    # guarda APP_ENV x VERCEL_ENV (função pura)
 tests/                     # testes Vitest
+docs/
+  ROADMAP.md               # roteiro oficial das fases (vibe coding)
+  HANDOFF.md               # estado atual, ambientes e como retomar
+  DIRECAO-VISUAL.md        # direção visual, telas e ferramentas do MVP (criar na Fase 2)
+  GUIA-DE-CONTEUDO.md      # guia da pessoa escritora (criar na Fase 4)
 .claude/skills/            # skills: conteudo-cms, raio-x, design-ui, publicar-verificar
 .github/workflows/ci.yml   # lint, typecheck, test, build (Postgres de serviço)
 ```
