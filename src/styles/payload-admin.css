@@ -22,6 +22,18 @@
   --admin-fonte-titulo:
     'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
 
+  /* Apelidos usados pela barra lateral compartilhada (barra-lateral.css) */
+  --color-fundo: var(--admin-fundo);
+  --color-superficie-alta: var(--admin-superficie-alta);
+  --color-borda: var(--admin-borda);
+  --color-borda-forte: var(--admin-borda-forte);
+  --color-texto: var(--admin-texto);
+  --color-texto-suave: var(--admin-texto-suave);
+  --color-destaque: var(--admin-destaque);
+  --color-destaque-texto: var(--admin-destaque-texto);
+  --font-sans: var(--admin-fonte-sans);
+  --font-titulo: var(--admin-fonte-titulo);
+
   /* Paleta base do Payload em cinza de alto contraste */
   --color-base-0: #ffffff;
   --color-base-50: #fafafa;
@@ -220,7 +232,12 @@
   --style-radius-l: 0px;
   --accessibility-outline: 2px solid #0a0a0a;
   --accessibility-outline-offset: 2px;
-  --nav-width: 272px;
+  /* Mesmo ritmo da home: raiz de 16px e base de espaçamento de 20px do Payload. */
+  --base: 20px;
+  --base-body-size: 16;
+  --theme-baseline: 20px;
+  --theme-baseline-body-size: 16px;
+  --nav-width: 264px;
   --app-header-height: 56px;
   --doc-controls-height: 56px;
   --gutter-h: 32px;
@@ -240,11 +257,28 @@
   }
 }
 
-html,
-body {
+html {
+  /* O Payload usa raiz de 13px; igualamos à home (16px) e mantemos o --base em 20px. */
+  font-size: 16px;
+  line-height: 1.65;
+  font-family: var(--admin-fonte-sans);
   background: var(--admin-fundo);
   color: var(--admin-texto);
   color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: var(--admin-fundo);
+  color: var(--admin-texto);
+  font-family: var(--admin-fonte-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body,
@@ -258,11 +292,117 @@ textarea {
 h1,
 h2,
 h3,
+h4,
+h5,
+h6,
 .doc-header__title,
-.view-description__heading {
+.card__title,
+.view-description__heading,
+.no-results h3 {
   font-family: var(--admin-fonte-titulo);
   font-weight: 600;
   letter-spacing: -0.01em;
+  color: var(--admin-texto);
+}
+
+h1 {
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+h4 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+h5 {
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+h6 {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 28px;
+  }
+
+  h2 {
+    font-size: 22px;
+  }
+
+  h3 {
+    font-size: 19px;
+  }
+}
+
+/* Textos internos do Payload com a mesma escala da home (base 16 px). */
+.doc-header__title {
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.card__title {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.view-description,
+.custom-view-description {
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.field-label,
+label.field-label:not(.unstyled),
+.collapsible__toggle {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--admin-texto);
+}
+
+.field-description {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.table th,
+.table td {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.table thead th {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.rs__option {
+  font-size: 15px;
+}
+
+.app-header {
+  font-family: var(--admin-fonte-sans);
+  font-size: 15px;
+}
+
+@media (max-width: 768px) {
+  .doc-header__title {
+    font-size: 28px;
+  }
 }
 
 a {
@@ -317,13 +457,13 @@ a {
 .admin-marca__letra {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   background: var(--admin-destaque);
   color: var(--admin-destaque-texto);
   font-family: var(--admin-fonte-titulo);
-  font-size: 1.5rem;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1;
 }
@@ -331,213 +471,34 @@ a {
 .admin-marca__texto {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  line-height: 1.25;
 }
 
 .admin-marca__nome {
   font-family: var(--admin-fonte-titulo);
-  font-size: 1.25rem;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.25;
+  color: var(--admin-texto);
 }
 
 .admin-marca__assinatura {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 400;
   color: var(--admin-texto-suave);
 }
 
-/* ---------- Barra lateral do painel ---------- */
+/* ---------- Barra lateral compartilhada com a home ---------- */
 
-.admin-nav.nav {
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  top: 0;
-  left: 0;
-  flex-shrink: 0;
-  width: var(--nav-width);
-  height: 100vh;
-  border-right: 1px solid var(--admin-borda);
-  background: transparent;
-  opacity: 1;
-  overflow: visible;
-  --nav-padding-block-start: 0px;
-  --nav-padding-block-end: 0px;
-  --nav-padding-inline-start: 0px;
-  --nav-padding-inline-end: 0px;
-}
-
-.admin-nav__scroll {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow-y: auto;
-  background: var(--admin-superficie);
-}
-
-.admin-nav__marca {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--admin-borda);
-}
-
-.admin-nav__marca-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 44px;
-  color: var(--admin-texto);
-  text-decoration: none;
-}
-
-.admin-nav__letra {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  background: var(--admin-destaque);
-  color: var(--admin-destaque-texto);
-  font-family: var(--admin-fonte-titulo);
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.admin-nav__marca-texto {
-  display: flex;
-  flex-direction: column;
-  gap: 0.0625rem;
+.bl-nav-shell {
   min-width: 0;
-}
-
-.admin-nav__nome {
-  font-family: var(--admin-fonte-titulo);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-.admin-nav__assinatura {
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--admin-texto-suave);
-}
-
-.admin-nav__fechar {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--admin-borda-forte);
-  border-radius: 0;
-  background: var(--admin-superficie);
-  color: var(--admin-texto);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.admin-nav__fechar:hover {
-  background: var(--admin-superficie-alta);
-}
-
-.admin-nav__nav {
-  display: flex;
-  flex-direction: column;
-  flex: 1 0 auto;
-  padding: 0.75rem 0;
-}
-
-.admin-nav__grupo {
-  padding: 0 0 0.75rem;
-}
-
-.admin-nav__grupo + .admin-nav__grupo {
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--admin-borda);
-}
-
-.admin-nav__grupo-rotulo {
-  margin: 0 0 0.375rem;
-  padding: 0 1.25rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--admin-texto-suave);
-}
-
-.admin-nav__lista {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.admin-nav__item {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.5rem 1.25rem;
-  border-left: 2px solid transparent;
-  color: var(--admin-texto-suave);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.35;
-  text-decoration: none;
-}
-
-.admin-nav__item:hover {
-  border-left-color: var(--admin-borda-forte);
-  background: var(--admin-superficie-alta);
-  color: var(--admin-texto);
-}
-
-.admin-nav__item[aria-current='page'] {
-  border-left-color: var(--admin-destaque);
-  background: var(--admin-superficie-alta);
-  color: var(--admin-texto);
-  font-weight: 600;
-}
-
-.admin-nav__item:focus-visible {
-  outline-offset: -2px;
-}
-
-.admin-nav__sair {
-  color: var(--admin-texto);
-  text-decoration: underline;
-  text-decoration-color: var(--admin-borda-forte);
-}
-
-.admin-nav__rodape {
-  display: flex;
-  flex-direction: column;
-  margin-top: auto;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--admin-borda);
-}
-
-.admin-nav__overlay {
-  display: none;
+  background: var(--admin-fundo);
 }
 
 /* Estrutura do template padrão do Payload */
 
 .template-default {
+  display: grid;
   min-height: 100vh;
   background: var(--admin-fundo);
   color: var(--admin-texto);
@@ -552,79 +513,43 @@ a {
   display: none;
 }
 
-@media (min-width: 1025px) {
+.template-default__nav-toggler-wrapper,
+.template-default__nav-toggler-container,
+.app-header__mobile-nav-toggler {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
   .template-default,
   .template-default--nav-hydrated,
   .template-default--nav-open,
   .template-default--nav-hydrated.template-default--nav-open {
-    grid-template-columns: var(--nav-width) auto;
+    grid-template-columns: 264px minmax(0, 1fr);
   }
 
-  .template-default__nav-toggler-wrapper,
-  .app-header__mobile-nav-toggler {
-    display: none !important;
+  .bl-nav-shell {
+    grid-column: 1;
+    grid-row: 1;
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1023.98px) {
   .template-default,
   .template-default--nav-hydrated,
   .template-default--nav-open,
   .template-default--nav-hydrated.template-default--nav-open {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .template-default__nav-toggler-wrapper {
-    display: none !important;
+  .bl-nav-shell {
+    position: sticky;
+    top: 0;
+    z-index: 40;
   }
 
   .template-default .template-default__wrap {
     min-width: 0;
     width: 100%;
-  }
-
-  .app-header__mobile-nav-toggler {
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  .admin-nav.nav {
-    display: none;
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 1000;
-    width: min(20rem, 86vw);
-    height: 100dvh;
-    border-right: 1px solid var(--admin-borda-forte);
-    background: transparent;
-  }
-
-  .template-default--nav-hydrated.template-default--nav-open .admin-nav.nav {
-    display: flex;
-  }
-
-  .admin-nav__scroll {
-    height: 100dvh;
-  }
-
-  .admin-nav__fechar {
-    display: inline-flex;
-  }
-
-  .admin-nav__overlay {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: rgba(10, 10, 10, 0.55);
-    cursor: pointer;
   }
 }
 
@@ -911,7 +836,9 @@ textarea::placeholder {
   border-radius: 0 !important;
   box-shadow: none !important;
   font-family: var(--admin-fonte-sans);
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.2;
   min-height: 44px;
 }
 
@@ -1002,7 +929,7 @@ textarea::placeholder {
 }
 
 .table thead th {
-  font-size: 0.6875rem;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;

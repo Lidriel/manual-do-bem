@@ -2,12 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { CAPITULOS_DEMO, RESUMOS_CAPITULOS_DEMO } from '@/conteudo-demo/capitulos'
 import { CANAIS_EMERGENCIA_DEMO, CONTEUDO_EMERGENCIA_DEMO } from '@/conteudo-demo/emergencia'
-import {
-  MAPA_TELAS_APOIO_DEMO,
-  MAPA_TELAS_DEMO,
-  RODAPE_JORNADA_DEMO,
-  SECOES_NAVEGACAO_JORNADA_DEMO,
-} from '@/conteudo-demo/mapa'
+import { MAPA_TELAS_APOIO_DEMO, MAPA_TELAS_DEMO } from '@/conteudo-demo/mapa'
+import { RODAPE_JORNADA, SECOES_NAVEGACAO_JORNADA } from '@/lib/jornada/navegacao'
 import { ROTAS_JORNADA } from '@/lib/jornada/rotas'
 import { CONDICOES, filtrarBlocosPorPerfil } from '@/lib/raio-x/perfil'
 import { recomendar } from '@/lib/raio-x/motor'
@@ -107,8 +103,8 @@ describe('navegação e emergência de demonstração', () => {
       '/configuracoes',
     ])
 
-    const itensBarra = SECOES_NAVEGACAO_JORNADA_DEMO.flatMap((secao) => secao.itens)
-    for (const item of [...itensBarra, ...RODAPE_JORNADA_DEMO]) {
+    const itensBarra = SECOES_NAVEGACAO_JORNADA.flatMap((secao) => secao.itens)
+    for (const item of [...itensBarra, ...RODAPE_JORNADA]) {
       expect(
         item.href.startsWith('/laboratorio') === false,
         `link ainda aponta para o laboratório: ${item.href}`,
@@ -118,9 +114,7 @@ describe('navegação e emergência de demonstração', () => {
   })
 
   it('barra lateral segue exatamente os grupos e a ordem aprovados', () => {
-    const grupos = SECOES_NAVEGACAO_JORNADA_DEMO.map((secao) =>
-      secao.itens.map((item) => item.rotulo),
-    )
+    const grupos = SECOES_NAVEGACAO_JORNADA.map((secao) => secao.itens.map((item) => item.rotulo))
     expect(grupos).toEqual([
       ['BEM-VINDO', 'RAIO-X financeiro'],
       ['seu MANUAL', 'todos os ARTIGOS', 'canais de AJUDA'],
@@ -128,7 +122,7 @@ describe('navegação e emergência de demonstração', () => {
       ['CONFIGURAÇÕES'],
     ])
 
-    const itens = SECOES_NAVEGACAO_JORNADA_DEMO.flatMap((secao) => secao.itens)
+    const itens = SECOES_NAVEGACAO_JORNADA.flatMap((secao) => secao.itens)
     expect(itens.map((item) => item.href)).toEqual([
       ROTAS_JORNADA.inicio,
       ROTAS_JORNADA.raiox,

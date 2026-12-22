@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './barra-lateral.css';
 
 @theme {
   /* Monocromo claro: do branco ao preto, superfícies planas e bordas finas */

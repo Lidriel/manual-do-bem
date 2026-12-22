@@ -1,0 +1,320 @@
+/*
+ * Barra lateral compartilhada entre o site público e o painel /admin.
+ * Estilos em px para que a tipografia e o espaçamento sejam idênticos
+ * mesmo com o root de 13px que o Payload aplica por padrão.
+ */
+
+.bl {
+  --bl-fundo: var(--color-fundo, #ffffff);
+  --bl-superficie-alta: var(--color-superficie-alta, #f4f4f5);
+  --bl-borda: var(--color-borda, #c4c4c8);
+  --bl-borda-forte: var(--color-borda-forte, #525252);
+  --bl-texto: var(--color-texto, #0a0a0a);
+  --bl-texto-suave: var(--color-texto-suave, #525252);
+  --bl-destaque: var(--color-destaque, #0a0a0a);
+  --bl-destaque-texto: var(--color-destaque-texto, #ffffff);
+  --bl-fonte-sans: var(
+    --font-sans,
+    var(
+      --admin-fonte-sans,
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      'Helvetica Neue',
+      Arial,
+      sans-serif
+    )
+  );
+  --bl-fonte-titulo: var(
+    --font-titulo,
+    var(
+      --admin-fonte-titulo,
+      'Iowan Old Style',
+      'Palatino Linotype',
+      Palatino,
+      Georgia,
+      'Times New Roman',
+      serif
+    )
+  );
+  color: var(--bl-texto);
+  font-family: var(--bl-fonte-sans);
+}
+
+.bl-mobile-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--bl-borda);
+  background: var(--bl-fundo);
+  color: var(--bl-texto);
+}
+
+.bl-menu-button,
+.bl-close-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--bl-borda-forte);
+  border-radius: 0;
+  background: transparent;
+  color: var(--bl-texto);
+  font-family: var(--bl-fonte-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s linear;
+}
+
+.bl-menu-button:hover,
+.bl-close-button:hover {
+  background: var(--bl-superficie-alta);
+}
+
+.bl-menu-button:focus-visible,
+.bl-close-button:focus-visible,
+.bl-brand-link:focus-visible,
+.bl-link:focus-visible {
+  outline: 2px solid var(--bl-destaque);
+  outline-offset: 2px;
+}
+
+.bl-menu-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.bl-dialog {
+  margin: 0;
+  padding: 0;
+  width: min(320px, 85vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-right: 1px solid var(--bl-borda);
+  border-radius: 0;
+  background: var(--bl-fundo);
+  color: var(--bl-texto);
+  box-shadow: none;
+}
+
+.bl-dialog[open] {
+  position: fixed;
+  inset: 0 auto 0 0;
+}
+
+.bl-dialog::backdrop {
+  background: rgba(10, 10, 10, 0.5);
+}
+
+.bl-dialog-content {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.bl-dialog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--bl-borda);
+}
+
+.bl-dialog-title {
+  margin: 0;
+  font-family: var(--bl-fonte-titulo);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--bl-texto);
+}
+
+.bl-dialog-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.bl-aside {
+  display: none;
+}
+
+.bl-content {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.bl-brand-wrap {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--bl-borda);
+}
+
+.bl-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding-right: 8px;
+  color: var(--bl-texto);
+  text-decoration: none;
+}
+
+.bl-brand-letter {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: var(--bl-destaque);
+  color: var(--bl-destaque-texto);
+  font-family: var(--bl-fonte-titulo);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bl-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.bl-brand-name {
+  font-family: var(--bl-fonte-titulo);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--bl-texto);
+}
+
+.bl-brand-signature {
+  font-size: 12px;
+  color: var(--bl-texto-suave);
+}
+
+.bl-nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 12px 0;
+}
+
+.bl-section {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bl-section + .bl-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bl-borda);
+}
+
+.bl-item {
+  margin: 0;
+  padding: 0;
+}
+
+.bl-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 20px;
+  border-left: 2px solid transparent;
+  color: var(--bl-texto-suave);
+  font-family: var(--bl-fonte-sans);
+  font-size: 15.2px;
+  line-height: 1.375;
+  text-decoration: none;
+  transition:
+    background-color 0.15s linear,
+    border-color 0.15s linear,
+    color 0.15s linear;
+}
+
+.bl-link:hover {
+  border-left-color: var(--bl-borda-forte);
+  background: var(--bl-superficie-alta);
+  color: var(--bl-texto);
+}
+
+.bl-link[aria-current='page'] {
+  border-left-color: var(--bl-destaque);
+  background: var(--bl-superficie-alta);
+  color: var(--bl-texto);
+}
+
+.bl-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.bl-link-text {
+  text-wrap: pretty;
+}
+
+.bl-emphasis {
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  color: var(--bl-texto);
+}
+
+.bl-admin-section {
+  display: flex;
+  flex-direction: column;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--bl-borda);
+  list-style: none;
+}
+
+.bl-admin-label {
+  margin: 0;
+  padding: 4px 20px 6px;
+  font-family: var(--bl-fonte-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--bl-texto-suave);
+}
+
+.bl-logout-label {
+  color: var(--bl-texto);
+  text-decoration: underline;
+  text-decoration-color: var(--bl-borda-forte);
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 1024px) {
+  .bl-mobile-header {
+    display: none;
+  }
+
+  .bl-aside {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    border-right: 1px solid var(--bl-borda);
+    background: var(--bl-fundo);
+  }
+}
