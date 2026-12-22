@@ -66,7 +66,7 @@ export default async function InstrucoesAdmin(props: AdminViewServerProps) {
             >
               Conteúdos adaptativos
             </Link>{' '}
-            ficam os artigos do manual. Use <strong>Create New</strong> para criar um artigo ou
+            ficam os artigos do manual. Use <strong>Criar Novo</strong> para criar um artigo ou
             clique em um título para editar.
           </p>
           <ul>

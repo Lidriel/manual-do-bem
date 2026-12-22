@@ -22,7 +22,11 @@ export function itensAdminPorPapel(papel: PapelUsuario | null): ItemBarraLateral
         href: '/admin/conteudo',
         tambemAtivoEm: ROTAS_CONTEUDO_NATIVAS,
       },
-      { rotulo: 'LABORATÓRIO', enfase: 'LABORATÓRIO', href: '/admin/laboratorio' },
+      {
+        rotulo: 'LABORATÓRIO de design',
+        enfase: 'LABORATÓRIO',
+        href: '/admin/laboratorio',
+      },
       {
         rotulo: 'painel de USUÁRIOS',
         enfase: 'USUÁRIOS',

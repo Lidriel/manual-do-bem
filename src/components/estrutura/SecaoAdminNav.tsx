@@ -44,9 +44,6 @@ export function SecaoAdminNav({ itens }: { itens: ItemBarraLateral[] }) {
 
   return (
     <ul className="bl-admin-section">
-      <li className="bl-admin-label" aria-hidden="false">
-        Admin
-      </li>
       {itens.map((item) => {
         const ativo = itemAdminAtivo(item, caminhoAtual)
         return (

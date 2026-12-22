@@ -113,7 +113,6 @@ export function FluxoRaioX({ capitulos, canaisEmergencia }: FluxoRaioXProps) {
   if (etapa === 'introducao') {
     return (
       <Cartao className="flex flex-col gap-5" destaque>
-        <Selo variante="destaque">Primeiro passo</Selo>
         <h2 className="font-titulo text-3xl leading-tight font-semibold text-texto text-balance">
           {sessao.temPerfil
             ? 'Você já tem um manual montado. Quer atualizar suas respostas?'

@@ -367,11 +367,16 @@ h6 {
 }
 
 .field-label,
-label.field-label:not(.unstyled),
-.collapsible__toggle {
+label.field-label:not(.unstyled) {
   font-size: 15px;
   line-height: 1.45;
   color: var(--admin-texto);
+}
+
+/* O botão de recolher do bloco é uma camada invisível sobre o cabeçalho;
+   o rótulo "Alternar bloco" do Payload precisa continuar transparente. */
+.collapsible__toggle {
+  color: transparent;
 }
 
 .field-description {
@@ -539,12 +544,11 @@ a {
   .template-default--nav-open,
   .template-default--nav-hydrated.template-default--nav-open {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
   .bl-nav-shell {
-    position: sticky;
-    top: 0;
-    z-index: 40;
+    position: static;
   }
 
   .template-default .template-default__wrap {
@@ -555,9 +559,17 @@ a {
 
 /* Cabeçalho do painel */
 
+.list-header__title-and-actions {
+  align-items: center;
+}
+
+.list-header__title-actions,
+.list-header__actions {
+  margin-bottom: 0;
+}
+
 .app-header {
-  background: var(--admin-superficie);
-  border-bottom: 1px solid var(--admin-borda);
+  display: none !important;
 }
 
 .app-header__bg,
@@ -576,6 +588,31 @@ a {
 .step-nav__home {
   width: 22px;
   height: 22px;
+}
+
+/* Atalho de configurações da conta acima dos controles da lista de usuários */
+
+.admin-conta-atalho-topo {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px var(--gutter-h) 0;
+}
+
+.admin-conta-atalho {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--admin-borda-forte);
+  border-radius: 0;
+  background: transparent;
+  color: var(--admin-texto);
+  transition: background-color 0.15s linear;
+}
+
+.admin-conta-atalho:hover {
+  background: var(--admin-superficie-alta);
 }
 
 /* ---------- Painel inicial (dashboard) ---------- */
@@ -756,8 +793,8 @@ a {
 .field-type.textarea textarea,
 .field-type.number input,
 .field-type.upload input:not([type='file']),
-input[type='text'],
-input[type='email'],
+input[type='text']:not(.rs__input):not(.section-title__input),
+input[type='email']:not(.rs__input),
 input[type='password'],
 input[type='number'],
 input[type='search'],
@@ -772,7 +809,7 @@ select,
   color: var(--admin-texto) !important;
   box-shadow: none !important;
   font-family: var(--admin-fonte-sans);
-  min-height: 44px;
+  min-height: 44px !important;
 }
 
 textarea {
@@ -780,9 +817,33 @@ textarea {
   padding: 10px 12px;
 }
 
-input:focus,
+/* Inputs internos do React Select e do título do bloco não devem receber
+   a moldura dos campos do formulário (ficam minúsculos ou absolutos dentro
+   do próprio componente). */
+.rs__input {
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--admin-texto) !important;
+  box-shadow: none !important;
+  font-family: var(--admin-fonte-sans);
+}
+
+.section-title__input {
+  border: 0 !important;
+  background: transparent !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+input:not(.rs__input):not(.section-title__input):focus,
 textarea:focus,
-select:focus,
+select:not(.rs__input):focus,
 .rs__control--is-focused {
   border-color: var(--admin-destaque) !important;
   box-shadow: none !important;
@@ -1085,6 +1146,38 @@ textarea::placeholder {
     height: auto;
     min-height: var(--doc-controls-height);
     padding: 8px 0;
+    overflow: visible;
+  }
+
+  .doc-header__title {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+
+  .doc-controls__meta {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    min-width: 0;
+    padding: 0 16px;
+  }
+
+  .doc-controls__list-item {
+    flex-wrap: wrap;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .doc-controls__value-wrap {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .doc-controls__value {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
   }
 
   .step-nav {

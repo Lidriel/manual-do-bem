@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { pt } from '@payloadcms/translations/languages/pt'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildConfig } from 'payload'
@@ -39,6 +40,7 @@ export default buildConfig({
     },
     routes: {
       logout: '/sair',
+      account: '/usuarios/account',
     },
     components: {
       Nav: '@/components/admin/NavAdmin',
@@ -79,8 +81,17 @@ export default buildConfig({
           exact: true,
           Component: '@/components/admin/InstrucoesAdmin',
         },
+        conta: {
+          path: '/usuarios/account',
+          exact: true,
+          Component: '@/components/admin/ContaAdminView',
+        },
       },
     },
+  },
+  i18n: {
+    supportedLanguages: { pt },
+    fallbackLanguage: 'pt',
   },
   collections: [Usuarios, Midia, Artigos],
   globals: [ConfiguracoesSite, Ajuda, Sobre, Duvidas],

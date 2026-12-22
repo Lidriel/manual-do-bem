@@ -18,7 +18,7 @@ describe('itens administrativos da barra lateral', () => {
     expect(itens.map((item) => item.rotulo)).toEqual([
       'PAINEL administrativo',
       'CONTEÚDOS adaptativos',
-      'LABORATÓRIO',
+      'LABORATÓRIO de design',
       'painel de USUÁRIOS',
       'INSTRUÇÕES administrativas',
       'SAIR',

@@ -24,7 +24,7 @@ export default function DashboardAdmin(props: AdminViewServerProps) {
 
   const cartoes: CartaoPainel[] = [
     {
-      titulo: 'Conteúdos adaptativos',
+      titulo: 'CONTEÚDOS',
       descricao:
         'Crie, edite e publique os artigos do manual e as telas de apoio (Ajuda, Sobre e Dúvidas). Cada artigo tem um ID e um link público /artigos/ID.',
       href: `${adminRoute}/conteudo`,
@@ -33,20 +33,20 @@ export default function DashboardAdmin(props: AdminViewServerProps) {
     ...(admin
       ? [
           {
-            titulo: 'Laboratório',
+            titulo: 'LABORATÓRIO',
             descricao:
               'Veja a vitrine visual e as ferramentas de demonstração do projeto, com dados fictícios. Acesso restrito ao administrador.',
             href: `${adminRoute}/laboratorio`,
             acao: 'Abrir laboratório',
           },
           {
-            titulo: 'Painel de usuários',
+            titulo: 'USUÁRIOS',
             descricao: 'Crie e gerencie as contas de quem cuida do conteúdo do projeto.',
             href: `${adminRoute}/usuarios`,
             acao: 'Gerenciar usuários',
           },
           {
-            titulo: 'Instruções',
+            titulo: 'INSTRUÇÕES',
             descricao:
               'Consulte dicas simples de todas as funcionalidades do painel: artigos, imagens, usuários, publicação e privacidade.',
             href: `${adminRoute}/instrucoes`,

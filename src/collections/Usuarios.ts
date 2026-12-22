@@ -61,6 +61,9 @@ export const Usuarios: CollectionConfig = {
     defaultColumns: ['nome', 'email', 'papel', 'updatedAt'],
     group: 'Administração',
     description: 'Equipe com acesso ao painel. Não há cadastro público de leitores.',
+    components: {
+      beforeList: ['@/components/admin/AtalhoContaAdmin'],
+    },
   },
   auth: {
     tokenExpiration: 60 * 60 * 8,
