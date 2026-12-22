@@ -2,7 +2,7 @@
 
 > **BEM** é um trocadilho para **Brasileiro Emergente**. O Manual do BEM é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em [manualdobem.com.br](https://manualdobem.com.br).
 
-**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). A página mínima antiga da Fase 1 foi excluída. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (dados fictícios, tokens, kit inicial, mapa de telas e inventário do MVP); a vitrine agora é restrita a admin (sem login → `/admin/login`; editor → 404; em `APP_ENV=prod` → 404 e `noindex`). A **Fase 3 — Jornada adaptativa** foi promovida para as rotas públicas na raiz, ainda com dados fictícios de demonstração até o CMS real da Fase 4: Início (`/`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`), Privacidade (`/privacidade`) e apoio (`/sobre`, `/duvidas`, `/configuracoes`), com motor puro no navegador, blocos condicionais por perfil e dados somente no aparelho; o mapa em fluxograma está em [`docs/FLUXO-ADAPTATIVO.md`](docs/FLUXO-ADAPTATIVO.md). O painel `/admin` foi reconstruído no design monocromático claro do site (marca, barra lateral, dashboard, login e CSS próprios), com o item **Conteúdo → Laboratório** (somente admin) abaixo de **Mídias**; logado, a sidebar do site ganha a seção **ADMIN** com atalhos. Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
+**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). A página mínima antiga da Fase 1 foi excluída. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (dados fictícios, tokens, kit inicial, mapa de telas e inventário do MVP); a vitrine agora é restrita a admin (sem login → `/admin/login`; editor → 404; em `APP_ENV=prod` → 404 e `noindex`). A **Fase 3 — Jornada adaptativa** foi promovida para as rotas públicas na raiz, ainda com dados fictícios de demonstração até o CMS real da Fase 4: Início (`/`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`), Privacidade (`/privacidade`) e apoio (`/sobre`, `/duvidas`, `/configuracoes`), com motor puro no navegador, blocos condicionais por perfil e dados somente no aparelho; o mapa em fluxograma está em [`docs/FLUXO-ADAPTATIVO.md`](docs/FLUXO-ADAPTATIVO.md). O painel `/admin` foi reconstruído no design monocromático claro do site e reaproveita a **mesma barra lateral** da home (marca, grupos públicos e seção **ADMIN** com atalhos, inclusive Mídias e Laboratório, para admin), com tipografia de 16 px igual à da home; o login e o dashboard seguem os mesmos cartões, bordas finas e foco preto. Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -325,15 +325,16 @@ src/
     (frontend)/laboratorio/  # vitrine do laboratório, somente admin, 404 em produção e noindex
     (payload)/               # /admin (design do site), /api e GraphQL do Payload
     revalidar/route.ts       # endpoint interno de revalidação
-  components/                # kit: estrutura, ui, conteúdo, raio-x, jornada e admin (NavAdmin, DashboardAdmin, LoginAdmin, MarcaAdmin)
+  components/                # kit: estrutura, ui, conteúdo, raio-x, jornada e admin (NavAdmin reusa BarraLateral; DashboardAdmin, LoginAdmin, MarcaAdmin)
   conteudo-demo/             # dados fictícios, importados só por (jornada) e laboratorio (teste estático)
   collections/               # Usuarios, Midia
   globals/                   # ConfiguracoesSite
   lib/
     acesso.ts
-    admin/navegacao.ts       # atalhos ADMIN por papel e item Laboratório na nav do /admin
+    admin/navegacao.ts       # atalhos ADMIN por papel (Painel, Mídias, Laboratório, …)
     auth/sessao.ts           # sessão staff no servidor (payload.auth)
     conteudo/{queries,urls,tipos}.ts
+    jornada/navegacao.ts     # grupos da barra lateral e rodapé da jornada (site e admin)
     jornada/rotas.ts         # rotas públicas da jornada (raiz)
     laboratorio/{disponivel,acesso}.ts
     progresso/progresso.ts   # progresso de leitura no aparelho
@@ -341,6 +342,7 @@ src/
     revalidacao/{eventos,segredo,revalidar}.ts
   migrations/                # migração inicial versionada
   styles/globals.css         # tokens Tailwind 4 do site
+  styles/barra-lateral.css   # barra lateral compartilhada entre site e /admin
   styles/payload-admin.css   # redesign monocromático do /admin
   payload.config.ts
   payload-types.ts
@@ -360,7 +362,7 @@ Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (
 
 O roteiro oficial, com entregáveis, guardrails e modelo de issue, está em [`docs/ROADMAP.md`](docs/ROADMAP.md). Resumo:
 
-1. **Fase 1 — Plataforma e corte vertical (concluída e em produção):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, CI, README/AGENTS/CLAUDE/skills. A página pública mínima foi substituída pela jornada; o `/admin` ganhou design próprio (marca, barra lateral, dashboard, login e CSS monocromáticos, item Laboratório abaixo de Mídias).
+1. **Fase 1 — Plataforma e corte vertical (concluída e em produção):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, CI, README/AGENTS/CLAUDE/skills. A página pública mínima foi substituída pela jornada; o `/admin` ganhou design próprio (marca, dashboard, login e CSS monocromáticos) e passou a usar a mesma barra lateral da home, com a seção ADMIN e o atalho Laboratório.
 2. **Fase 2 — Laboratório visual e ferramentas (em validação):** direção visual, tokens, kit de componentes, mapa de telas e ferramentas do MVP e fluxo de verificação visual em `/laboratorio` (vitrine restrita a admin, com dados fictícios). Sem schema, migrações ou CMS novo.
 3. **Fase 3 — Jornada navegável com dados fictícios (promovida para as rotas públicas na raiz):** leitura (início em `/`, catálogo, capítulo), Raio-X com motor puro e armazenamento local, plano pessoal, progresso, emergência e privacidade navegáveis em `/`, `/manual`, `/capitulos/[slug]`, `/raio-x`, `/meu-manual`, `/progresso`, `/emergencia`, `/privacidade`, mais apoio em `/sobre`, `/duvidas` e `/configuracoes`, com blocos condicionais por perfil e documento-fluxograma em `docs/FLUXO-ADAPTATIVO.md`. Ainda com dados fictícios de demonstração; nada sai do aparelho.
 4. **Fase 4 — Conteúdo real mínimo (piloto):** `Capitulos` enxuto no `/admin`, rotas públicas da jornada lendo do CMS real (substituindo os dados fictícios), guia v0 e primeiro capítulo publicado pela pessoa escritora. Sem rascunhos/versões, Lexical completo, preview, coleção de tópicos ou revalidação por slug.

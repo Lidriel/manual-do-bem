@@ -39,7 +39,7 @@ function RotuloItem({ item }: { item: ItemBarraLateral }) {
   return (
     <>
       {antes}
-      <span className="font-semibold tracking-wide text-texto">{item.enfase}</span>
+      <span className="bl-emphasis">{item.enfase}</span>
       {depois.join(item.enfase)}
     </>
   )
@@ -57,20 +57,13 @@ function Marca({
   onNavegar?: () => void
 }) {
   return (
-    <Link
-      href={href}
-      onClick={onNavegar}
-      className="inline-flex min-h-11 items-center gap-3 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
-    >
-      <span
-        aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center bg-destaque font-titulo text-lg font-bold text-destaque-texto"
-      >
+    <Link href={href} onClick={onNavegar} className="bl-brand-link">
+      <span aria-hidden="true" className="bl-brand-letter">
         B
       </span>
-      <span className="flex flex-col leading-tight">
-        <span className="font-titulo text-lg font-semibold text-texto">{nome}</span>
-        <span className="text-xs text-texto-suave">{assinatura}</span>
+      <span className="bl-brand-text">
+        <span className="bl-brand-name">{nome}</span>
+        <span className="bl-brand-signature">{assinatura}</span>
       </span>
     </Link>
   )
@@ -94,37 +87,25 @@ function ConteudoBarra({
   secaoAdmin?: ReactNode
 }) {
   return (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-borda px-5 py-4">
+    <div className="bl-content">
+      <div className="bl-brand-wrap">
         <Marca href={hrefInicio} nome={nome} assinatura={assinatura} onNavegar={onNavegar} />
       </div>
 
-      <nav aria-label="Navegação principal" className="flex flex-1 flex-col py-3">
-        {secoes.map((secao, indiceSecao) => (
-          <ul
-            key={secao.itens.map((item) => item.href).join('|')}
-            className={
-              indiceSecao > 0
-                ? 'mt-3 flex list-none flex-col border-t border-borda pt-3'
-                : 'flex list-none flex-col'
-            }
-          >
+      <nav aria-label="Navegação principal" className="bl-nav">
+        {secoes.map((secao) => (
+          <ul key={secao.itens.map((item) => item.href).join('|')} className="bl-section">
             {secao.itens.map((item) => {
               const ativo = itemEstaAtivo(item, caminhoAtual)
               return (
-                <li key={item.href}>
+                <li key={item.href} className="bl-item">
                   <Link
                     href={item.href}
                     onClick={onNavegar}
                     aria-current={ativo ? 'page' : undefined}
-                    className={[
-                      'flex min-h-11 items-center border-l-2 px-5 py-2 text-[0.95rem] leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-destaque',
-                      ativo
-                        ? 'border-destaque bg-superficie-alta text-texto'
-                        : 'border-transparent text-texto-suave hover:border-borda-forte hover:bg-superficie-alta hover:text-texto',
-                    ].join(' ')}
+                    className="bl-link"
                   >
-                    <span className="text-pretty">
+                    <span className="bl-link-text">
                       <RotuloItem item={item} />
                     </span>
                   </Link>
@@ -141,7 +122,7 @@ function ConteudoBarra({
 
 function IconeMenu() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none">
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="bl-menu-icon" fill="none">
       <path
         d="M4 7h16M4 12h16M4 17h16"
         stroke="currentColor"
@@ -182,7 +163,7 @@ export function BarraLateral({
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-borda bg-fundo px-4 py-2 lg:hidden">
+      <header className="bl bl-mobile-header">
         <Marca href={hrefInicio} nome={nome} assinatura={assinatura} />
         <button
           ref={botaoRef}
@@ -190,7 +171,7 @@ export function BarraLateral({
           aria-expanded={aberto}
           aria-controls="menu-lateral"
           onClick={abrir}
-          className="inline-flex min-h-11 items-center gap-2 border border-borda-forte px-3 text-sm font-semibold text-texto transition-colors hover:bg-superficie-alta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+          className="bl-menu-button"
         >
           <IconeMenu />
           Menu
@@ -203,21 +184,17 @@ export function BarraLateral({
         aria-label="Menu de navegação"
         onClose={fechar}
         onClick={aoClicarDialogo}
-        className="m-0 h-dvh max-h-none w-[min(20rem,85vw)] max-w-none border-0 border-r border-borda bg-fundo p-0 text-texto backdrop:bg-destaque/50 lg:hidden"
+        className="bl bl-dialog"
       >
         {aberto ? (
-          <div className="flex h-full flex-col">
-            <div className="flex items-center justify-between border-b border-borda px-4 py-2">
-              <span className="font-titulo text-lg font-semibold text-texto">Menu</span>
-              <button
-                type="button"
-                onClick={fechar}
-                className="inline-flex min-h-11 items-center border border-borda-forte px-3 text-sm font-semibold text-texto transition-colors hover:bg-superficie-alta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
-              >
+          <div className="bl-dialog-content">
+            <div className="bl-dialog-top">
+              <span className="bl-dialog-title">Menu</span>
+              <button type="button" onClick={fechar} className="bl-close-button">
                 Fechar
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="bl-dialog-scroll">
               <ConteudoBarra
                 secoes={secoes}
                 caminhoAtual={caminhoAtual}
@@ -232,7 +209,7 @@ export function BarraLateral({
         ) : null}
       </dialog>
 
-      <aside className="hidden border-r border-borda bg-fundo lg:sticky lg:top-0 lg:block lg:h-dvh lg:overflow-y-auto">
+      <aside className="bl bl-aside">
         <ConteudoBarra
           secoes={secoes}
           caminhoAtual={caminhoAtual}

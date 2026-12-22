@@ -6,7 +6,7 @@ Este arquivo é a fonte de verdade para qualquer agente de IA e para pessoas des
 
 O **Manual do BEM** (Brasileiro Emergente) é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em `https://manualdobem.com.br`. O diferencial é o **Raio-X**: perguntas progressivas montam um manual pessoal, priorizando sobrevivência e direitos antes de poupança e investimento, e funcionam como escudo contra bets, juros abusivos e golpes.
 
-A visão completa de produto está no `README.md` (seção "Documentação de produto"). O roteiro oficial das fases está em `docs/ROADMAP.md` e o estado dos ambientes em `docs/HANDOFF.md`. A página mínima da Fase 1 foi excluída. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (vitrine restrita a admin) e seu mapa de telas, inventário do MVP e fluxo de verificação estão em `docs/DIRECAO-VISUAL.md`. A **Fase 3 — Jornada adaptativa** foi promovida para as rotas públicas na raiz (route group `src/app/(frontend)/(jornada)/`), ainda com dados fictícios de demonstração até a Fase 4: Início (`/`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`), Privacidade (`/privacidade`) e apoio (`/sobre`, `/duvidas`, `/configuracoes`). O fluxograma/contratos estão em `docs/FLUXO-ADAPTATIVO.md`. O painel `/admin` foi reconstruído no design monocromático claro do site (marca, barra lateral, dashboard, login e CSS próprios), com o item **Conteúdo → Laboratório** apenas para admin. O que ainda não existe está descrito em `docs/ROADMAP.md`.
+A visão completa de produto está no `README.md` (seção "Documentação de produto"). O roteiro oficial das fases está em `docs/ROADMAP.md` e o estado dos ambientes em `docs/HANDOFF.md`. A página mínima da Fase 1 foi excluída. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (vitrine restrita a admin) e seu mapa de telas, inventário do MVP e fluxo de verificação estão em `docs/DIRECAO-VISUAL.md`. A **Fase 3 — Jornada adaptativa** foi promovida para as rotas públicas na raiz (route group `src/app/(frontend)/(jornada)/`), ainda com dados fictícios de demonstração até a Fase 4: Início (`/`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`), Privacidade (`/privacidade`) e apoio (`/sobre`, `/duvidas`, `/configuracoes`). O fluxograma/contratos estão em `docs/FLUXO-ADAPTATIVO.md`. O painel `/admin` foi reconstruído no design monocromático claro do site e reaproveita a mesma barra lateral da home (grupos públicos + seção ADMIN com atalhos, inclusive Laboratório logo abaixo de Mídias para admin), com fontes de 16 px iguais às da home. O que ainda não existe está descrito em `docs/ROADMAP.md`.
 
 ## Stack e versões
 
@@ -107,7 +107,7 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 ### 8. Interface e acessibilidade
 
 - **Mobile-first** a partir de 360 px, coluna de leitura única, **tema claro monocromático como padrão** (do branco ao preto, zero cor, sem modo escuro nem alternância de tema; `color-scheme: light`, `theme-color` branco). Janelas pontiagudas (`--radius-cartao` e `--radius-controle` em 0), sem sombras, superfícies planas com borda fina. Emergência usa bloco invertido preto/branco com borda grossa, ícone e rótulo; atenção usa borda preta grossa, ícone e fundo cinza-claro — nunca depender de cor.
-- Navegação principal em **barra lateral** (`src/components/estrutura/BarraLateral.tsx`, via `ShellPagina` com `secoesNavegacao`): grupos `BEM-VINDO` · `RAIO-X financeiro` / `seu MANUAL` · `todos os ARTIGOS` · `canais de AJUDA` / `SOBRE o projeto` · `DÚVIDAS frequentes` / `CONFIGURAÇÕES`; item ativo por `usePathname()` com `aria-current="page"`; no mobile vira barra superior com botão "Menu" e gaveta em `<dialog>` (foco preso, `Esc`, backdrop, foco de volta ao botão).
+- Navegação principal em **barra lateral** (`src/components/estrutura/BarraLateral.tsx`, via `ShellPagina` com `secoesNavegacao`; dados em `src/lib/jornada/navegacao.ts`): grupos `BEM-VINDO` · `RAIO-X financeiro` / `seu MANUAL` · `todos os ARTIGOS` · `canais de AJUDA` / `SOBRE o projeto` · `DÚVIDAS frequentes` / `CONFIGURAÇÕES`; item ativo por `usePathname()` com `aria-current="page"`; no mobile vira barra superior com botão "Menu" e gaveta em `<dialog>` (foco preso, `Esc`, backdrop, foco de volta ao botão). A mesma `BarraLateral` e o mesmo `src/styles/barra-lateral.css` (classes `.bl-*`, tamanhos em px) são usados no site público e em `/admin`, então a sidebar e a marca são idênticas nos dois contextos.
 - Tokens em `src/styles/globals.css` (`@theme`); contrastes WCAG AA, alvos de toque ≥ 44 px, texto base 16–18 px, foco visível e navegação por teclado.
 - Fontes do sistema; ícones SVG inline; imagens otimizadas com `next/image`. A mídia pública vai direto do Vercel Blob público (`disablePayloadAccessControl: true` em `Midia`) e URLs absolutas do próprio site (`SITE_URL`/`VERCEL_URL`) são normalizadas para caminho relativo por `src/lib/conteudo/urls.ts` (o `next/image` só aceita caminhos relativos em `localPatterns`).
 - **`alt` é obrigatório em toda mídia**; não é possível enviar imagem sem texto alternativo, nem pelo painel nem pela API.
@@ -124,7 +124,7 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 - Uploads só de imagens (`jpeg`, `png`, `webp`, `avif`), sem SVG. Variantes finais: `miniatura` (320), `cartao` (640), `capa` (1200), geradas em WebP.
 - Headers de segurança em `next.config.ts` não podem bloquear `/revalidar`.
 - Payload: `telemetry: false` e `admin.theme: 'light'`.
-- **Painel `/admin` no design do site:** `admin.components` em `src/payload.config.ts` aponta para `src/components/admin/` — `NavAdmin.tsx` (servidor; gera grupos de `getNavGroups`/`groupNavItems` preservando permissões; insere `Laboratório` logo abaixo de `Mídias` no grupo Conteúdo via `inserirLaboratorioNoGrupo` em `src/lib/admin/navegacao.ts`, somente para `eAdmin`; renderiza `NavAdminClient.tsx`), `DashboardAdmin.tsx` (tela inicial com cartões de atalho), `LoginAdmin.tsx` (`beforeLogin`), `MarcaAdmin.tsx` (`graphics.Icon`/`graphics.Logo` com a marca “B” + “Manual do BEM”). A barra lateral do admin usa `useNav`/`usePathname`, item ativo com `aria-current="page"`, Rodapé com “Ver site” (`/`) e “Sair do painel” (`/admin/logout`). Estilos em `src/styles/payload-admin.css`, importados em `src/app/(payload)/layout.tsx` **depois** de `@payloadcms/next/css` (regras sem `@layer` vencem as camadas do Payload). Alterou componentes admin? Rode `npm run generate:importmap` e commite `importMap.js`. Não reintroduzir cores, cantos arredondados ou sombras no admin.
+- **Painel `/admin` no design do site:** `admin.components` em `src/payload.config.ts` aponta para `src/components/admin/` — `NavAdmin.tsx` (servidor; renderiza a **mesma** `BarraLateral` do site com `SECOES_NAVEGACAO_JORNADA` preservadas, marca levando a `/admin` e `SecaoAdminNav` com `itensAdminPorPapel` — admin vê Painel admin, Mídias, Laboratório, Configurações do site, Usuários e Sair; editor vê Painel admin e Sair), `DashboardAdmin.tsx` (tela inicial com cartões de atalho), `LoginAdmin.tsx` (`beforeLogin`), `MarcaAdmin.tsx` (`graphics.Icon`/`graphics.Logo` com a marca “B” + “Manual do BEM”). Os grupos do Payload não substituem mais a navegação pública: a sidebar é a mesma do site em todas as rotas `/admin`, com item ativo por `usePathname()` e `aria-current="page"` e gaveta mobile em `<dialog>`. Estilos em `src/styles/payload-admin.css` e `src/styles/barra-lateral.css`, importados em `src/app/(payload)/layout.tsx` **depois** de `@payloadcms/next/css` (regras sem `@layer` vencem as camadas do Payload). O Payload define raiz de 13 px; o admin força `html { font-size: 16px }`, `--base: 20px` e `--base-body-size: 16`, com títulos em px e corpo 16 px/1,65, para a tipografia ficar igual à da home. A grade do template usa 264 px + `minmax(0,1fr)` a partir de 1024 px; os togglers nativos do Payload ficam ocultos. Alterou componentes admin? Rode `npm run generate:importmap` e commite `importMap.js`. Não reintroduzir cores, cantos arredondados ou sombras no admin.
 
 ### 10. Documentação viva
 
@@ -142,18 +142,19 @@ src/
     (payload)/             # /admin (redecorado pelo design do site), /api do Payload e GraphQL
     revalidar/route.ts     # POST /revalidar (fora de /api)
   components/              # kit: estrutura, ui, conteúdo, raio-x, jornada e admin
-    admin/                 # NavAdmin, NavAdminClient, DashboardAdmin, LoginAdmin, MarcaAdmin (painel Payload)
+    admin/                 # NavAdmin (reusa BarraLateral), DashboardAdmin, LoginAdmin, MarcaAdmin (painel Payload)
     estrutura/             # BarraLateral, ShellPagina, SecaoAdminSidebar, SecaoAdminNav
   conteudo-demo/           # dados fictícios, importados só por (jornada) e laboratorio (teste estático)
   collections/             # Usuarios, Midia
   globals/                 # ConfiguracoesSite
   lib/
     acesso.ts              # helpers de acesso (admin/editor)
-    admin/navegacao.ts     # itens da seção ADMIN por papel e inserção do Laboratório na nav do admin
+    admin/navegacao.ts     # itens da seção ADMIN por papel (Painel, Mídias, Laboratório, …)
     auth/sessao.ts         # sessão staff no servidor (payload.auth, nunca lança)
     conteudo/queries.ts    # queries públicas com cache + tags + TTL
     conteudo/tipos.ts      # tipos públicos de conteúdo (sem Payload) + para?: CondicaoPerfil[]
     conteudo/urls.ts       # normalização de URL de imagem para next/image
+    jornada/navegacao.ts   # grupos da barra lateral e rodapé da jornada (site e admin)
     jornada/rotas.ts       # rotas públicas da jornada (raiz)
     laboratorio/disponivel.ts  # guarda pura do laboratório (APP_ENV=prod → 404)
     laboratorio/acesso.ts  # decisão pura de acesso ao laboratório (404 / login / ok)
@@ -162,6 +163,7 @@ src/
     revalidacao/           # eventos, segredo (timingSafeEqual), revalidarConteudo
   migrations/              # migrações versionadas do PostgreSQL
   styles/globals.css       # tokens Tailwind 4 e estilos base do site
+  styles/barra-lateral.css # barra lateral compartilhada entre site e /admin (classes .bl-*, px)
   styles/payload-admin.css # redesign monocromático do /admin (importado após @payloadcms/next/css)
   payload.config.ts        # config do Payload (push: false, Blob, tema light e componentes admin)
   payload-types.ts         # tipos gerados (não editar à mão)
