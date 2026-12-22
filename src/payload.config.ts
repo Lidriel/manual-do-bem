@@ -26,11 +26,28 @@ const databaseUrl =
 export default buildConfig({
   admin: {
     user: Usuarios.slug,
+    theme: 'light',
     importMap: {
       baseDir: path.resolve(dirname, 'app/(payload)/admin'),
     },
     meta: {
       titleSuffix: '— Manual do BEM',
+    },
+    components: {
+      Nav: '@/components/admin/NavAdmin',
+      graphics: {
+        Icon: {
+          path: '@/components/admin/MarcaAdmin',
+          exportName: 'IconeAdmin',
+        },
+        Logo: '@/components/admin/MarcaAdmin',
+      },
+      beforeLogin: ['@/components/admin/LoginAdmin'],
+      views: {
+        dashboard: {
+          Component: '@/components/admin/DashboardAdmin',
+        },
+      },
     },
   },
   collections: [Usuarios, Midia],

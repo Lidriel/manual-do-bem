@@ -7,44 +7,53 @@ description: Usar ao criar ou alterar perguntas, perfil, tópicos, regras do mot
 
 ## Quando usar
 
-Tarefas sobre o questionário progressivo, o perfil do leitor, o catálogo de tópicos, o motor `recomendar(perfil, catalogoCapitulos, topicos)`, armazenamento em `localStorage` e progresso de leitura.
+Tarefas sobre o questionário progressivo, o perfil do leitor, o catálogo de tópicos, o motor `recomendar(perfil, catalogo)`, blocos condicionais por perfil, armazenamento em `localStorage` e progresso de leitura. O mapa completo (fluxogramas, catálogo N01–N28, regras R0–R8, contrato das telas) está em `docs/FLUXO-ADAPTATIVO.md` — consulte antes de mudar regra, pergunta ou tópico e atualize-o junto.
 
 ## Regras invioláveis
 
-- **Respostas nunca saem do aparelho.** Nunca enviar perfil, respostas ou progresso para servidor, Neon, logs ou analytics.
-- Consentimento explícito antes de gravar em `localStorage`; se recusar, guardar só em memória. Botão "Apagar meus dados" remove tudo. JSON inválido ou versão antiga volta ao padrão sem quebrar.
-- `src/lib/raio-x/topicos.ts` (criado na Fase 3) é **100% puro**: sem `fs`, sem `payload`, sem variáveis de ambiente. Contém `TOPICOS as const` e o tipo `TopicoSlug`; é a única fonte de slugs.
-- Nas Fases 2 e 3, perguntas, motor, armazenamento e telas são validados no laboratório com dados fictícios e catálogo de exemplo; nenhuma resposta sai do aparelho. O CMS só entra nas Fases 4–5, conforme `docs/ROADMAP.md`.
-- O servidor entrega apenas o catálogo público de capítulos publicados (slug, título, resumo, eixo, tópicos, tempo de leitura). O perfil é combinado com o catálogo no navegador.
-- Qualquer sinal de emergência tem prioridade absoluta: alerta com canais oficiais + capítulo de socorro no topo, independente das demais respostas.
-- Motor é função pura `recomendar(...)` devolvendo `alertas`, `prioridades`, `trilha` e `motivos`. Nada de condições espalhadas pelos componentes. Sempre mostrar o motivo ("Recomendado porque você disse que...").
-- Tolerância a falhas: tópico sem capítulo publicado não gera indicação; slug desconhecido no catálogo é ignorado; sempre existe trilha geral de fallback; perfil vazio devolve trilha geral.
+- **Respostas nunca saem do aparelho.** Nunca enviar perfil, respostas ou progresso para servidor, Neon, logs ou analytics; nunca colocar em URL, query string ou cookie.
+- Consentimento explícito antes de gravar em `localStorage`; se recusar, guardar só em memória (`SessaoJornadaProvider`). Botão "Apagar meus dados" remove tudo. JSON inválido ou versão antiga volta ao padrão sem quebrar; falha de storage nunca lança.
+- Todos os módulos de `src/lib/raio-x/` e `src/lib/progresso/` são **puros**: sem `fs`, sem `payload`, sem `process.env`, sem rede. `topicos.ts` é a única fonte de slugs (`TOPICOS as const` + `TopicoSlug`; 28 tópicos; N26–N28 = horizonte 5 pós-MVP).
+- Na Fase 3, perguntas, motor, armazenamento e telas são implementados com dados fictícios e catálogo de exemplo, já promovidos às rotas públicas na raiz (`src/app/(frontend)/(jornada)/`); a vitrine `/laboratorio` fica restrita a admin. Nenhuma resposta sai do aparelho. O CMS só entra nas Fases 4–5, conforme `docs/ROADMAP.md`.
+- O servidor entrega apenas o catálogo público de capítulos publicados e o conteúdo dos capítulos (com todos os blocos); o perfil é combinado no navegador. Blocos condicionais usam `para?: CondicaoPerfil[]` em `BlocoConteudo` (`src/lib/conteudo/tipos.ts`, import só de tipo); filtragem por `filtrarBlocosPorPerfil` no cliente. Sem perfil: só blocos gerais + convite ao Raio-X.
+- Qualquer sinal de emergência tem prioridade absoluta: alerta com canais oficiais + capítulo de socorro no topo, independente das demais respostas; o alerta não depende do catálogo.
+- Motor é função pura `recomendar(perfil, catalogo)` devolvendo `{ alertas, prioridades, trilha, motivos }`. Nada de condições espalhadas pelos componentes. Sempre mostrar o motivo ("Por que aparece para você"). Regras e blocos leem apenas as **condições derivadas** (`condicoesDoPerfil`), nunca respostas cruas.
+- Regras avaliadas na ordem `R0 → R8`; um cartão por capítulo (tópicos que apontam para o mesmo capítulo unem os motivos); trilha geral `orcamento → direitos-basicos → fundo-de-emergencia` sempre calculada e deduplicada por capítulo.
+- Tolerância a falhas: tópico sem capítulo publicado não gera indicação; slug desconhecido no catálogo é ignorado; perfil vazio devolve só trilha geral.
 - Tom respeitoso, sem julgamento moral e sem promessas de enriquecimento. Deixar claro que é conteúdo educativo e não substitui CRAS, Defensoria, Procon, saúde ou emergência.
-- Só entra pergunta que muda alguma recomendação. Perguntas opcionais, progressivas, em etapas (Agora → Sua situação → Armadilhas e rumo).
+- Só entra pergunta que muda alguma recomendação. Perguntas opcionais, progressivas, em etapas (Agora → Sua situação → Armadilhas e rumo); condicionais só aparecem quando cabem e `limparRespostasInativas` limpa o que deixou de valer.
 
-## Estrutura planejada
+## Estrutura implementada (Fase 3)
 
 ```text
 src/lib/raio-x/
-  topicos.ts        # puro: slugs canônicos
-  perguntas.ts      # definição das perguntas e opções
-  perfil.ts         # tipo Perfil, validação/normalização
-  motor.ts          # recomendar(perfil, catalogo, topicos)
-  motor.test.ts     # testes unitários
-  armazenamento.ts  # localStorage versionado + consentimento
-src/lib/progresso/  # progresso de capítulos no aparelho
+  topicos.ts        # puro: TOPICOS (28), EIXOS (7), HORIZONTES, helpers
+  perguntas.ts      # ETAPAS_RAIO_X (3), PERGUNTAS (21), perguntasAtivas, limparRespostasInativas
+  perfil.ts         # Perfil, CONDICOES (38), condicoesDoPerfil, normalizarPerfil, filtrarBlocosPorPerfil
+  motor.ts          # REGRAS (R0–R8), TRILHA_GERAL, recomendar(perfil, catalogo)
+  armazenamento.ts  # chave manual-do-bem:estado v1, consentimento, StorageLike, criarStorageMemoria
+src/lib/progresso/progresso.ts   # lidos, ultimoCapitulo, marcarComoLido etc. (puro)
+src/lib/jornada/rotas.ts         # rotas públicas na raiz: /, /manual, /raio-x, /meu-manual, /progresso, /emergencia, /privacidade, /sobre, /duvidas, /configuracoes, /capitulos/[slug]
+src/components/raio-x/FluxoRaioX.tsx
+src/components/jornada/          # SessaoJornadaProvider, Inicio, Manual, LeituraCapituloJornada,
+                                 # PainelMeuManual, Progresso, Emergencia, Privacidade, CartaoRecomendado
+src/app/(frontend)/(jornada)/    # layout público (SessaoJornadaProvider + ShellPagina + seção ADMIN) + 8 telas + 3 de apoio
+src/conteudo-demo/               # catálogo fictício (18 capítulos cobrindo 28 tópicos), emergência, mapa, apoio
+tests/raio-x-*.test.ts, tests/jornada-demo.test.ts, tests/isolamento-conteudo-demo.test.ts, tests/acesso-laboratorio.test.ts, tests/admin-navegacao.test.ts
 ```
 
-## Ao adicionar pergunta, tópico ou regra
+## Ao adicionar pergunta, tópico, condição ou regra
 
-1. Verifique se a pergunta realmente muda uma recomendação e documente o motivo.
-2. Se criar tópico: adicionar em `TOPICOS` (puro) e, na Fase 5, rodar o sync/contrato do CMS; na Fase 4 os tópicos ainda são só a lista canônica usada como opções no capítulo.
-3. Atualizar o motor com testes: perfil vazio, emergência, prioridades (dívida, bets, benefícios), tópico sem capítulo, slug desconhecido, JSON inválido no armazenamento, respostas sem consentimento.
-4. Confirmar na aba Rede do navegador que nenhuma resposta aparece em requisições ou URLs.
+1. Verifique se a pergunta realmente muda uma recomendação/condição e documente o motivo.
+2. Se criar condição: adicionar em `CONDICOES` e derivar em `condicoesDoPerfil`; rótulo em português claro; atualizar a tabela da seção 4.4 de `docs/FLUXO-ADAPTATIVO.md`.
+3. Se criar tópico: adicionar em `TOPICOS` (puro) e na tabela da seção 5.1 do documento; cobrir com capítulo no CMS (Fase 4) ou no catálogo fictício; na Fase 5, rodar sync/contrato do CMS.
+4. Se criar regra: inserir em `REGRAS` na posição de prioridade correta, com motivo acolhedor (função quando depender de resposta crua) e linha na seção 6.2 do documento.
+5. Atualizar e rodar testes: perfil vazio, emergência, prioridades, dedupe por capítulo, tópico sem capítulo, slug desconhecido, toda pergunta muda algo, todos os `para` válidos, JSON inválido, respostas sem consentimento, isolamento de `conteudo-demo`.
+6. Confirmar na aba Rede do navegador que nenhuma resposta aparece em requisições ou URLs e que as telas públicas da jornada (e a vitrine `/laboratorio`, como admin) continuam funcionando.
 
 ## Checklist
 
-- [ ] Testes Vitest do motor e do armazenamento passando.
-- [ ] Nenhum import de `fs`, `payload` ou `process.env` em `topicos.ts`.
-- [ ] Nenhuma chamada de rede com dados do perfil.
-- [ ] `AGENTS.md` e `README.md` atualizados quando regra/tópico mudar.
+- [ ] `npm test` passando (motor, perfil, perguntas, armazenamento, demo, isolamento).
+- [ ] Nenhum import de `fs`, `payload`, `process.env` ou rede em `src/lib/raio-x/` e `src/lib/progresso/`.
+- [ ] Nenhuma chamada de rede com dados do perfil; `localStorage` só após consentimento.
+- [ ] `docs/FLUXO-ADAPTATIVO.md`, `AGENTS.md` e `README.md` atualizados quando regra/tópico/pergunta mudar.

@@ -154,7 +154,7 @@ export async function getConfiguracoesSite(): Promise<ConfiguracaoSitePublica> {
 
 /**
  * Última imagem enviada para a biblioteca de mídia, cacheada com tag `midia`.
- * Usada na página inicial mínima da Fase 1.
+ * Query pública mantida para reaproveitamento nas telas da Fase 4 (a home atual é a jornada).
  */
 export async function getUltimaMidia(): Promise<MidiaPublica | null> {
   'use cache'

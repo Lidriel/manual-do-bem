@@ -1,0 +1,241 @@
+# Direção visual — Manual do BEM
+
+> Documento vivo da Fase 2. Registra as decisões visuais, o tom de voz, o kit de componentes, o mapa de telas e o inventário de ferramentas do MVP. A identidade escura da Fase 1 e a paleta “Caderno noturno” (F2.3) foram substituídas na revisão v4 pela direção **Monocromo claro**, ainda sujeita à validação visual do mantenedor.
+
+**Versão atual:** v5 (jornada promovida às rotas públicas na raiz com dados fictícios de demonstração, vitrine `/laboratorio` restrita a admin e painel `/admin` reconstruído no design monocromático do site).
+**Onde ver:** site público `/` (jornada com dados fictícios de demonstração) e `/admin` (painel no design do site); a vitrine `/laboratorio` (índice em `/laboratorio#mapa`) fica restrita a admin em desenvolvimento/preview e responde 404 em produção, sem login redireciona para `/admin/login` e editor recebe 404.
+
+## 1. Intenção
+
+O Manual do BEM é um manual de bolso para momentos de aperto e de reconstrução. O visual precisa transmitir **calma, clareza e dignidade**, não a estética de banco ou de app de investimentos. A pessoa lê no celular, muitas vezes cansada, com pouca bateria e internet instável.
+
+Princípios:
+
+1. **Clareza antes de pressa** — uma ideia por bloco, frases curtas, ações que cabem no dia de hoje.
+2. **Dignidade no centro** — sem julgamento moral, sem culpa, sem promessa de enriquecimento.
+3. **Urgência tem prioridade** — emergência tem bloco invertido próprio (fundo preto, texto branco, borda grossa, ícone e rótulo) e nunca fica escondida no meio do texto.
+4. **Toque e leitura confortáveis** — mobile-first a partir de 360 px, alvos ≥ 44 px, texto base 16–18 px, linhas generosas.
+5. **Tema claro monocromático como padrão** — do branco ao preto, zero cor; contraste WCAG AA em todo texto e componente interativo. Não há alternância de tema nem modo escuro.
+
+## 2. Paleta e tokens
+
+Tokens ficam em `src/styles/globals.css` (`@theme`). Componentes usam classes de token; não espalhar cores hexadecimais cruas.
+
+| Papel            | Token                      | Valor     | Uso                                                |
+| ---------------- | -------------------------- | --------- | -------------------------------------------------- |
+| Fundo            | `--color-fundo`            | `#ffffff` | Fundo geral da página e superfícies                |
+| Superfície       | `--color-superficie`       | `#ffffff` | Cartões e barras                                   |
+| Superfície alta  | `--color-superficie-alta`  | `#f4f4f5` | Blocos "Saiba mais", "Atenção", hover e seleção    |
+| Borda            | `--color-borda`            | `#c4c4c8` | Divisores e contornos decorativos                  |
+| Borda forte      | `--color-borda-forte`      | `#525252` | Contornos de controles interativos                 |
+| Texto            | `--color-texto`            | `#0a0a0a` | Texto principal (tinta preta)                      |
+| Texto suave      | `--color-texto-suave`      | `#525252` | Apoio, metadados e legendas                        |
+| Destaque         | `--color-destaque`         | `#0a0a0a` | Ações primárias, links, foco e bordas de destaque  |
+| Destaque forte   | `--color-destaque-forte`   | `#262626` | Hover de ação primária                             |
+| Destaque suave   | `--color-destaque-suave`   | `#f0f0f0` | Fundo de seleção e blocos de ação                  |
+| Destaque texto   | `--color-destaque-texto`   | `#ffffff` | Texto e ícones sobre destaque                      |
+| Alerta           | `--color-alerta`           | `#0a0a0a` | Títulos e ícones de atenção                        |
+| Alerta suave     | `--color-alerta-suave`     | `#f4f4f5` | Fundo do bloco "Atenção"                           |
+| Alerta borda     | `--color-alerta-borda`     | `#0a0a0a` | Borda grossa do bloco "Atenção"                    |
+| Alerta texto     | `--color-alerta-texto`     | `#171717` | Texto do bloco "Atenção"                           |
+| Emergência       | `--color-emergencia`       | `#ffffff` | Destaques, contatos e foco sobre o bloco invertido |
+| Emergência suave | `--color-emergencia-suave` | `#0a0a0a` | Fundo do alerta de emergência (bloco invertido)    |
+| Emergência borda | `--color-emergencia-borda` | `#0a0a0a` | Borda grossa do alerta de emergência               |
+| Emergência texto | `--color-emergencia-texto` | `#ffffff` | Texto do alerta de emergência                      |
+
+**Paleta “Monocromo claro” (v4):** papel branco, tinta preta e cinzas neutros, sem nenhuma cor. O visual lembra um manual impresso ou um caderno de anotações: superfícies planas, bordas finas e tipografia editorial. Emergência e atenção se distinguem por contraste invertido, borda grossa, ícone e rótulo.
+
+Regras de cor e contraste:
+
+- Zero cor: nenhum token usa matiz. A hierarquia vem de contraste (preto/branco), peso tipográfico, bordas e ícones.
+- Emergência é um bloco invertido (fundo `#0a0a0a`, texto branco, borda grossa, ícone, selo "Emergência" e canais). Atenção usa fundo cinza-claro, borda esquerda preta de 4 px e ícone de alerta.
+- Estados selecionados não dependem só de preenchimento: `CampoOpcao` marca com borda e barra lateral preta, além do fundo.
+- Controle interativo usa `borda-forte` (`#525252`, 7,8:1 contra o fundo) para contorno perceptível; `borda` é para divisores decorativos.
+- Contraste conferido na revisão v4 (WCAG AA): texto/fundo 19,8:1; texto-suave/fundo 7,8:1; texto-suave/superfície-alta 7,1:1; destaque-texto/destaque 19,8:1; destaque-texto/destaque-forte 15,1:1; alerta-texto/alerta-suave 16,3:1; emergência-texto/emergência-suave 19,8:1. Qualquer token novo precisa passar por WCAG AA antes de entrar no kit.
+
+## 3. Tipografia
+
+- **Títulos:** pilha serifada do sistema (`--font-titulo`: Iowan Old Style / Palatino / Georgia / Times New Roman). Dá tom de manual editorial e se diferencia de painéis genéricos, sem baixar fontes.
+- **Interface e leitura:** pilha sans do sistema (`--font-sans`). Sem download de fontes, bom para internet lenta.
+- **Hierarquia:** `h1` único por página, títulos de seção em serifado, corpo em sans com entrelinha 1.7–1.75.
+- **Texto base:** 16–18 px; no capítulo, 17 px no celular e 18 px em telas maiores.
+- **Títulos longos:** `text-balance`; parágrafos com `text-pretty`.
+
+## 4. Espaçamento, formas e movimento
+
+- Escala de espaçamento do Tailwind (múltiplos de 4 px); blocos de leitura com respiro vertical de 24 px.
+- Raios: `--radius-cartao: 0` e `--radius-controle: 0` — janelas pontiagudas, sem curvas grandes em cartões, botões, selos, campos, barras de progresso ou marcas.
+- Sem sombras: superfícies planas separadas apenas por borda de 1 px (ou 2 px em destaque). `--shadow-cartao` foi removido.
+- Transições curtas de cor (150 ms). `prefers-reduced-motion` desliga animações e rolagem suave.
+- Container de leitura: `max-w-2xl`; laboratório e telas de catálogo podem usar `max-w-4xl`. Com a barra lateral, a coluna de conteúdo fica ao lado de ~264 px fixos à esquerda.
+- Movimento mínimo e conteúdo minimalista: sem ornamento, um foco por tela, espaço em branco como respiro.
+
+## 5. Kit inicial de componentes (F2.1; revisado na v4)
+
+Todos em `src/components/`, recebendo dados via props e usando os tipos de `src/lib/conteudo/tipos.ts`:
+
+- **Estrutura:** `ShellPagina` (link "Pular para o conteúdo", container, rodapé com aviso educativo) e `NavegacaoSite` (marca quadrada + links com alvo ≥ 44 px). Para telas com navegação principal, `ShellPagina` aceita `secoesNavegacao` e renderiza `BarraLateral` (`'use client'`) em grade `lg:grid-cols-[264px_minmax(0,1fr)]`:
+  - **Desktop (`lg+`):** coluna esquerda fixa/sticky de 264 px com marca no topo, grupos separados por linhas finas e itens `min-h-11` com a palavra enfatizada em caixa alta. Item ativo usa `usePathname()`, `aria-current="page"`, texto preto, borda esquerda preta e fundo cinza-claro; prefixos relacionados marcam o item pai (`/capitulos/*` → todos os ARTIGOS; `/privacidade` e `/progresso` → CONFIGURAÇÕES).
+  - **Mobile (< `lg`):** barra superior com marca e botão "Menu" (`aria-expanded`, `aria-controls`); a gaveta lateral usa `<dialog>` nativo com `showModal()` (foco preso, `Esc` fecha, clique no backdrop fecha, foco volta ao botão, fecha ao navegar), alvos ≥ 44 px e rolagem vertical própria.
+  - Grupos da jornada em `SECOES_NAVEGACAO_JORNADA_DEMO`: `BEM-VINDO` · `RAIO-X financeiro` ¦ `seu MANUAL` · `todos os ARTIGOS` · `canais de AJUDA` ¦ `SOBRE o projeto` · `DÚVIDAS frequentes` ¦ `CONFIGURAÇÕES`.
+  - **Seção `ADMIN` (somente com sessão staff):** `ShellPagina` repassa `secaoAdmin` para a `BarraLateral` (desktop e gaveta mobile); `SecaoAdminSidebar` (servidor, dentro de `<Suspense>`) + `SecaoAdminNav` (cliente) mostram atalhos por papel (`src/lib/admin/navegacao.ts`): admin vê Painel admin, Mídias, Laboratório, Configurações do site, Usuários e Sair; editor vê Painel admin e Sair; deslogado, nada aparece. `/admin/logout` usa `prefetch={false}`.
+- **UI:** `Botao`/`BotaoLink` (primário, secundário, fantasma; estados hover, foco e desabilitado), `Cartao` e `Selo`.
+- **Conteúdo:** `BlocoConteudo` (parágrafo, "Faça agora", "Atenção", "Saiba mais"), `FontesOficiais`, `LeituraCapitulo` (cabeçalho, tempo de leitura, data de revisão, tópicos, blocos e fontes) e `CartaoCapitulo`.
+- **Emergência:** `AlertaEmergencia` com alto contraste, ícone, rótulo, canais e nota de contexto.
+- **Raio-X:** `CampoOpcao` (rádio e checkbox) com cartão clicável, estado selecionado visível sem depender só de cor, foco visível e alvo de toque ≥ 44 px.
+
+Regras:
+
+- HTML semântico + tokens; nenhuma biblioteca de UI pesada, Storybook ou primitiva headless por enquanto.
+- Ícones em SVG inline com `aria-hidden="true"` quando decorativos.
+- Nenhum texto essencial dentro de imagem; toda mídia futura terá `alt` vindo do conteúdo.
+- Componentes de conteúdo não importam Payload, banco ou env; permanecem reaproveitáveis no laboratório e no site.
+
+## 6. Tom de voz
+
+- Fala direta, curta e respeitosa: "Veja o que pode esperar" em vez de "você precisa urgente".
+- Explica o porquê sem juridiquês e sem culpar a pessoa.
+- Nunca promete enriquecimento, rendimento ou "saída fácil".
+- Emergência acolhe e orienta: reconhece a urgência, diz o que fazer agora e indica canais oficiais.
+- Deixa claro que é conteúdo educativo e não substitui CRAS, Defensoria, Procon, saúde ou emergência.
+
+## 7. Dados fictícios, laboratório e painel admin
+
+- Conteúdo de demonstração vive em `src/conteudo-demo/` e só pode ser importado por arquivos de `src/app/(frontend)/(jornada)/` e `src/app/(frontend)/laboratorio/` (há teste estático). Nunca em queries, cache, metadados ou módulos puros (`lib/raio-x`, `lib/progresso`).
+- A vitrine `/laboratorio` fica fora da navegação pública, com `noindex/nofollow`, `notFound()` quando `APP_ENV=prod` e acesso **apenas para admin**: sem login → `/admin/login`; logado sem papel admin → 404.
+- Sinais de emergência e fontes nos dados fictícios são marcados como demonstração (“Demonstração · …”, fontes `example.org`); nunca usar como orientação real.
+- **Painel `/admin` no design do site (v5):** tema claro monocromático fixo (`admin.theme: 'light'`), marca “B” + “Manual do BEM” (`MarcaAdmin`), login com boas-vindas (`LoginAdmin`), dashboard com cartões de atalho (`DashboardAdmin`), barra lateral própria (`NavAdmin`/`NavAdminClient`) com grupos do Payload, item ativo, gaveta mobile e rodapé “Ver site”/“Sair do painel”; item **Conteúdo → Laboratório** logo abaixo de **Mídias**, somente para admin. Estilos em `src/styles/payload-admin.css`, importados depois de `@payloadcms/next/css`, com os mesmos tokens, cantos retos, superfícies planas e foco visível do site.
+
+## 8. Mapa de telas e estados da jornada
+
+As rotas abaixo já estão no ar na raiz com dados fictícios de demonstração até a Fase 4, quando a fonte de dados passa a ser o CMS. O nome das rotas foi validado pelo mantenedor.
+
+Fluxo principal:
+
+```text
+Início ─┬→ Raio-X (introdução → consentimento → perguntas → resultado) → Meu manual → Capítulo
+        ├→ Manual → Capítulo
+        └→ Emergência (sempre acessível)
+
+Progresso e Privacidade ficam no rodapé e no Meu manual; qualquer tela pode levar à Emergência.
+```
+
+| Tela            | Rota planejada      | Objetivo                                                                                       | Componentes principais                                                             | Estados e regras                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------- | ------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Início**      | `/`                 | Apresentar o Manual do BEM e levar em um toque ao Raio-X, ao manual ou à ajuda imediata.       | Shell, hero editorial, botões, cartões, aviso educativo                            | Sem progresso salvo: convite para o Raio-X. Com progresso salvo: "Continuar de onde parei". Link de emergência visível. Se o catálogo estiver vazio, mantém Raio-X e Emergência.                                                                                                                                                                                                                                                                                                                                                                            |
+| **Manual**      | `/manual`           | Catálogo de capítulos publicados por eixo, com resumo, tempo de leitura e data de revisão.     | Shell, `CartaoCapitulo`, selos, grade de cartões                                   | Com capítulos publicados. Vazio: mensagem acolhedora, sem beco sem saída, apontando para o Raio-X. Erro de leitura usa o fallback seguro. `/capitulos` redireciona para `/manual` (compatível com o mapa de revalidação).                                                                                                                                                                                                                                                                                                                                   |
+| **Capítulo**    | `/capitulos/[slug]` | Ler um capítulo com blocos de ação, atenção e fontes oficiais.                                 | `LeituraCapitulo`, `BlocoConteudo`, `FontesOficiais`, `AlertaEmergencia`           | Somente publicado. Rascunho ou slug inexistente: 404 sem revelar rascunho. Data de revisão e fontes sempre visíveis. Capítulo de socorro pode aparecer no topo de recomendações de emergência.                                                                                                                                                                                                                                                                                                                                                              |
+| **Raio-X**      | `/raio-x`           | Montar o manual pessoal com perguntas progressivas, sem enviar respostas ao servidor.          | `CampoOpcao`, barra de progresso, botões, `AlertaEmergencia`, cartões de resultado | Quatro etapas na mesma rota (sem respostas na URL): introdução; consentimento; perguntas; resultado. Introdução explica tempo e privacidade e oferece continuar ou recomeçar. Consentimento antecede qualquer gravação: "Salvar neste aparelho" ou "Continuar sem salvar". Perguntas: uma etapa por vez, voltar/avançar, "Prefiro não responder" disponível, teclado completo. Resultado: sinal de emergência tem prioridade absoluta (alerta + socorro no topo); tópico sem capítulo publicado não gera indicação; sempre existe trilha geral de fallback. |
+| **Meu manual**  | `/meu-manual`       | Mostrar o plano pessoal priorizando sobrevivência e direitos antes de poupança e investimento. | Cartões de prioridade, `AlertaEmergencia`, `CartaoCapitulo`, botões                | Com plano salvo: prioridades ordenadas e atalhos para capítulos publicados. Sem plano: estado vazio com CTA para o Raio-X. Se havia emergência marcada, alerta no topo. Refazer o Raio-X pede confirmação.                                                                                                                                                                                                                                                                                                                                                  |
+| **Progresso**   | `/progresso`        | Retomar a leitura e ver o que já foi lido.                                                     | Lista de capítulos, botões, estado vazio                                           | Vazio: explica que o progresso aparece ao marcar capítulos como lidos. Com dados: "Continuar lendo" e capítulos lidos. "Apagar meus dados" com confirmação. Tudo no aparelho, nada em nuvem.                                                                                                                                                                                                                                                                                                                                                                |
+| **Emergência**  | `/emergencia`       | Dar ajuda imediata: canais oficiais, primeiros passos e capítulo de socorro.                   | `AlertaEmergencia`, lista de canais, botões, fonte e data de revisão               | Sempre acessível no cabeçalho e no rodapé, sem depender de respostas. Conteúdo versionado no código na Fase 4 e no CMS na Fase 5. Nunca pede login nem dados pessoais.                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Privacidade** | `/privacidade`      | Explicar em linguagem simples o que fica no aparelho, o que nunca é enviado e como apagar.     | Texto editorial, blocos "Saiba mais"/"Atenção", botão destrutivo com confirmação   | Com dados salvos ou sem dados. "Apagar meus dados" remove respostas e progresso do `localStorage` e confirma o resultado. Se o armazenamento estiver indisponível, avisa que a sessão funciona sem salvar.                                                                                                                                                                                                                                                                                                                                                  |
+
+Estados globais:
+
+- **Carregando:** páginas públicas usam renderização no servidor; quando houver dado local, o primeiro quadro mostra estado neutro sem piscar conteúdo incorreto.
+- **Vazio:** todo estado vazio tem explicação e próximo passo (nunca só "nada encontrado").
+- **Erro:** falha de banco ou CMS cai no fallback seguro já existente; 404 explica que o capítulo pode ter sido movido ou ainda não foi publicado, sem expor rascunhos.
+- **Sem `localStorage`:** o Raio-X e o progresso continuam funcionando em memória naquela sessão, com aviso claro de que nada será salvo.
+- **Sem rede:** dados pessoais e ações locais não dependem de rede; leitura de capítulos e catálogo avisam quando não for possível buscar conteúdo novo.
+- **Emergência:** qualquer sinal de emergência tem prioridade visual sobre o restante, com ícone, rótulo, texto e canais oficiais.
+
+Navegação: barra lateral com os quatro grupos aprovados (BEM-VINDO, RAIO-X financeiro; seu MANUAL, todos os ARTIGOS, canais de AJUDA; SOBRE o projeto, DÚVIDAS frequentes; CONFIGURAÇÕES) e, quando há sessão staff, o grupo `ADMIN`; sempre com **canais de AJUDA** a um toque; no mobile, gaveta pelo botão "Menu". Rodapé com Progresso, Privacidade e o aviso educativo (sem “Voltar ao laboratório”).
+
+Telas de apoio (Fase 3, públicas — `MAPA_TELAS_APOIO_DEMO`, na raiz):
+
+| Tela                   | Rota pública     | Objetivo                                                                                |
+| ---------------------- | ---------------- | --------------------------------------------------------------------------------------- |
+| **Sobre o projeto**    | `/sobre`         | Explicar o que é o Manual do BEM, princípios e aviso educativo (dados fictícios).       |
+| **Dúvidas frequentes** | `/duvidas`       | FAQ acessível em `<details>/<summary>` sobre Raio-X, privacidade, gratuidade e ajuda.   |
+| **Configurações**      | `/configuracoes` | Aparência fixa (tema claro monocromático, sem alternância), dados do aparelho e apagar. |
+
+## 9. Inventário de ferramentas do MVP
+
+| Ferramenta               | O que faz                                                                                     | Onde os dados ficam                           | Fase     |
+| ------------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------- | -------- |
+| **Raio-X progressivo**   | Perguntas em etapas montam o perfil e acionam o motor puro de recomendação.                   | Somente no aparelho, após consentimento       | 3 (demo) |
+| **Manual pessoal**       | Ordena prioridades: sobrevivência e direitos antes de poupança e investimento.                | Somente no aparelho                           | 3 (demo) |
+| **Catálogo/manual**      | Lista capítulos publicados por eixo e tópico.                                                 | CMS público (mock na Fase 3)                  | 3 (demo) |
+| **Leitura de capítulo**  | Blocos de conteúdo, "Faça agora", "Atenção", "Saiba mais", fontes oficiais e data de revisão. | CMS público (mock na Fase 3)                  | 3 (demo) |
+| **Progresso de leitura** | Marca capítulos lidos e o último ponto de leitura.                                            | Somente no aparelho                           | 3 (demo) |
+| **Emergência**           | Canais oficiais, primeiros passos e capítulo de socorro, sempre a um toque.                   | Código (Fase 4) e CMS (Fase 5)                | 3–5      |
+| **Privacidade e apagar** | Explica o armazenamento local e permite apagar respostas e progresso.                         | Somente no aparelho                           | 3 (demo) |
+| **Verificação visual**   | Screenshots 360 px/desktop, foco e teclado antes de promover telas.                           | Evidência de revisão (não versionada no repo) | 2–6      |
+
+Fica **explicitamente fora do MVP**:
+
+- Login, conta, sincronização entre aparelhos, nuvem e multi-dispositivo.
+- Busca textual, filtros avançados e recomendações por popularidade.
+- Comentários, fórum, comunidade e compartilhamento social.
+- Simuladores ou calculadoras de investimento, rastreador de gastos, metas financeiras, gamificação, notificações e streaks.
+- Chatbot, IA generativa, diagnóstico ou conselho financeiro personalizado.
+- Pagamentos, assinaturas, anúncios, analytics individual, cookies de rastreio e pixels de terceiros.
+- Exportação em PDF, impressão dedicada, PWA/offline completo e app nativo.
+- Tema escuro, alternância de tema e múltiplos idiomas.
+- Operação completa de CMS (tópicos, Lexical, rascunhos/versões, preview, revalidação por slug) antes da Fase 5.
+- Storybook, biblioteca de UI pesada ou primitivas headless sem necessidade real.
+
+Critério para incluir algo novo: resolve uma dor concreta da jornada de sobrevivência e direitos, funciona sem login e sem enviar dados pessoais ao servidor, e é aprovado e registrado neste documento.
+
+## 10. Fluxo de verificação visual e guardrails do laboratório
+
+Rotina para cada alteração visual (Fases 2–3; na Fase 6 o Playwright assume a regressão visual):
+
+1. Rodar `npm run dev` e abrir `http://localhost:3000/` (jornada pública) e/configurações correspondentes; para a vitrine, abrir `http://localhost:3000/laboratorio` como admin (sem login → `/admin/login`; editor → 404). Com `APP_ENV=prod`, `/laboratorio` deve responder 404. Para o painel, revisar `/admin` (login, dashboard, lista e formulário) nos mesmos tamanhos.
+2. Capturar screenshots de página inteira em **360 × 800 px** (mínimo mobile) e **1280 × 900 px** (desktop); 390 × 844 px é opcional. Anexar à issue/PR ou mostrar ao mantenedor — não commitar imagens no repositório.
+3. Conferir no mínimo: tema claro monocromático em todas as telas (sem resquício de cor, curva grande ou sombra); sem rolagem horizontal em 360 px; texto de leitura em 16–18 px; alvos de toque ≥ 44 px; contraste WCAG AA (pares da v4 entre 7,1:1 e 19,8:1); barra lateral no desktop com item ativo correto e gaveta acessível no mobile; hierarquia com um único `h1`; foco visível; estados vazio, erro, carregando, desabilitado e selecionado; `prefers-reduced-motion`.
+4. Passe de teclado: `Tab` pelo link "Pular para o conteúdo", barra lateral, botões e campos; no mobile, abrir a gaveta com o botão "Menu", percorrer os links, fechar com `Esc` e com clique no backdrop e confirmar o retorno do foco ao botão; `Enter`/`Espaço` acionam; setas mudam rádio; foco não fica preso nem invisível.
+5. Conferir o console: sem erros de aplicação. Avisos de fallback do banco em ambiente local sem banco são esperados e documentados.
+6. Mostrar as evidências ao mantenedor. Só depois de aprovado o visual é promovido para as rotas reais; a decisão ou ajuste fica registrado neste documento.
+7. Antes de fechar a tarefa: `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`; e confirmar que `src/conteudo-demo/` só é importado por `src/app/(frontend)/(jornada)/` e `src/app/(frontend)/laboratorio/`.
+
+Guardrails do laboratório:
+
+- `APP_ENV=prod` → `notFound()`; `robots` com `index: false` e `follow: false`; fora da navegação pública, do sitemap e do robots.
+- `/laboratorio` exige papel `admin`: sem login → `redirect('/admin/login')`; logado sem papel admin → `notFound()`.
+- Dados fictícios vivem em `src/conteudo-demo/` e são importados apenas por `src/app/(frontend)/(jornada)/` (rotas públicas de demonstração até a Fase 4) e `src/app/(frontend)/laboratorio/`; nunca em queries, cache, metadados ou módulos puros.
+- Emergência fictícia sempre marcada como demonstração; nunca usar como orientação real.
+- Nenhuma resposta de Raio-X, progresso ou dado pessoal sai do aparelho, nem no laboratório.
+- Sem schema, migração, coleção, global, hook ou nova dependência de UI durante a Fase 2.
+- Vitest cobre apenas lógica pura (como a guarda `laboratorioDisponivel`); testes de navegador entram na Fase 6.
+
+## 11. Decisões registradas e pendências de aprovação
+
+Registradas na F2.1:
+
+- Tema escuro calmo como padrão, com títulos em serifa do sistema e interface/leitura em sans do sistema.
+- Verde-água para ação, âmbar para atenção e coral reservado à emergência, sempre acompanhados de ícone, rótulo e texto.
+- Kit inicial em `src/components/` com HTML semântico e tokens; laboratório é o "Storybook leve".
+
+Propostas na F2.2, **aguardando validação do mantenedor**:
+
+- Mapa de telas e rotas planejadas (seção 8): `/manual`, `/capitulos/[slug]`, `/raio-x`, `/meu-manual`, `/progresso`, `/emergencia`, `/privacidade`.
+- Inventário de ferramentas e lista explícita do que fica fora do MVP (seção 9).
+- Fluxo de consentimento em duas opções ("Salvar neste aparelho" ou "Continuar sem salvar") antes de qualquer gravação local.
+- Fluxo de verificação visual e guardrails do laboratório (seção 10).
+
+Registrada na F2.3, **aguardando validação visual do mantenedor**:
+
+- Paleta “Caderno noturno”: tinta verde-escura, branco-papel quente, verde-água sereno para ação, âmbar para atenção e coral para emergência, aplicada aos tokens e ao laboratório.
+
+Registrada na v4 (revisão do mantenedor, **aguardando validação visual**):
+
+- **Substituição da “Caderno noturno” pela “Monocromo claro”:** tema claro fixo (sem modo escuro nem alternância; `color-scheme: light` e `theme-color #ffffff`), paleta do branco ao preto com zero cor.
+- **Janelas pontiagudas e minimalismo:** raios 0 em todos os tokens, remoção da sombra de cartão, superfícies planas com borda fina.
+- **Emergência e atenção sem cor:** emergência em bloco invertido preto/branco com borda grossa, ícone e rótulo; atenção com borda esquerda preta grossa, ícone e fundo cinza-claro.
+- **Barra lateral de navegação:** 4 grupos e 8 itens conforme pedido do mantenedor; no mobile vira gaveta em `<dialog>` aberta pelo botão "Menu".
+- **Telas de apoio:** Sobre o projeto, Dúvidas frequentes e Configurações criadas na Fase 3 e promovidas para as rotas públicas `/sobre`, `/duvidas` e `/configuracoes`; `ConfiguracoesJornada` reutiliza `ApagarDadosJornada` (também usado em Privacidade).
+
+Ajustes de identidade após a revisão do mantenedor continuam abertos e devem ser registrados aqui antes da Fase 3.
+
+Registrado na Fase 3 (jornada adaptativa, **promovida às rotas públicas na revisão v5**):
+
+- **Decisão de adaptação:** o perfil do leitor decide **quais capítulos são recomendados e em que ordem** (motor puro no navegador, regras R0–R8, sempre com motivo visível) e, dentro do capítulo, o texto tem **blocos gerais + blocos condicionais** marcados com `para` (condições derivadas do perfil), filtrados no navegador. Sem perfil, aparecem só blocos gerais e convite ao Raio-X.
+- **Mapa em fluxograma:** `docs/FLUXO-ADAPTATIVO.md` passa a ser a fonte de verdade de necessidades (N01–N28), perguntas, condições, regras e contrato das telas, complementando o mapa visual desta seção.
+- **Telas navegáveis:** as 8 telas da seção 8 e as 3 de apoio estão implementadas nas rotas públicas da raiz via route group `src/app/(frontend)/(jornada)/`, com dados fictícios de demonstração: Início (`/`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`), Privacidade (`/privacidade`), Sobre (`/sobre`), Dúvidas (`/duvidas`) e Configurações (`/configuracoes`). A página mínima da Fase 1 foi excluída. A vitrine `/laboratorio` ficou restrita a admin e mantém links para as telas.
+- **Dados só no aparelho:** consentimento em duas opções antes de gravar (`manual-do-bem:estado` v1); "Continuar sem salvar" mantém perfil e progresso em memória na sessão; "Apagar meus dados" remove tudo; sem `localStorage`, aviso claro e fluxo continua.
+- **Verificação manual realizada (Fase 3):** percorridas as telas em 360 px e 1280 px com dois perfis distintos (com e sem emergência), sem perfil, sem salvar, sem `localStorage` e depois de apagar dados; nenhuma resposta do Raio-X em requisições ou URL; console limpo exceto pelo aviso esperado de fallback do banco ausente em desenvolvimento.
+- **Painel `/admin` (v5):** reconstruído no design do site (tema claro monocromático, marca “B”, barra lateral agrupada com item ativo e gaveta mobile, dashboard com cartões, login com boas-vindas, “Ver site” no rodapé) e item **Conteúdo → Laboratório** logo abaixo de **Mídias**, visível apenas para admin.
+- **Sidebar do site (v5):** grupo `ADMIN` no fim da barra lateral (desktop e gaveta mobile) só com sessão staff: admin vê Painel admin, Mídias, Laboratório, Configurações do site, Usuários e Sair; editor vê Painel admin e Sair.
+- **Continua fora (Fase 4 em diante):** coleções/queries do CMS substituindo os dados fictícios, preview, revalidação por slug e canais reais de emergência.

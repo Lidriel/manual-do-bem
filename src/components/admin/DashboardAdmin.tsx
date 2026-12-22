@@ -1,0 +1,97 @@
+import type { AdminViewServerProps } from 'payload'
+import Link from 'next/link'
+
+import { eAdmin } from '@/lib/acesso'
+
+type CartaoPainel = {
+  titulo: string
+  descricao: string
+  href: string
+  acao: string
+}
+
+function nomeDoUsuario(usuario: unknown): string | null {
+  if (typeof usuario !== 'object' || usuario === null) return null
+  const nome = (usuario as { nome?: unknown }).nome
+  return typeof nome === 'string' && nome.trim() ? nome.trim() : null
+}
+
+export default function DashboardAdmin(props: AdminViewServerProps) {
+  const usuario = props.initPageResult?.req?.user ?? props.user
+  const admin = eAdmin(usuario)
+  const nome = nomeDoUsuario(usuario)
+  const adminRoute = (props.payload?.config?.routes?.admin ?? '/admin').replace(/\/+$/, '')
+
+  const cartoes: CartaoPainel[] = [
+    {
+      titulo: 'Mídias',
+      descricao:
+        'Envie imagens e escreva o texto alternativo de cada uma. Toda mídia precisa de descrição para manter o site acessível.',
+      href: `${adminRoute}/collections/midia`,
+      acao: 'Gerenciar mídias',
+    },
+    ...(admin
+      ? [
+          {
+            titulo: 'Configurações do site',
+            descricao:
+              'Ajuste os dados gerais exibidos no site, como contatos e textos institucionais.',
+            href: `${adminRoute}/globals/configuracoes-site`,
+            acao: 'Abrir configurações',
+          },
+          {
+            titulo: 'Usuários',
+            descricao: 'Crie e gerencie as contas de quem cuida do conteúdo do projeto.',
+            href: `${adminRoute}/collections/usuarios`,
+            acao: 'Gerenciar usuários',
+          },
+          {
+            titulo: 'Laboratório',
+            descricao:
+              'Veja a vitrine visual e as ferramentas de demonstração do projeto, com dados fictícios.',
+            href: '/laboratorio',
+            acao: 'Abrir laboratório',
+          },
+        ]
+      : []),
+  ]
+
+  return (
+    <main className="admin-painel">
+      <header className="admin-painel__cabecalho">
+        <p className="admin-painel__sobretitulo">Painel administrativo</p>
+        <h1 className="admin-painel__titulo">Painel do Manual do BEM</h1>
+        <p className="admin-painel__descricao">
+          {nome ? `Olá, ${nome}.` : 'Olá.'} Escolha abaixo o que deseja cuidar. Quando você publica
+          uma alteração, o site é atualizado automaticamente — não é preciso usar terminal nem
+          GitHub.
+        </p>
+      </header>
+
+      <section aria-labelledby="admin-painel-atalhos">
+        <h2 id="admin-painel-atalhos" className="admin-painel__secao-titulo">
+          Atalhos
+        </h2>
+        <ul className="admin-painel__grade">
+          {cartoes.map((cartao) => (
+            <li key={cartao.href} className="admin-painel__item">
+              <Link href={cartao.href} prefetch={false} className="admin-painel__cartao">
+                <span className="admin-painel__cartao-titulo">{cartao.titulo}</span>
+                <span className="admin-painel__cartao-descricao">{cartao.descricao}</span>
+                <span className="admin-painel__cartao-acao">{cartao.acao} →</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p className="admin-painel__rodape">
+        Quer ver o resultado?{' '}
+        <Link href="/" prefetch={false} className="admin-link-sublinhado">
+          Abra o site
+        </Link>{' '}
+        em outra aba.
+      </p>
+    </main>
+  )
+}

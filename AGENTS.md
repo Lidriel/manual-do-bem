@@ -6,7 +6,7 @@ Este arquivo é a fonte de verdade para qualquer agente de IA e para pessoas des
 
 O **Manual do BEM** (Brasileiro Emergente) é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em `https://manualdobem.com.br`. O diferencial é o **Raio-X**: perguntas progressivas montam um manual pessoal, priorizando sobrevivência e direitos antes de poupança e investimento, e funcionam como escudo contra bets, juros abusivos e golpes.
 
-A visão completa de produto está no `README.md` (seção "Documentação de produto"). A **Fase 1** está concluída e em produção; o roteiro oficial das próximas fases está em `docs/ROADMAP.md` e o estado dos ambientes em `docs/HANDOFF.md`. O próximo trabalho é a **Fase 2 — Laboratório visual e ferramentas**: visual e ferramentas do produto primeiro, com dados fictícios, depois CMS mínimo e só então operação de conteúdo completa e endurecimento. O que ainda não existe está descrito em `docs/ROADMAP.md`.
+A visão completa de produto está no `README.md` (seção "Documentação de produto"). O roteiro oficial das fases está em `docs/ROADMAP.md` e o estado dos ambientes em `docs/HANDOFF.md`. A página mínima da Fase 1 foi excluída. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (vitrine restrita a admin) e seu mapa de telas, inventário do MVP e fluxo de verificação estão em `docs/DIRECAO-VISUAL.md`. A **Fase 3 — Jornada adaptativa** foi promovida para as rotas públicas na raiz (route group `src/app/(frontend)/(jornada)/`), ainda com dados fictícios de demonstração até a Fase 4: Início (`/`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`), Privacidade (`/privacidade`) e apoio (`/sobre`, `/duvidas`, `/configuracoes`). O fluxograma/contratos estão em `docs/FLUXO-ADAPTATIVO.md`. O painel `/admin` foi reconstruído no design monocromático claro do site (marca, barra lateral, dashboard, login e CSS próprios), com o item **Conteúdo → Laboratório** apenas para admin. O que ainda não existe está descrito em `docs/ROADMAP.md`.
 
 ## Stack e versões
 
@@ -87,10 +87,15 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 
 ### 6. Raio-X e tópicos
 
-- `src/lib/raio-x/topicos.ts`, criado na Fase 3, é **100% puro**: sem `fs`, sem `payload`, sem variáveis de ambiente. É a única fonte dos slugs (`TOPICOS as const` + tipo `TopicoSlug`).
-- O motor de recomendação é uma função pura no navegador; o servidor entrega só o catálogo público de capítulos publicados. Tópico sem capítulo publicado não gera indicação; slug desconhecido no catálogo é ignorado; existe trilha geral de fallback.
-- Na Fase 5, no CMS, `Topicos.slug` é imutável e não se cria/apaga tópico pelo admin; apenas nome/descrição são editáveis, sincronizados por script idempotente. Teste de contrato compara o banco com `TOPICOS`. Na Fase 4, os tópicos ainda são só a lista canônica pura usada como opções no capítulo.
-- Qualquer sinal de emergência tem prioridade absoluta (alerta com canais oficiais + capítulo de socorro no topo), independente das demais respostas.
+- `docs/FLUXO-ADAPTATIVO.md` é o mapa-fluxograma da jornada adaptativa (perguntas, 38 condições derivadas, catálogo N01–N28, regras R0–R8, contrato das 8 telas). Mudou regra, pergunta, tópico ou tela? Atualize o documento junto.
+- `src/lib/raio-x/topicos.ts` (criado na Fase 3) é **100% puro**: sem `fs`, sem `payload`, sem variáveis de ambiente. É a única fonte dos slugs (`TOPICOS as const` + tipo `TopicoSlug`, 28 tópicos com eixo; N26–N28 são horizonte 5 pós-MVP).
+- Os módulos `src/lib/raio-x/` (`perfil.ts`, `perguntas.ts`, `motor.ts`, `armazenamento.ts`) e `src/lib/progresso/progresso.ts` são **puros e sem rede**: sem `fs`, `payload`, `process.env` ou `fetch`. O servidor entrega só o catálogo público de capítulos publicados; o perfil é combinado com o catálogo no navegador.
+- **Perfil e condições:** `Perfil` tem campos opcionais validados por `VALORES_POR_CAMPO`; `normalizarPerfil` descarta valores inválidos. Regras e blocos nunca leem respostas cruas: leem as 38 condições derivadas de `condicoesDoPerfil` (`CONDICOES`), na ordem canônica. Só entra pergunta que ativa ao menos uma condição ou recomendação (teste automatizado).
+- **Motor:** `recomendar(perfil, catalogo)` devolve `{ alertas, prioridades, trilha, motivos }`, é determinístico e não muta entradas. As regras são avaliadas na ordem fixa `R0 → R8`; tópico repetido aparece uma vez; dois tópicos que apontam para o mesmo capítulo geram **um** cartão com os motivos unidos; a trilha geral é deduplicada por capítulo. Todo item traz motivo legível ("Por que aparece para você"). Tópico sem capítulo publicado não gera indicação; slug desconhecido no catálogo é ignorado; perfil vazio devolve só a trilha geral.
+- **Blocos condicionais:** todo `BlocoConteudo` (`src/lib/conteudo/tipos.ts`) aceita `para?: CondicaoPerfil[]`. Sem `para` é bloco geral (aparece sempre); com `para`, aparece se **qualquer** condição listada estiver ativa (OU lógico). `filtrarBlocosPorPerfil` é pura e roda no cliente; sem perfil, só blocos gerais + convite ao Raio-X; blocos ativos ganham o selo "Para você" em `LeituraCapituloJornada`. Na vitrine do laboratório (sem prop `condicoesAtivas`), `LeituraCapitulo` continua exibindo todos os blocos.
+- **Armazenamento:** chave `manual-do-bem:estado`, versão 1 (`{ versao, consentimento, perfil, progresso, atualizadoEm }`). Grava só com consentimento explícito; "Continuar sem salvar" mantém perfil e progresso em memória na sessão (contexto `SessaoJornadaProvider`); falha ou ausência de `localStorage` nunca lança e é avisada na tela; "Apagar meus dados" remove tudo. Nunca colocar respostas em URL, query, cookie, requisição, log ou analytics.
+- Qualquer sinal de emergência tem prioridade absoluta (alerta com canais oficiais + capítulo de socorro no topo), independente das demais respostas; o alerta não depende de o catálogo ter capítulo de socorro.
+- Na Fase 5, no CMS, `Topicos.slug` é imutável e não se cria/apaga tópico pelo admin; apenas nome/descrição são editáveis, sincronizados por script idempotente. Teste de contrato compara o banco com `TOPICOS`. Na Fase 4, os tópicos ainda são só a lista canônica pura usada como opções no capítulo e os blocos ganham `para` como seleção de condições no painel.
 
 ### 7. Conteúdo, tom e direitos
 
@@ -101,12 +106,14 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 
 ### 8. Interface e acessibilidade
 
-- **Mobile-first** a partir de 360 px, coluna de leitura única, tema escuro como padrão.
+- **Mobile-first** a partir de 360 px, coluna de leitura única, **tema claro monocromático como padrão** (do branco ao preto, zero cor, sem modo escuro nem alternância de tema; `color-scheme: light`, `theme-color` branco). Janelas pontiagudas (`--radius-cartao` e `--radius-controle` em 0), sem sombras, superfícies planas com borda fina. Emergência usa bloco invertido preto/branco com borda grossa, ícone e rótulo; atenção usa borda preta grossa, ícone e fundo cinza-claro — nunca depender de cor.
+- Navegação principal em **barra lateral** (`src/components/estrutura/BarraLateral.tsx`, via `ShellPagina` com `secoesNavegacao`): grupos `BEM-VINDO` · `RAIO-X financeiro` / `seu MANUAL` · `todos os ARTIGOS` · `canais de AJUDA` / `SOBRE o projeto` · `DÚVIDAS frequentes` / `CONFIGURAÇÕES`; item ativo por `usePathname()` com `aria-current="page"`; no mobile vira barra superior com botão "Menu" e gaveta em `<dialog>` (foco preso, `Esc`, backdrop, foco de volta ao botão).
 - Tokens em `src/styles/globals.css` (`@theme`); contrastes WCAG AA, alvos de toque ≥ 44 px, texto base 16–18 px, foco visível e navegação por teclado.
 - Fontes do sistema; ícones SVG inline; imagens otimizadas com `next/image`. A mídia pública vai direto do Vercel Blob público (`disablePayloadAccessControl: true` em `Midia`) e URLs absolutas do próprio site (`SITE_URL`/`VERCEL_URL`) são normalizadas para caminho relativo por `src/lib/conteudo/urls.ts` (o `next/image` só aceita caminhos relativos em `localPatterns`).
 - **`alt` é obrigatório em toda mídia**; não é possível enviar imagem sem texto alternativo, nem pelo painel nem pela API.
 - Conteúdo escaneável: parágrafos curtos, listas, blocos de ação.
-- **Laboratório e dados fictícios (Fases 2–3):** a rota `/laboratorio` fica fora da navegação pública, com `notFound()` quando `APP_ENV=prod`, `noindex` e fora de sitemap/robots. Conteúdo fictício vive em `src/conteudo-demo/` e só pode ser importado pelo laboratório; nunca em rotas públicas, queries, cache ou metadados. Componentes e tipos públicos de conteúdo (`src/lib/conteudo/tipos.ts`) devem ser reaproveitados quando as rotas reais forem promovidas na Fase 4.
+- **Barra lateral com seção ADMIN:** quando há sessão staff, `SecaoAdminSidebar` (servidor) + `SecaoAdminNav` (cliente) aparecem no fim da `BarraLateral` (desktop e gaveta mobile) com os atalhos de `itensAdminPorPapel` (`src/lib/admin/navegacao.ts`): admin vê Painel admin, Mídias, Laboratório, Configurações do site, Usuários e Sair; editor vê apenas Painel admin e Sair; sem sessão, nada aparece. A leitura de sessão fica em `src/lib/auth/sessao.ts` (`obterUsuarioAtual` via `payload.auth`, sem lançar em falha de banco) e o bloco é renderizado dentro de `<Suspense fallback={null}>` para não bloquear o shell público.
+- **Jornada pública e dados fictícios (Fases 3–4):** as telas da jornada vivem nas rotas públicas na raiz via route group `src/app/(frontend)/(jornada)/` (layout com `SessaoJornadaProvider` + `ShellPagina`), listadas em `src/lib/jornada/rotas.ts`: `/` (Início), `/manual`, `/capitulos/[slug]`, `/raio-x`, `/meu-manual`, `/progresso`, `/emergencia`, `/privacidade`, `/sobre`, `/duvidas`, `/configuracoes`. Até a Fase 4 elas usam dados fictícios de demonstração em `src/conteudo-demo/` (fontes `example.org`, selos “Demonstração · …”, avisos honestos de conteúdo fictício). Conteúdo fictício só pode ser importado por `app/(frontend)/(jornada)/` e `app/(frontend)/laboratorio/` (há teste estático); nunca em queries, cache, metadados ou módulos puros (`lib/raio-x`, `lib/progresso`). A vitrine `/laboratorio` fica fora da navegação pública, com `noindex/nofollow`, `notFound()` quando `APP_ENV=prod`, e acesso **apenas para admin**: sem login → `redirect('/admin/login')`; logado sem papel admin → `notFound()` (ver `src/lib/laboratorio/acesso.ts`). A antiga página inicial da Fase 1 (`page.tsx` antigo) foi excluída. Componentes e tipos públicos de conteúdo (`src/lib/conteudo/tipos.ts`) devem ser reaproveitados com o CMS real na Fase 4.
 - **Visual antes de infraestrutura:** decisões visuais, tom e ferramentas do MVP ficam em `docs/DIRECAO-VISUAL.md` (Fase 2). Não adiantar schema, CMS, preview ou revalidação antes da fase indicada em `docs/ROADMAP.md`.
 
 ### 9. Acesso e segurança
@@ -116,7 +123,8 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 - `Midia`: leitura pública; escrita apenas para staff. `ConfiguracoesSite`: leitura pública, alteração apenas para `admin` (editor não mexe em configurações nem em usuários).
 - Uploads só de imagens (`jpeg`, `png`, `webp`, `avif`), sem SVG. Variantes finais: `miniatura` (320), `cartao` (640), `capa` (1200), geradas em WebP.
 - Headers de segurança em `next.config.ts` não podem bloquear `/revalidar`.
-- Payload: `telemetry: false`.
+- Payload: `telemetry: false` e `admin.theme: 'light'`.
+- **Painel `/admin` no design do site:** `admin.components` em `src/payload.config.ts` aponta para `src/components/admin/` — `NavAdmin.tsx` (servidor; gera grupos de `getNavGroups`/`groupNavItems` preservando permissões; insere `Laboratório` logo abaixo de `Mídias` no grupo Conteúdo via `inserirLaboratorioNoGrupo` em `src/lib/admin/navegacao.ts`, somente para `eAdmin`; renderiza `NavAdminClient.tsx`), `DashboardAdmin.tsx` (tela inicial com cartões de atalho), `LoginAdmin.tsx` (`beforeLogin`), `MarcaAdmin.tsx` (`graphics.Icon`/`graphics.Logo` com a marca “B” + “Manual do BEM”). A barra lateral do admin usa `useNav`/`usePathname`, item ativo com `aria-current="page"`, Rodapé com “Ver site” (`/`) e “Sair do painel” (`/admin/logout`). Estilos em `src/styles/payload-admin.css`, importados em `src/app/(payload)/layout.tsx` **depois** de `@payloadcms/next/css` (regras sem `@layer` vencem as camadas do Payload). Alterou componentes admin? Rode `npm run generate:importmap` e commite `importMap.js`. Não reintroduzir cores, cantos arredondados ou sombras no admin.
 
 ### 10. Documentação viva
 
@@ -128,33 +136,47 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 ```text
 src/
   app/
-    (frontend)/            # páginas públicas (layout e página inicial mínima)
-    (frontend)/laboratorio/  # laboratório visual (criar na Fase 2; 404 em produção)
-    (payload)/             # /admin, /api do Payload e GraphQL
+    (frontend)/            # layout público raiz
+    (frontend)/(jornada)/  # jornada pública (Fase 3, route group): Início em /, Manual, Capítulos, Raio-X, Meu manual, Progresso, Emergência, Privacidade, Sobre, Dúvidas, Configurações + layout com SessaoJornadaProvider
+    (frontend)/laboratorio/  # vitrine do laboratório, somente admin, 404 em produção e noindex
+    (payload)/             # /admin (redecorado pelo design do site), /api do Payload e GraphQL
     revalidar/route.ts     # POST /revalidar (fora de /api)
-  components/              # componentes reutilizáveis (criar nas Fases 2–3)
-  conteudo-demo/           # dados fictícios, importados só pelo laboratório (Fases 2–3)
+  components/              # kit: estrutura, ui, conteúdo, raio-x, jornada e admin
+    admin/                 # NavAdmin, NavAdminClient, DashboardAdmin, LoginAdmin, MarcaAdmin (painel Payload)
+    estrutura/             # BarraLateral, ShellPagina, SecaoAdminSidebar, SecaoAdminNav
+  conteudo-demo/           # dados fictícios, importados só por (jornada) e laboratorio (teste estático)
   collections/             # Usuarios, Midia
   globals/                 # ConfiguracoesSite
   lib/
     acesso.ts              # helpers de acesso (admin/editor)
+    admin/navegacao.ts     # itens da seção ADMIN por papel e inserção do Laboratório na nav do admin
+    auth/sessao.ts         # sessão staff no servidor (payload.auth, nunca lança)
     conteudo/queries.ts    # queries públicas com cache + tags + TTL
+    conteudo/tipos.ts      # tipos públicos de conteúdo (sem Payload) + para?: CondicaoPerfil[]
     conteudo/urls.ts       # normalização de URL de imagem para next/image
+    jornada/rotas.ts       # rotas públicas da jornada (raiz)
+    laboratorio/disponivel.ts  # guarda pura do laboratório (APP_ENV=prod → 404)
+    laboratorio/acesso.ts  # decisão pura de acesso ao laboratório (404 / login / ok)
+    progresso/progresso.ts # progresso de leitura no aparelho (puro)
+    raio-x/                # puros: topicos, perfil, perguntas, motor, armazenamento
     revalidacao/           # eventos, segredo (timingSafeEqual), revalidarConteudo
   migrations/              # migrações versionadas do PostgreSQL
-  styles/globals.css       # tokens Tailwind 4 e estilos base
-  payload.config.ts        # config do Payload (push: false, Blob)
+  styles/globals.css       # tokens Tailwind 4 e estilos base do site
+  styles/payload-admin.css # redesign monocromático do /admin (importado após @payloadcms/next/css)
+  payload.config.ts        # config do Payload (push: false, Blob, tema light e componentes admin)
   payload-types.ts         # tipos gerados (não editar à mão)
 scripts/
   db-migrate.mjs           # wrapper de migrações (env, URL direta, guarda)
   ambiente-migracao.mjs    # guarda APP_ENV x VERCEL_ENV (função pura)
-tests/                     # testes Vitest
+tests/                     # testes Vitest (lógica pura, demo, isolamento, acesso ao laboratório e navegação admin)
 docs/
   ROADMAP.md               # roteiro oficial das fases (vibe coding)
   HANDOFF.md               # estado atual, ambientes e como retomar
-  DIRECAO-VISUAL.md        # direção visual, telas e ferramentas do MVP (criar na Fase 2)
+  DIRECAO-VISUAL.md        # direção visual, telas, ferramentas do MVP e verificação visual
+  FLUXO-ADAPTATIVO.md      # fluxograma perfil → páginas/trechos, catálogo N01–N28, regras R0–R8
   GUIA-DE-CONTEUDO.md      # guia da pessoa escritora (criar na Fase 4)
 .claude/skills/            # skills: conteudo-cms, raio-x, design-ui, publicar-verificar
+.vscode/                   # extensão recomendada e ajustes (Tailwind CSS IntelliSense)
 .github/workflows/ci.yml   # lint, typecheck, test, build (Postgres de serviço)
 ```
 
@@ -162,9 +184,27 @@ docs/
 
 - `.claude/skills/conteudo-cms/SKILL.md` — coleções, campos, blocos, mídia, tipos e migrações no Payload.
 - `.claude/skills/raio-x/SKILL.md` — perfil, perguntas, tópicos, motor de regras e privacidade.
-- `.claude/skills/design-ui/SKILL.md` — tokens, componentes mobile-first, tema escuro e acessibilidade.
+- `.claude/skills/design-ui/SKILL.md` — tokens, componentes mobile-first, tema claro monocromático, barra lateral e acessibilidade.
 - `.claude/skills/publicar-verificar/SKILL.md` — checklist de deploy, migrações no Neon, variáveis na Vercel e verificação do preview.
 
 ## Lembretes do Next.js
 
 - O bloco "This is NOT the Next.js you know" e os avisos de upgrade emitidos por `next dev`/`next build` são gerados pelo `experimental.agentUpgrade` e re-adicionados pelo `next dev`; não os remova sem necessidade. Siga os avisos de upgrade respeitando decisões do mantenedor.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

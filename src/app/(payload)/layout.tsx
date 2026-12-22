@@ -1,6 +1,7 @@
 /* Layout do painel Payload e das rotas de API do CMS. Gerado/ajustado conforme o template oficial. */
 import config from '@payload-config'
 import '@payloadcms/next/css'
+import '@/styles/payload-admin.css'
 import type { ServerFunctionClient } from 'payload'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import React from 'react'
