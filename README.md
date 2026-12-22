@@ -2,7 +2,7 @@
 
 > **BEM** é um trocadilho para **Brasileiro Emergente**. O Manual do BEM é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em [manualdobem.com.br](https://manualdobem.com.br).
 
-**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). O site mínimo lê as configurações e a última imagem publicadas pelo painel; capítulos, Raio-X e páginas finais entram nas próximas fases. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (dados fictícios, tokens, kit inicial, mapa de telas e inventário do MVP) e aguarda a validação do mantenedor. A **Fase 3 — Jornada adaptativa** está implementada no laboratório em `/laboratorio/jornada` (8 telas navegáveis: Início, Manual, Capítulo, Raio-X, Meu manual, Progresso, Emergência e Privacidade), com motor puro no navegador, blocos condicionais por perfil e dados somente no aparelho; o mapa em fluxograma está em [`docs/FLUXO-ADAPTATIVO.md`](docs/FLUXO-ADAPTATIVO.md). Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
+**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). A página mínima antiga da Fase 1 foi excluída. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (dados fictícios, tokens, kit inicial, mapa de telas e inventário do MVP); a vitrine agora é restrita a admin (sem login → `/admin/login`; editor → 404; em `APP_ENV=prod` → 404 e `noindex`). A **Fase 3 — Jornada adaptativa** foi promovida para as rotas públicas na raiz, ainda com dados fictícios de demonstração até o CMS real da Fase 4: Início (`/`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`), Privacidade (`/privacidade`) e apoio (`/sobre`, `/duvidas`, `/configuracoes`), com motor puro no navegador, blocos condicionais por perfil e dados somente no aparelho; o mapa em fluxograma está em [`docs/FLUXO-ADAPTATIVO.md`](docs/FLUXO-ADAPTATIVO.md). O painel `/admin` foi reconstruído no design monocromático claro do site (marca, barra lateral, dashboard, login e CSS próprios), com o item **Conteúdo → Laboratório** (somente admin) abaixo de **Mídias**; logado, a sidebar do site ganha a seção **ADMIN** com atalhos. Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -296,7 +296,8 @@ git push -u origin feat/fase-1-plataforma
 ## Segurança e privacidade
 
 - Sem cadastro público de leitores; `/admin` é só para a equipe (`admin` e `editor`).
-- Respostas do Raio-X e progresso ficam só no aparelho do leitor, com consentimento explícito e botão de apagar (implementado no laboratório na Fase 3; chave `manual-do-bem:estado`, versão 1). Nada de dados sensíveis em banco, logs ou analytics.
+- Respostas do Raio-X e progresso ficam só no aparelho do leitor, com consentimento explícito e botão de apagar (implementado nas rotas públicas da jornada na Fase 3; chave `manual-do-bem:estado`, versão 1). Nada de dados sensíveis em banco, logs ou analytics.
+- `/laboratorio` é acessível apenas por admin autenticado (e indisponível em produção); a seção `ADMIN` da barra lateral só aparece com sessão staff (admin vê todos os atalhos; editor vê Painel admin e Sair).
 - Segredos apenas em variáveis de ambiente; `.env*` fora do Git, exceto `.env.example` sem valores.
 - Headers de segurança em `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) sem bloquear `/revalidar`.
 - `alt` obrigatório em toda imagem; apenas formatos de imagem seguros (`jpeg`, `png`, `webp`, `avif`), sem SVG.
@@ -319,25 +320,28 @@ scripts/
   ambiente-migracao.mjs
 src/
   app/
-    (frontend)/              # layout, página inicial e laboratório (oculto em produção)
-    (frontend)/laboratorio/  # laboratório visual e de ferramentas (404 em produção)
-    (frontend)/laboratorio/jornada/  # jornada adaptativa fictícia: 8 telas (Fase 3, 404 em produção)
-    (payload)/               # /admin, /api e GraphQL do Payload
+    (frontend)/              # layout público raiz
+    (frontend)/(jornada)/    # jornada pública (Fase 3): Início em /, Manual, Capítulos, Raio-X, Meu manual, Progresso, Emergência, Privacidade, Sobre, Dúvidas, Configurações
+    (frontend)/laboratorio/  # vitrine do laboratório, somente admin, 404 em produção e noindex
+    (payload)/               # /admin (design do site), /api e GraphQL do Payload
     revalidar/route.ts       # endpoint interno de revalidação
-  components/                # kit: estrutura, ui, conteúdo, raio-x e jornada
-  conteudo-demo/             # dados fictícios, importados só pelo laboratório
+  components/                # kit: estrutura, ui, conteúdo, raio-x, jornada e admin (NavAdmin, DashboardAdmin, LoginAdmin, MarcaAdmin)
+  conteudo-demo/             # dados fictícios, importados só por (jornada) e laboratorio (teste estático)
   collections/               # Usuarios, Midia
   globals/                   # ConfiguracoesSite
   lib/
     acesso.ts
+    admin/navegacao.ts       # atalhos ADMIN por papel e item Laboratório na nav do /admin
+    auth/sessao.ts           # sessão staff no servidor (payload.auth)
     conteudo/{queries,urls,tipos}.ts
-    jornada/rotas.ts         # rotas da jornada (laboratório)
-    laboratorio/disponivel.ts
+    jornada/rotas.ts         # rotas públicas da jornada (raiz)
+    laboratorio/{disponivel,acesso}.ts
     progresso/progresso.ts   # progresso de leitura no aparelho
     raio-x/{topicos,perfil,perguntas,motor,armazenamento}.ts  # puros, sem rede/ambiente
     revalidacao/{eventos,segredo,revalidar}.ts
   migrations/                # migração inicial versionada
-  styles/globals.css         # tokens Tailwind 4
+  styles/globals.css         # tokens Tailwind 4 do site
+  styles/payload-admin.css   # redesign monocromático do /admin
   payload.config.ts
   payload-types.ts
 docs/
@@ -348,7 +352,7 @@ docs/
 tests/
 ```
 
-Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (FacaAgora, Atencao, SaibaMais, na Fase 5), `docs/GUIA-DE-CONTEUDO.md`, coleções `Topicos` e `Capitulos`, global `PaginaEmergencia` (Fases 4–5). As rotas públicas e o CMS da jornada entram na Fase 4, reaproveitando os módulos puros e os componentes das telas já validadas no laboratório.
+Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (FacaAgora, Atencao, SaibaMais, na Fase 5), `docs/GUIA-DE-CONTEUDO.md`, coleções `Topicos` e `Capitulos`, global `PaginaEmergencia` (Fases 4–5). Na Fase 4, o CMS real entra nas rotas públicas já promovidas da jornada (`(jornada)`), reaproveitando os módulos puros e os componentes; hoje essas rotas exibem dados fictícios de demonstração de `src/conteudo-demo/`.
 
 ---
 
@@ -356,10 +360,10 @@ Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (
 
 O roteiro oficial, com entregáveis, guardrails e modelo de issue, está em [`docs/ROADMAP.md`](docs/ROADMAP.md). Resumo:
 
-1. **Fase 1 — Plataforma e corte vertical (concluída e em produção):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, página pública mínima, CI, README/AGENTS/CLAUDE/skills.
-2. **Fase 2 — Laboratório visual e ferramentas (em validação):** direção visual, tokens, kit de componentes, mapa de telas e ferramentas do MVP e fluxo de verificação visual em `/laboratorio`, com dados fictícios. Sem schema, migrações ou CMS novo.
-3. **Fase 3 — Jornada navegável com dados fictícios (implementada no laboratório, aguardando validação):** leitura (início, catálogo, capítulo), Raio-X com motor puro e armazenamento local, plano pessoal, progresso, emergência e privacidade navegáveis em `/laboratorio/jornada`, com blocos condicionais por perfil e documento-fluxograma em `docs/FLUXO-ADAPTATIVO.md`. Nada sai do aparelho.
-4. **Fase 4 — Conteúdo real mínimo (piloto):** `Capitulos` enxuto no `/admin`, rotas públicas reais lendo do CMS, guia v0 e primeiro capítulo publicado pela pessoa escritora. Sem rascunhos/versões, Lexical completo, preview, coleção de tópicos ou revalidação por slug.
+1. **Fase 1 — Plataforma e corte vertical (concluída e em produção):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, CI, README/AGENTS/CLAUDE/skills. A página pública mínima foi substituída pela jornada; o `/admin` ganhou design próprio (marca, barra lateral, dashboard, login e CSS monocromáticos, item Laboratório abaixo de Mídias).
+2. **Fase 2 — Laboratório visual e ferramentas (em validação):** direção visual, tokens, kit de componentes, mapa de telas e ferramentas do MVP e fluxo de verificação visual em `/laboratorio` (vitrine restrita a admin, com dados fictícios). Sem schema, migrações ou CMS novo.
+3. **Fase 3 — Jornada navegável com dados fictícios (promovida para as rotas públicas na raiz):** leitura (início em `/`, catálogo, capítulo), Raio-X com motor puro e armazenamento local, plano pessoal, progresso, emergência e privacidade navegáveis em `/`, `/manual`, `/capitulos/[slug]`, `/raio-x`, `/meu-manual`, `/progresso`, `/emergencia`, `/privacidade`, mais apoio em `/sobre`, `/duvidas` e `/configuracoes`, com blocos condicionais por perfil e documento-fluxograma em `docs/FLUXO-ADAPTATIVO.md`. Ainda com dados fictícios de demonstração; nada sai do aparelho.
+4. **Fase 4 — Conteúdo real mínimo (piloto):** `Capitulos` enxuto no `/admin`, rotas públicas da jornada lendo do CMS real (substituindo os dados fictícios), guia v0 e primeiro capítulo publicado pela pessoa escritora. Sem rascunhos/versões, Lexical completo, preview, coleção de tópicos ou revalidação por slug.
 5. **Fase 5 — Operação de conteúdo completa:** `Topicos` com sync e contrato, `Capitulos` com rascunhos/versões, Lexical e blocos, `/preview` autenticado, `PaginaEmergencia`, revalidação por slug com templates fixos e guia final.
 6. **Fase 6 — Endurecimento e lançamento:** acessibilidade, desempenho, SEO/OG/sitemap/404, revisão de privacidade e segurança, headers, testes E2E/visuais, operação e checklist de lançamento.
 
@@ -376,7 +380,7 @@ A produção de conteúdo começa como piloto na Fase 4 e corre em paralelo às 
 - [`docs/DIRECAO-VISUAL.md`](docs/DIRECAO-VISUAL.md): direção visual, mapa de telas, inventário do MVP e verificação visual.
 - `CLAUDE.md`: importa `@AGENTS.md` para o Claude Code.
 - Skills em `.claude/skills/`:
-  - `conteudo-cms` — como mexer em coleções, campos, blocos, mídia, tipos e migrações do Payload.
+  - `conteudo-cms` — como mexer em coleções, campos, blocos, mídia, tipos, migrações e no visual do `/admin` do Payload.
   - `raio-x` — perfil, perguntas, tópicos, regras do motor e privacidade.
   - `design-ui` — tokens, componentes mobile-first, tema claro monocromático, barra lateral, laboratório visual e acessibilidade.
   - `publicar-verificar` — checklist de deploy, migrações no Neon, variáveis na Vercel e verificação do preview.

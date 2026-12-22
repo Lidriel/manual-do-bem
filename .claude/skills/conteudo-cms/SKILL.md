@@ -12,7 +12,7 @@ Sempre que a tarefa envolver o painel `/admin`, coleções, globais, campos, blo
 ## Antes de começar
 
 1. Leia `AGENTS.md` (regras invioláveis, seção 4 sobre migrações e seção 9 sobre acesso).
-2. Confira `src/payload.config.ts`, `src/collections/`, `src/globals/`, `src/lib/acesso.ts` e `src/lib/revalidacao/eventos.ts`.
+2. Confira `src/payload.config.ts`, `src/collections/`, `src/globals/`, `src/lib/acesso.ts`, `src/lib/revalidacao/eventos.ts`, `src/lib/admin/navegacao.ts` e `src/components/admin/`.
 3. Se precisar de uma API do Payload, leia os tipos em `node_modules/payload/dist/` em vez de supor comportamento.
 
 ## Regras da casa
@@ -27,6 +27,14 @@ Sempre que a tarefa envolver o painel `/admin`, coleções, globais, campos, blo
 - Leitura pública futura (`Capitulos` etc.): `draft: false`, `overrideAccess: false`, `_status = published`. Rascunhos e preview só para staff — veja `AGENTS.md` seção 5.
 - A pessoa escritora não é técnica: priorize campos claros, com `description` em português, agrupamento no admin e nada que exija código.
 
+## Visual e navegação do painel `/admin` (reconstruído na v5)
+
+- O painel segue o design monocromático claro do site: `admin.theme: 'light'` (sem modo escuro nem alternância), `telemetry: false`. Estilos em `src/styles/payload-admin.css`, importados em `src/app/(payload)/layout.tsx` **depois** de `@payloadcms/next/css` — as regras ficam sem `@layer` para vencer as camadas `payload-default`/`payload`; use os tokens do site, cantos retos, superfícies planas, foco preto e zero cor. Não reintroduza `rounded-*`, sombras ou cores semânticas coloridas (status/erro usam contraste, borda, ícone e texto).
+- Componentes em `src/components/admin/` registrados em `src/payload.config.ts` (`admin.components`): `NavAdmin` (`@/components/admin/NavAdmin`, servidor; gera grupos de `getNavGroups`/`groupNavItems` respeitando permissões e renderiza `NavAdminClient.tsx`), `DashboardAdmin` (`views.dashboard.Component`), `LoginAdmin` (`beforeLogin`), `MarcaAdmin` (`graphics.Icon` com `exportName: 'IconeAdmin'` e `graphics.Logo`). O `NavAdminClient` usa `useNav`/`usePathname`, item ativo com `aria-current="page"`, gaveta mobile com overlay, botão Fechar, `Esc` e trava de rolagem; rodapé com “Ver site” (`/`) e “Sair do painel” (`/admin/logout`).
+- Item **Conteúdo → Laboratório** (`/laboratorio`) é inserido logo abaixo de **Mídias** no grupo Conteúdo somente para `eAdmin(user)`, via `inserirLaboratorioNoGrupo` em `src/lib/admin/navegacao.ts` (testes em `tests/admin-navegacao.test.ts`). Editor não vê o item e recebe 404 em `/laboratorio`.
+- A seção `ADMIN` da `BarraLateral` pública usa `itensAdminPorPapel`: admin vê Painel admin, Mídias, Laboratório, Configurações do site, Usuários e Sair; editor vê Painel admin e Sair; sem sessão, nada. Sessão lida no servidor em `src/lib/auth/sessao.ts` (`payload.auth({ headers })`, nunca lança) e bloco dentro de `<Suspense>`.
+- Qualquer mudança em `admin.components` exige `npm run generate:importmap` e commit de `src/app/(payload)/admin/importMap.js`. Mudança de schema continua exigindo `npm run generate:types` e migração.
+
 ## Ordem das fases de conteúdo (ver `docs/ROADMAP.md`)
 
 O visual e as ferramentas do produto vêm antes do CMS. As Fases 2 e 3 não alteram schema, coleções, globais nem migrações.
@@ -37,7 +45,8 @@ O visual e as ferramentas do produto vêm antes do CMS. As Fases 2 e 3 não alte
 
 ## Checklist de verificação
 
-- [ ] `npm run generate:types` e `npm run generate:importmap` rodados (se mudou schema).
+- [ ] `npm run generate:types` (se mudou schema) e `npm run generate:importmap` (se mudou schema ou `admin.components`) rodados e commitados.
+- [ ] Se alterou `src/components/admin/` ou `src/styles/payload-admin.css`: login, dashboard, sidebar (item ativo, Laboratório abaixo de Mídias só para admin, “Ver site”) e telas de lista/edição conferidos em 360 px e desktop, sem cores/cantos/sombras.
 - [ ] Migração criada em `src/migrations` e aplicada em banco vazio de teste.
 - [ ] Testes de acesso e validação atualizados (`npm test`).
 - [ ] `npm run lint`, `npm run typecheck` e `npm run build` verdes.

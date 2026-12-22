@@ -2,8 +2,8 @@
 
 > Documento vivo da Fase 2. Registra as decisões visuais, o tom de voz, o kit de componentes, o mapa de telas e o inventário de ferramentas do MVP. A identidade escura da Fase 1 e a paleta “Caderno noturno” (F2.3) foram substituídas na revisão v4 pela direção **Monocromo claro**, ainda sujeita à validação visual do mantenedor.
 
-**Versão atual:** v4 (revisão do mantenedor — tema claro monocromático, cantos retos sem sombra, barra lateral de navegação e telas de apoio Sobre, Dúvidas e Configurações no laboratório).
-**Onde ver:** `/laboratorio` (índice em `/laboratorio#mapa`) em desenvolvimento ou preview; em produção responde 404.
+**Versão atual:** v5 (jornada promovida às rotas públicas na raiz com dados fictícios de demonstração, vitrine `/laboratorio` restrita a admin e painel `/admin` reconstruído no design monocromático do site).
+**Onde ver:** site público `/` (jornada com dados fictícios de demonstração) e `/admin` (painel no design do site); a vitrine `/laboratorio` (índice em `/laboratorio#mapa`) fica restrita a admin em desenvolvimento/preview e responde 404 em produção, sem login redireciona para `/admin/login` e editor recebe 404.
 
 ## 1. Intenção
 
@@ -78,6 +78,7 @@ Todos em `src/components/`, recebendo dados via props e usando os tipos de `src/
   - **Desktop (`lg+`):** coluna esquerda fixa/sticky de 264 px com marca no topo, grupos separados por linhas finas e itens `min-h-11` com a palavra enfatizada em caixa alta. Item ativo usa `usePathname()`, `aria-current="page"`, texto preto, borda esquerda preta e fundo cinza-claro; prefixos relacionados marcam o item pai (`/capitulos/*` → todos os ARTIGOS; `/privacidade` e `/progresso` → CONFIGURAÇÕES).
   - **Mobile (< `lg`):** barra superior com marca e botão "Menu" (`aria-expanded`, `aria-controls`); a gaveta lateral usa `<dialog>` nativo com `showModal()` (foco preso, `Esc` fecha, clique no backdrop fecha, foco volta ao botão, fecha ao navegar), alvos ≥ 44 px e rolagem vertical própria.
   - Grupos da jornada em `SECOES_NAVEGACAO_JORNADA_DEMO`: `BEM-VINDO` · `RAIO-X financeiro` ¦ `seu MANUAL` · `todos os ARTIGOS` · `canais de AJUDA` ¦ `SOBRE o projeto` · `DÚVIDAS frequentes` ¦ `CONFIGURAÇÕES`.
+  - **Seção `ADMIN` (somente com sessão staff):** `ShellPagina` repassa `secaoAdmin` para a `BarraLateral` (desktop e gaveta mobile); `SecaoAdminSidebar` (servidor, dentro de `<Suspense>`) + `SecaoAdminNav` (cliente) mostram atalhos por papel (`src/lib/admin/navegacao.ts`): admin vê Painel admin, Mídias, Laboratório, Configurações do site, Usuários e Sair; editor vê Painel admin e Sair; deslogado, nada aparece. `/admin/logout` usa `prefetch={false}`.
 - **UI:** `Botao`/`BotaoLink` (primário, secundário, fantasma; estados hover, foco e desabilitado), `Cartao` e `Selo`.
 - **Conteúdo:** `BlocoConteudo` (parágrafo, "Faça agora", "Atenção", "Saiba mais"), `FontesOficiais`, `LeituraCapitulo` (cabeçalho, tempo de leitura, data de revisão, tópicos, blocos e fontes) e `CartaoCapitulo`.
 - **Emergência:** `AlertaEmergencia` com alto contraste, ícone, rótulo, canais e nota de contexto.
@@ -98,15 +99,16 @@ Regras:
 - Emergência acolhe e orienta: reconhece a urgência, diz o que fazer agora e indica canais oficiais.
 - Deixa claro que é conteúdo educativo e não substitui CRAS, Defensoria, Procon, saúde ou emergência.
 
-## 7. Dados fictícios e laboratório
+## 7. Dados fictícios, laboratório e painel admin
 
-- Conteúdo de demonstração vive em `src/conteudo-demo/` e só pode ser importado por arquivos de `src/app/(frontend)/laboratorio/`.
-- O laboratório fica fora da navegação pública, com `noindex/nofollow` e `notFound()` quando `APP_ENV=prod`.
-- Sinais de emergência e fontes nos dados fictícios são marcados como demonstração; nunca usar como orientação real.
+- Conteúdo de demonstração vive em `src/conteudo-demo/` e só pode ser importado por arquivos de `src/app/(frontend)/(jornada)/` e `src/app/(frontend)/laboratorio/` (há teste estático). Nunca em queries, cache, metadados ou módulos puros (`lib/raio-x`, `lib/progresso`).
+- A vitrine `/laboratorio` fica fora da navegação pública, com `noindex/nofollow`, `notFound()` quando `APP_ENV=prod` e acesso **apenas para admin**: sem login → `/admin/login`; logado sem papel admin → 404.
+- Sinais de emergência e fontes nos dados fictícios são marcados como demonstração (“Demonstração · …”, fontes `example.org`); nunca usar como orientação real.
+- **Painel `/admin` no design do site (v5):** tema claro monocromático fixo (`admin.theme: 'light'`), marca “B” + “Manual do BEM” (`MarcaAdmin`), login com boas-vindas (`LoginAdmin`), dashboard com cartões de atalho (`DashboardAdmin`), barra lateral própria (`NavAdmin`/`NavAdminClient`) com grupos do Payload, item ativo, gaveta mobile e rodapé “Ver site”/“Sair do painel”; item **Conteúdo → Laboratório** logo abaixo de **Mídias**, somente para admin. Estilos em `src/styles/payload-admin.css`, importados depois de `@payloadcms/next/css`, com os mesmos tokens, cantos retos, superfícies planas e foco visível do site.
 
 ## 8. Mapa de telas e estados da jornada
 
-Na Fase 3, este mapa é montado dentro de `/laboratorio` com dados fictícios; na Fase 4, os mesmos componentes são promovidos para as rotas públicas trocando a fonte de dados. Os nomes de rota abaixo são a proposta do MVP e ficam sujeitos à validação do mantenedor.
+As rotas abaixo já estão no ar na raiz com dados fictícios de demonstração até a Fase 4, quando a fonte de dados passa a ser o CMS. O nome das rotas foi validado pelo mantenedor.
 
 Fluxo principal:
 
@@ -138,28 +140,28 @@ Estados globais:
 - **Sem rede:** dados pessoais e ações locais não dependem de rede; leitura de capítulos e catálogo avisam quando não for possível buscar conteúdo novo.
 - **Emergência:** qualquer sinal de emergência tem prioridade visual sobre o restante, com ícone, rótulo, texto e canais oficiais.
 
-Navegação: barra lateral com os quatro grupos aprovados (BEM-VINDO, RAIO-X financeiro; seu MANUAL, todos os ARTIGOS, canais de AJUDA; SOBRE o projeto, DÚVIDAS frequentes; CONFIGURAÇÕES), sempre com **canais de AJUDA** a um toque; no mobile, gaveta pelo botão "Menu". Rodapé com Progresso, Privacidade, Voltar ao laboratório e o aviso educativo.
+Navegação: barra lateral com os quatro grupos aprovados (BEM-VINDO, RAIO-X financeiro; seu MANUAL, todos os ARTIGOS, canais de AJUDA; SOBRE o projeto, DÚVIDAS frequentes; CONFIGURAÇÕES) e, quando há sessão staff, o grupo `ADMIN`; sempre com **canais de AJUDA** a um toque; no mobile, gaveta pelo botão "Menu". Rodapé com Progresso, Privacidade e o aviso educativo (sem “Voltar ao laboratório”).
 
-Telas de apoio (Fase 3, laboratório — `MAPA_TELAS_APOIO_DEMO`, sob `/laboratorio/jornada`):
+Telas de apoio (Fase 3, públicas — `MAPA_TELAS_APOIO_DEMO`, na raiz):
 
-| Tela                   | Rota do laboratório                  | Objetivo                                                                                |
-| ---------------------- | ------------------------------------ | --------------------------------------------------------------------------------------- |
-| **Sobre o projeto**    | `/laboratorio/jornada/sobre`         | Explicar o que é o Manual do BEM, princípios e aviso educativo (dados fictícios).       |
-| **Dúvidas frequentes** | `/laboratorio/jornada/duvidas`       | FAQ acessível em `<details>/<summary>` sobre Raio-X, privacidade, gratuidade e ajuda.   |
-| **Configurações**      | `/laboratorio/jornada/configuracoes` | Aparência fixa (tema claro monocromático, sem alternância), dados do aparelho e apagar. |
+| Tela                   | Rota pública     | Objetivo                                                                                |
+| ---------------------- | ---------------- | --------------------------------------------------------------------------------------- |
+| **Sobre o projeto**    | `/sobre`         | Explicar o que é o Manual do BEM, princípios e aviso educativo (dados fictícios).       |
+| **Dúvidas frequentes** | `/duvidas`       | FAQ acessível em `<details>/<summary>` sobre Raio-X, privacidade, gratuidade e ajuda.   |
+| **Configurações**      | `/configuracoes` | Aparência fixa (tema claro monocromático, sem alternância), dados do aparelho e apagar. |
 
 ## 9. Inventário de ferramentas do MVP
 
-| Ferramenta               | O que faz                                                                                     | Onde os dados ficam                           | Fase    |
-| ------------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------- | ------- |
-| **Raio-X progressivo**   | Perguntas em etapas montam o perfil e acionam o motor puro de recomendação.                   | Somente no aparelho, após consentimento       | 3 (lab) |
-| **Manual pessoal**       | Ordena prioridades: sobrevivência e direitos antes de poupança e investimento.                | Somente no aparelho                           | 3 (lab) |
-| **Catálogo/manual**      | Lista capítulos publicados por eixo e tópico.                                                 | CMS público (mock na Fase 3)                  | 3 (lab) |
-| **Leitura de capítulo**  | Blocos de conteúdo, "Faça agora", "Atenção", "Saiba mais", fontes oficiais e data de revisão. | CMS público (mock na Fase 3)                  | 3 (lab) |
-| **Progresso de leitura** | Marca capítulos lidos e o último ponto de leitura.                                            | Somente no aparelho                           | 3 (lab) |
-| **Emergência**           | Canais oficiais, primeiros passos e capítulo de socorro, sempre a um toque.                   | Código (Fase 4) e CMS (Fase 5)                | 3–5     |
-| **Privacidade e apagar** | Explica o armazenamento local e permite apagar respostas e progresso.                         | Somente no aparelho                           | 3 (lab) |
-| **Verificação visual**   | Screenshots 360 px/desktop, foco e teclado antes de promover telas.                           | Evidência de revisão (não versionada no repo) | 2–6     |
+| Ferramenta               | O que faz                                                                                     | Onde os dados ficam                           | Fase     |
+| ------------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------- | -------- |
+| **Raio-X progressivo**   | Perguntas em etapas montam o perfil e acionam o motor puro de recomendação.                   | Somente no aparelho, após consentimento       | 3 (demo) |
+| **Manual pessoal**       | Ordena prioridades: sobrevivência e direitos antes de poupança e investimento.                | Somente no aparelho                           | 3 (demo) |
+| **Catálogo/manual**      | Lista capítulos publicados por eixo e tópico.                                                 | CMS público (mock na Fase 3)                  | 3 (demo) |
+| **Leitura de capítulo**  | Blocos de conteúdo, "Faça agora", "Atenção", "Saiba mais", fontes oficiais e data de revisão. | CMS público (mock na Fase 3)                  | 3 (demo) |
+| **Progresso de leitura** | Marca capítulos lidos e o último ponto de leitura.                                            | Somente no aparelho                           | 3 (demo) |
+| **Emergência**           | Canais oficiais, primeiros passos e capítulo de socorro, sempre a um toque.                   | Código (Fase 4) e CMS (Fase 5)                | 3–5      |
+| **Privacidade e apagar** | Explica o armazenamento local e permite apagar respostas e progresso.                         | Somente no aparelho                           | 3 (demo) |
+| **Verificação visual**   | Screenshots 360 px/desktop, foco e teclado antes de promover telas.                           | Evidência de revisão (não versionada no repo) | 2–6      |
 
 Fica **explicitamente fora do MVP**:
 
@@ -180,18 +182,19 @@ Critério para incluir algo novo: resolve uma dor concreta da jornada de sobrevi
 
 Rotina para cada alteração visual (Fases 2–3; na Fase 6 o Playwright assume a regressão visual):
 
-1. Rodar `npm run dev` e abrir `http://localhost:3000/laboratorio` (ou a tela em validação dentro de `/laboratorio`). Com `APP_ENV=prod`, a rota deve responder 404.
+1. Rodar `npm run dev` e abrir `http://localhost:3000/` (jornada pública) e/configurações correspondentes; para a vitrine, abrir `http://localhost:3000/laboratorio` como admin (sem login → `/admin/login`; editor → 404). Com `APP_ENV=prod`, `/laboratorio` deve responder 404. Para o painel, revisar `/admin` (login, dashboard, lista e formulário) nos mesmos tamanhos.
 2. Capturar screenshots de página inteira em **360 × 800 px** (mínimo mobile) e **1280 × 900 px** (desktop); 390 × 844 px é opcional. Anexar à issue/PR ou mostrar ao mantenedor — não commitar imagens no repositório.
 3. Conferir no mínimo: tema claro monocromático em todas as telas (sem resquício de cor, curva grande ou sombra); sem rolagem horizontal em 360 px; texto de leitura em 16–18 px; alvos de toque ≥ 44 px; contraste WCAG AA (pares da v4 entre 7,1:1 e 19,8:1); barra lateral no desktop com item ativo correto e gaveta acessível no mobile; hierarquia com um único `h1`; foco visível; estados vazio, erro, carregando, desabilitado e selecionado; `prefers-reduced-motion`.
 4. Passe de teclado: `Tab` pelo link "Pular para o conteúdo", barra lateral, botões e campos; no mobile, abrir a gaveta com o botão "Menu", percorrer os links, fechar com `Esc` e com clique no backdrop e confirmar o retorno do foco ao botão; `Enter`/`Espaço` acionam; setas mudam rádio; foco não fica preso nem invisível.
 5. Conferir o console: sem erros de aplicação. Avisos de fallback do banco em ambiente local sem banco são esperados e documentados.
 6. Mostrar as evidências ao mantenedor. Só depois de aprovado o visual é promovido para as rotas reais; a decisão ou ajuste fica registrado neste documento.
-7. Antes de fechar a tarefa: `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`; e confirmar que `src/conteudo-demo/` só é importado por arquivos de `/laboratorio`.
+7. Antes de fechar a tarefa: `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`; e confirmar que `src/conteudo-demo/` só é importado por `src/app/(frontend)/(jornada)/` e `src/app/(frontend)/laboratorio/`.
 
 Guardrails do laboratório:
 
 - `APP_ENV=prod` → `notFound()`; `robots` com `index: false` e `follow: false`; fora da navegação pública, do sitemap e do robots.
-- Dados fictícios vivem em `src/conteudo-demo/` e são importados apenas por `src/app/(frontend)/laboratorio/`; nunca em rotas públicas, queries, cache ou metadados.
+- `/laboratorio` exige papel `admin`: sem login → `redirect('/admin/login')`; logado sem papel admin → `notFound()`.
+- Dados fictícios vivem em `src/conteudo-demo/` e são importados apenas por `src/app/(frontend)/(jornada)/` (rotas públicas de demonstração até a Fase 4) e `src/app/(frontend)/laboratorio/`; nunca em queries, cache, metadados ou módulos puros.
 - Emergência fictícia sempre marcada como demonstração; nunca usar como orientação real.
 - Nenhuma resposta de Raio-X, progresso ou dado pessoal sai do aparelho, nem no laboratório.
 - Sem schema, migração, coleção, global, hook ou nova dependência de UI durante a Fase 2.
@@ -222,15 +225,17 @@ Registrada na v4 (revisão do mantenedor, **aguardando validação visual**):
 - **Janelas pontiagudas e minimalismo:** raios 0 em todos os tokens, remoção da sombra de cartão, superfícies planas com borda fina.
 - **Emergência e atenção sem cor:** emergência em bloco invertido preto/branco com borda grossa, ícone e rótulo; atenção com borda esquerda preta grossa, ícone e fundo cinza-claro.
 - **Barra lateral de navegação:** 4 grupos e 8 itens conforme pedido do mantenedor; no mobile vira gaveta em `<dialog>` aberta pelo botão "Menu".
-- **Telas de apoio no laboratório:** Sobre o projeto, Dúvidas frequentes e Configurações em `/laboratorio/jornada/{sobre,duvidas,configuracoes}`, sob a mesma guarda de produção e `noindex/nofollow`; `ConfiguracoesJornada` reutiliza `ApagarDadosJornada` (também usado em Privacidade).
+- **Telas de apoio:** Sobre o projeto, Dúvidas frequentes e Configurações criadas na Fase 3 e promovidas para as rotas públicas `/sobre`, `/duvidas` e `/configuracoes`; `ConfiguracoesJornada` reutiliza `ApagarDadosJornada` (também usado em Privacidade).
 
 Ajustes de identidade após a revisão do mantenedor continuam abertos e devem ser registrados aqui antes da Fase 3.
 
-Registrado na Fase 3 (jornada adaptativa no laboratório, **aguardando validação do mantenedor**):
+Registrado na Fase 3 (jornada adaptativa, **promovida às rotas públicas na revisão v5**):
 
 - **Decisão de adaptação:** o perfil do leitor decide **quais capítulos são recomendados e em que ordem** (motor puro no navegador, regras R0–R8, sempre com motivo visível) e, dentro do capítulo, o texto tem **blocos gerais + blocos condicionais** marcados com `para` (condições derivadas do perfil), filtrados no navegador. Sem perfil, aparecem só blocos gerais e convite ao Raio-X.
 - **Mapa em fluxograma:** `docs/FLUXO-ADAPTATIVO.md` passa a ser a fonte de verdade de necessidades (N01–N28), perguntas, condições, regras e contrato das telas, complementando o mapa visual desta seção.
-- **Telas navegáveis no laboratório:** as 8 telas da seção 8 estão implementadas sob `/laboratorio/jornada` com dados fictícios, guarda de produção e `noindex/nofollow`: Início (`/laboratorio/jornada`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`) e Privacidade (`/privacidade`). A página `/laboratorio` ganhou a seção "Telas da jornada (demonstração)" com links.
+- **Telas navegáveis:** as 8 telas da seção 8 e as 3 de apoio estão implementadas nas rotas públicas da raiz via route group `src/app/(frontend)/(jornada)/`, com dados fictícios de demonstração: Início (`/`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`), Privacidade (`/privacidade`), Sobre (`/sobre`), Dúvidas (`/duvidas`) e Configurações (`/configuracoes`). A página mínima da Fase 1 foi excluída. A vitrine `/laboratorio` ficou restrita a admin e mantém links para as telas.
 - **Dados só no aparelho:** consentimento em duas opções antes de gravar (`manual-do-bem:estado` v1); "Continuar sem salvar" mantém perfil e progresso em memória na sessão; "Apagar meus dados" remove tudo; sem `localStorage`, aviso claro e fluxo continua.
 - **Verificação manual realizada (Fase 3):** percorridas as telas em 360 px e 1280 px com dois perfis distintos (com e sem emergência), sem perfil, sem salvar, sem `localStorage` e depois de apagar dados; nenhuma resposta do Raio-X em requisições ou URL; console limpo exceto pelo aviso esperado de fallback do banco ausente em desenvolvimento.
-- **Continua fora (Fase 4 em diante):** rotas públicas reais, coleções/queries do CMS, preview, revalidação por slug e canais reais de emergência.
+- **Painel `/admin` (v5):** reconstruído no design do site (tema claro monocromático, marca “B”, barra lateral agrupada com item ativo e gaveta mobile, dashboard com cartões, login com boas-vindas, “Ver site” no rodapé) e item **Conteúdo → Laboratório** logo abaixo de **Mídias**, visível apenas para admin.
+- **Sidebar do site (v5):** grupo `ADMIN` no fim da barra lateral (desktop e gaveta mobile) só com sessão staff: admin vê Painel admin, Mídias, Laboratório, Configurações do site, Usuários e Sair; editor vê Painel admin e Sair.
+- **Continua fora (Fase 4 em diante):** coleções/queries do CMS substituindo os dados fictícios, preview, revalidação por slug e canais reais de emergência.
