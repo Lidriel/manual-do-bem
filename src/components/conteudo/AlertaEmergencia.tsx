@@ -38,7 +38,7 @@ export function AlertaEmergencia({
   return (
     <aside
       aria-label="Alerta de emergência"
-      className="flex flex-col gap-4 rounded-cartao border-2 border-emergencia-borda bg-emergencia-suave p-5 text-emergencia-texto"
+      className="flex flex-col gap-4 border-2 border-emergencia-borda bg-emergencia-suave p-5 text-emergencia-texto"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-emergencia">
@@ -59,7 +59,7 @@ export function AlertaEmergencia({
         {canais.map((canal) => (
           <li
             key={`${canal.nome}-${canal.contato}`}
-            className="rounded-controle border border-emergencia-borda/80 bg-fundo/30 px-4 py-3"
+            className="border border-emergencia/35 bg-emergencia-texto/5 px-4 py-3"
           >
             <p className="font-semibold text-emergencia-texto">{canal.nome}</p>
             {canal.href ? (
@@ -81,7 +81,7 @@ export function AlertaEmergencia({
 
       {hrefSocorro ? (
         <div>
-          <BotaoLink href={hrefSocorro} variante="secundario" className="border-emergencia-borda">
+          <BotaoLink href={hrefSocorro} variante="secundario">
             {rotuloSocorro}
           </BotaoLink>
         </div>

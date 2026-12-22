@@ -16,7 +16,7 @@ import {
   PERGUNTA_RAIO_X_DEMO,
 } from '@/conteudo-demo/emergencia'
 import { CAPITULOS_DEMO, RESUMOS_CAPITULOS_DEMO } from '@/conteudo-demo/capitulos'
-import { MAPA_COMPONENTES_DEMO, MAPA_TELAS_DEMO } from '@/conteudo-demo/mapa'
+import { MAPA_COMPONENTES_DEMO, MAPA_TELAS_APOIO_DEMO, MAPA_TELAS_DEMO } from '@/conteudo-demo/mapa'
 import { laboratorioDisponivel } from '@/lib/laboratorio/disponivel'
 
 export const metadata: Metadata = {
@@ -30,17 +30,17 @@ export const metadata: Metadata = {
 
 const AMOSTRAS_COR = [
   { nome: 'Fundo', classe: 'bg-fundo', token: '--color-fundo' },
-  { nome: 'Superfície', classe: 'bg-superficie', token: '--color-superficie' },
   { nome: 'Superfície alta', classe: 'bg-superficie-alta', token: '--color-superficie-alta' },
   { nome: 'Borda', classe: 'bg-borda', token: '--color-borda' },
+  { nome: 'Borda forte', classe: 'bg-borda-forte', token: '--color-borda-forte' },
   { nome: 'Texto', classe: 'bg-texto', token: '--color-texto' },
   { nome: 'Texto suave', classe: 'bg-texto-suave', token: '--color-texto-suave' },
-  { nome: 'Destaque', classe: 'bg-destaque', token: '--color-destaque' },
   { nome: 'Destaque suave', classe: 'bg-destaque-suave', token: '--color-destaque-suave' },
-  { nome: 'Alerta', classe: 'bg-alerta', token: '--color-alerta' },
   { nome: 'Alerta suave', classe: 'bg-alerta-suave', token: '--color-alerta-suave' },
-  { nome: 'Emergência', classe: 'bg-emergencia', token: '--color-emergencia' },
+  { nome: 'Alerta borda', classe: 'bg-alerta-borda', token: '--color-alerta-borda' },
   { nome: 'Emergência suave', classe: 'bg-emergencia-suave', token: '--color-emergencia-suave' },
+  { nome: 'Emergência texto', classe: 'bg-emergencia-texto', token: '--color-emergencia-texto' },
+  { nome: 'Destaque', classe: 'bg-destaque', token: '--color-destaque' },
 ]
 
 export default function LaboratorioPage() {
@@ -56,8 +56,9 @@ export default function LaboratorioPage() {
           Um manual para caber no bolso e na vida real.
         </h1>
         <p className="max-w-2xl text-lg leading-relaxed text-texto-suave text-pretty">
-          Bancada de trabalho para validar cores, tipografia, componentes e telas antes de tocar no
-          CMS. Todo o conteúdo desta página é fictício e existe apenas em desenvolvimento e preview.
+          Bancada de trabalho para validar a direção monocromática, tipografia, componentes e telas
+          antes de tocar no CMS. Todo o conteúdo desta página é fictício e existe apenas em
+          desenvolvimento e preview.
         </p>
         <div className="flex flex-wrap gap-3">
           <BotaoLink href="/laboratorio/jornada">Abrir a jornada de demonstração</BotaoLink>
@@ -110,15 +111,16 @@ export default function LaboratorioPage() {
                 Telas da jornada (demonstração)
               </h3>
               <p className="text-sm text-texto-suave">
-                As oito telas já estão navegáveis no laboratório com dados fictícios e perfil apenas
-                neste aparelho. Aguardando validação do mantenedor antes da Fase 4.
+                As oito telas da jornada e as três telas de apoio estão navegáveis no laboratório
+                pela barra lateral, com dados fictícios e perfil apenas neste aparelho. Aguardando
+                validação do mantenedor antes da Fase 4.
               </p>
             </div>
             <ol className="grid list-none gap-3 p-0 sm:grid-cols-2">
               {MAPA_TELAS_DEMO.map((tela, indice) => (
                 <li
                   key={tela.nome}
-                  className="flex flex-col gap-1.5 rounded-controle border border-borda bg-superficie-alta p-3.5"
+                  className="flex flex-col gap-1.5 border border-borda bg-superficie-alta p-3.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <h4 className="font-titulo text-lg font-semibold text-texto">
@@ -145,6 +147,35 @@ export default function LaboratorioPage() {
                 </li>
               ))}
             </ol>
+
+            <div className="flex flex-col gap-1 border-t border-borda pt-4">
+              <h3 className="font-titulo text-xl font-semibold text-texto">
+                Telas de apoio (demonstração)
+              </h3>
+              <p className="text-sm text-texto-suave">
+                Acessíveis pela barra lateral da jornada, com o mesmo aviso de demonstração.
+              </p>
+            </div>
+            <ol className="grid list-none gap-3 p-0 sm:grid-cols-3">
+              {MAPA_TELAS_APOIO_DEMO.map((tela) => (
+                <li
+                  key={tela.nome}
+                  className="flex flex-col gap-1.5 border border-borda bg-superficie-alta p-3.5"
+                >
+                  <h4 className="font-titulo text-lg font-semibold text-texto">{tela.nome}</h4>
+                  <p className="text-sm leading-relaxed text-texto-suave">{tela.descricao}</p>
+                  <Link
+                    href={tela.href}
+                    className="inline-flex min-h-11 items-center self-start text-sm font-medium text-destaque underline decoration-borda-forte underline-offset-4 hover:decoration-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+                  >
+                    Abrir tela
+                    <span aria-hidden="true" className="ml-1">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </Cartao>
         </div>
       </section>
@@ -157,12 +188,12 @@ export default function LaboratorioPage() {
         <div className="flex flex-col gap-2">
           <Selo>Fundação</Selo>
           <h2 id="titulo-direcao" className="font-titulo text-3xl font-semibold text-texto">
-            Direção visual — Caderno noturno
+            Direção visual — Monocromo claro
           </h2>
           <p className="max-w-2xl text-texto-suave">
-            Tinta verde-escura, texto em branco-papel e superfícies em camadas, com tipografia
-            editorial e leitura confortável no celular. Verde-água orienta ações; âmbar avisa; coral
-            aparece só quando há urgência.
+            Papel branco, tinta preta e cinzas neutros, sem nenhuma cor. Janelas retas de borda
+            fina, sem sombra, com tipografia editorial e leitura confortável no celular. Emergência
+            vira bloco invertido; atenção usa borda grossa, ícone e rótulo.
           </p>
         </div>
 
@@ -196,11 +227,11 @@ export default function LaboratorioPage() {
             {AMOSTRAS_COR.map((cor) => (
               <li
                 key={cor.nome}
-                className="flex items-center gap-3 rounded-controle border border-borda bg-superficie p-2.5"
+                className="flex items-center gap-3 border border-borda bg-superficie p-2.5"
               >
                 <span
                   aria-hidden="true"
-                  className={`size-9 shrink-0 rounded-lg border border-borda ${cor.classe}`}
+                  className={`size-9 shrink-0 border border-borda ${cor.classe}`}
                 />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-texto">{cor.nome}</span>
@@ -317,9 +348,9 @@ export default function LaboratorioPage() {
             Campos de resposta
           </h2>
           <p className="max-w-2xl text-texto-suave">
-            Opções grandes, com alvo de toque confortável e estado selecionado que não depende só da
-            cor. As respostas ficam no aparelho e nunca são enviadas ao servidor. O fluxo completo
-            está em{' '}
+            Opções grandes, com alvo de toque confortável e estado selecionado em preto e branco,
+            marcado por borda e barra lateral além da cor. As respostas ficam no aparelho e nunca
+            são enviadas ao servidor. O fluxo completo está em{' '}
             <Link
               href="/laboratorio/jornada/raio-x"
               className="inline-flex min-h-11 items-center text-destaque underline decoration-destaque/50 underline-offset-4 hover:decoration-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"

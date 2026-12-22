@@ -1,20 +1,17 @@
 'use client'
 
-import { useState } from 'react'
-
-import { Botao, BotaoLink } from '@/components/ui/Botao'
+import { BotaoLink } from '@/components/ui/Botao'
 import { Cartao } from '@/components/ui/Cartao'
 import { Selo } from '@/components/ui/Selo'
 import { ROTAS_JORNADA } from '@/lib/jornada/rotas'
 
+import { ApagarDadosJornada } from './ApagarDadosJornada'
 import { AvisoModoSalvamento } from './AvisoModoSalvamento'
 import { useSessaoJornada } from './SessaoJornadaProvider'
 
 export function PrivacidadeJornada() {
   const sessao = useSessaoJornada()
   const { carregado, consentimento, armazenamentoDisponivel, temPerfil, progresso } = sessao
-  const [confirmando, setConfirmando] = useState(false)
-  const [resultadoApagamento, setResultadoApagamento] = useState<'ok' | 'falha' | null>(null)
 
   if (!carregado) {
     return (
@@ -25,14 +22,6 @@ export function PrivacidadeJornada() {
   }
 
   const lidos = progresso.lidos.length
-  const temAlgoGuardado =
-    temPerfil || lidos > 0 || Boolean(progresso.ultimoCapitulo) || consentimento
-
-  const apagar = () => {
-    const limpou = sessao.apagarTudo()
-    setConfirmando(false)
-    setResultadoApagamento(limpou ? 'ok' : 'falha')
-  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -100,53 +89,7 @@ export function PrivacidadeJornada() {
           Você pode apagar a qualquer momento todas as respostas do Raio-X e o progresso de leitura
           guardados neste aparelho. O manual continua funcionando, só que sem os seus dados.
         </p>
-
-        <div aria-live="polite">
-          {resultadoApagamento === 'ok' ? (
-            <p className="rounded-controle border border-destaque/40 bg-destaque-suave px-4 py-3 text-sm text-texto">
-              Dados apagados deste aparelho.
-            </p>
-          ) : null}
-          {resultadoApagamento === 'falha' ? (
-            <p className="rounded-controle border border-alerta-borda bg-alerta-suave px-4 py-3 text-sm leading-relaxed text-alerta-texto">
-              Não foi possível apagar o armazenamento deste navegador. Os dados em memória foram
-              limpos, mas você pode precisar apagar os dados do site nas configurações do navegador.
-            </p>
-          ) : null}
-        </div>
-
-        {!confirmando ? (
-          <div>
-            <Botao
-              variante="secundario"
-              onClick={() => {
-                setResultadoApagamento(null)
-                setConfirmando(true)
-              }}
-              disabled={!temAlgoGuardado}
-            >
-              Apagar meus dados
-            </Botao>
-            {!temAlgoGuardado ? (
-              <p className="mt-2 text-sm text-texto-suave">
-                Não há dados para apagar neste aparelho agora.
-              </p>
-            ) : null}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3 rounded-controle border border-alerta-borda bg-alerta-suave p-4">
-            <p className="text-sm leading-relaxed text-alerta-texto">
-              Isso apaga as suas respostas do Raio-X e o progresso de leitura deste aparelho. Não dá
-              para desfazer.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Botao onClick={apagar}>Apagar tudo</Botao>
-              <Botao variante="secundario" onClick={() => setConfirmando(false)}>
-                Cancelar
-              </Botao>
-            </div>
-          </div>
-        )}
+        <ApagarDadosJornada />
       </Cartao>
 
       <div className="flex flex-wrap gap-3">

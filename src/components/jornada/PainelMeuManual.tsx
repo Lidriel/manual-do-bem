@@ -123,7 +123,7 @@ export function PainelMeuManual({ capitulos, canaisEmergencia }: PainelMeuManual
             </p>
             <AvisoModoSalvamento />
 
-            <details className="rounded-controle border border-borda bg-superficie-alta px-4 py-3">
+            <details className="border border-borda bg-superficie-alta px-4 py-3">
               <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque">
                 O que o seu perfil indica neste aparelho
               </summary>
@@ -209,7 +209,7 @@ export function PainelMeuManual({ capitulos, canaisEmergencia }: PainelMeuManual
             </div>
 
             {confirmandoRefazer ? (
-              <div className="flex flex-col gap-3 rounded-controle border border-alerta-borda bg-alerta-suave p-4">
+              <div className="flex flex-col gap-3 border border-l-4 border-alerta-borda border-l-alerta bg-alerta-suave p-4">
                 <p className="text-sm leading-relaxed text-alerta-texto">
                   Refazer o Raio-X apaga as suas respostas atuais. O progresso de leitura continua
                   guardado.

@@ -63,7 +63,7 @@ O conteúdo modular é focado em resolver dores reais mapeadas do cotidiano bras
 ### 4. Diretrizes de UX/UI
 
 - **Mobile-first absoluto:** desenhado estritamente para leitura e toque em telas de smartphones.
-- **Dark mode (modo noturno):** foco em economia de bateria para celulares antigos e conforto visual em ambientes escuros (ex.: ônibus noturnos).
+- **Tema claro monocromático:** do branco ao preto, zero cor, janelas retas de borda fina e sem sombras; a urgência se destaca por bloco invertido, borda grossa, ícone e rótulo. Não há modo escuro nem alternância de tema.
 - **Textos curtos e escaneáveis:** prevenção contra fadiga de leitura, considerando o esgotamento mental de parte do público e garantindo rápida absorção de quem busca soluções práticas.
 
 ### 5. Arquitetura Técnica e Hospedagem
@@ -89,7 +89,7 @@ Leitor (celular) ──▶ Next.js na Vercel ──▶ Neon PostgreSQL (conteúd
 | Banco           | Neon (PostgreSQL)                                                  | Já é o banco do seu curso. Guarda conteúdo, mídias, usuários e configurações. Dados pessoais do leitor **não** vão para o banco.                                                                                                                                             |
 | CMS e painel    | Payload CMS 3 dentro do Next.js                                    | Painel em `/admin` pronto e bonito, biblioteca de mídia, rascunhos, versões e controle de acesso. Código aberto, sem mensalidade; usa o próprio Next.js e o Neon. Na Fase 4 entra um CMS mínimo de capítulos; o editor rico (Lexical) com blocos visuais fica para a Fase 5. |
 | Imagens         | Vercel Blob + redimensionamento pelo Payload                       | Upload pelo painel, variantes otimizadas para celular (`miniatura`, `cartao`, `capa`) em WebP no Blob público, com URLs diretas aceitas pelo `next/image`; armazenamento fora do repositório.                                                                                |
-| Estilo          | Tailwind CSS 4 com tokens em CSS variables                         | Mobile-first, tema escuro, contrastes centralizados e componentes consistentes.                                                                                                                                                                                              |
+| Estilo          | Tailwind CSS 4 com tokens em CSS variables                         | Mobile-first, tema claro monocromático, cantos retos sem sombra, contrastes centralizados e componentes consistentes.                                                                                                                                                        |
 | Personalização  | Motor de regras em TypeScript, só no navegador (Fases 3–4)         | Determinístico, testável e transparente ("por que recomendamos isso"), sem custo de IA. Respostas nunca saem do aparelho.                                                                                                                                                    |
 | Dados do leitor | `localStorage` versionado, com consentimento explícito (Fases 3–4) | Saúde, dívidas, apostas e benefícios ficam só no aparelho. Sem login de leitor e sem risco de vazamento no banco.                                                                                                                                                            |
 | Hospedagem      | Vercel (plano Hobby)                                               | Deploy automático, previews de cada branch/PR, HTTPS e domínio próprio.                                                                                                                                                                                                      |
@@ -146,6 +146,16 @@ npm run dev
 - No primeiro acesso ao painel, o Payload permite criar o **primeiro usuário**; ele é forçado a `admin`. Depois disso não há cadastro público — só administradores criam contas.
 - Em produção, `SITE_URL=https://manualdobem.com.br`. Para testar revalidação no servidor local, use temporariamente `SITE_URL=http://localhost:3000` no `.env.local` (o helper envia `POST /revalidar` para essa URL).
 - Sem `BLOB_READ_WRITE_TOKEN`, os uploads são gravados localmente em `./midia` (ignorada pelo Git).
+
+### Visualizar cores no VS Code
+
+O repositório recomenda a extensão **Tailwind CSS IntelliSense** (`bradlc.vscode-tailwindcss`) em `.vscode/extensions.json` e já a configura em `.vscode/settings.json` (o VS Code pergunta se quer instalá-la ao abrir o projeto). Ela autocompleta classes, mostra a cor de cada utilitário (`bg-superficie`, `text-destaque` etc.) e lê os tokens de `src/styles/globals.css`. Os valores hex dentro do próprio `globals.css` aparecem com o swatch nativo do VS Code (`editor.colorDecorators`).
+
+Para instalar pela linha de comando:
+
+```bash
+code --install-extension bradlc.vscode-tailwindcss
+```
 
 Quality gates:
 
@@ -368,7 +378,7 @@ A produção de conteúdo começa como piloto na Fase 4 e corre em paralelo às 
 - Skills em `.claude/skills/`:
   - `conteudo-cms` — como mexer em coleções, campos, blocos, mídia, tipos e migrações do Payload.
   - `raio-x` — perfil, perguntas, tópicos, regras do motor e privacidade.
-  - `design-ui` — tokens, componentes mobile-first, tema escuro, laboratório visual e acessibilidade.
+  - `design-ui` — tokens, componentes mobile-first, tema claro monocromático, barra lateral, laboratório visual e acessibilidade.
   - `publicar-verificar` — checklist de deploy, migrações no Neon, variáveis na Vercel e verificação do preview.
 
 > Em caso de dúvida sobre o Next.js instalado, leia `node_modules/next/dist/docs/` antes de codar: esta versão pode diferir do que você conhece (ex.: `revalidateTag` com dois argumentos).

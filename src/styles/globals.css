@@ -1,47 +1,45 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Caderno noturno: tinta verde-escura, superfícies em camadas e texto em branco-papel */
-  --color-fundo: #0b1412;
-  --color-superficie: #13201d;
-  --color-superficie-alta: #1b2c28;
-  --color-borda: #2b403a;
-  --color-borda-forte: #466259;
+  /* Monocromo claro: do branco ao preto, superfícies planas e bordas finas */
+  --color-fundo: #ffffff;
+  --color-superficie: #ffffff;
+  --color-superficie-alta: #f4f4f5;
+  --color-borda: #c4c4c8;
+  --color-borda-forte: #525252;
 
-  --color-texto: #f5f2e9;
-  --color-texto-suave: #bdc8c0;
+  --color-texto: #0a0a0a;
+  --color-texto-suave: #525252;
 
-  /* Destaque principal: verde-água sereno, usado em ações, links e foco */
-  --color-destaque: #7adbc2;
-  --color-destaque-forte: #55c7aa;
-  --color-destaque-suave: #12352c;
-  --color-destaque-texto: #04251e;
+  /* Destaque principal: preto sobre branco, usado em ações, links e foco */
+  --color-destaque: #0a0a0a;
+  --color-destaque-forte: #262626;
+  --color-destaque-suave: #f0f0f0;
+  --color-destaque-texto: #ffffff;
 
-  /* Atenção: âmbar quente para avisos que pedem cuidado, sem alarme */
-  --color-alerta: #f4c45b;
-  --color-alerta-suave: #382a12;
-  --color-alerta-borda: #70551d;
-  --color-alerta-texto: #ffe4a8;
+  /* Atenção: preto e branco, diferenciada por borda grossa e ícone */
+  --color-alerta: #0a0a0a;
+  --color-alerta-suave: #f4f4f5;
+  --color-alerta-borda: #0a0a0a;
+  --color-alerta-texto: #171717;
 
-  /* Emergência: coral claro de alto contraste, separado de cor de marca */
-  --color-emergencia: #ff9e8c;
-  --color-emergencia-suave: #3b1915;
-  --color-emergencia-borda: #7f3027;
-  --color-emergencia-texto: #ffdcd5;
+  /* Emergência: bloco invertido (fundo preto, texto branco) para máximo contraste */
+  --color-emergencia: #ffffff;
+  --color-emergencia-suave: #0a0a0a;
+  --color-emergencia-borda: #0a0a0a;
+  --color-emergencia-texto: #ffffff;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-titulo:
     'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
 
-  --radius-cartao: 1.125rem;
-  --radius-controle: 0.75rem;
-
-  --shadow-cartao: inset 0 1px 0 rgb(255 255 255 / 0.035), 0 18px 40px -28px rgb(0 0 0 / 0.9);
+  --radius-cartao: 0rem;
+  --radius-controle: 0rem;
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html {
@@ -65,7 +63,7 @@
   :focus-visible {
     outline: 2px solid var(--color-destaque);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {

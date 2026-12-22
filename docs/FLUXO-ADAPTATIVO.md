@@ -10,14 +10,14 @@ Este documento é o **mapa-fluxograma** da jornada adaptativa do Manual do BEM. 
 
 ## 1. Contexto e relação com os outros documentos
 
-| Documento                               | O que responde                                                           | Onde não manda                      |
-| --------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------- |
-| `README.md` (§ Documentação de produto) | visão de produto, motor de adaptação (o Raio-X), tom e públicos          | não detalha regras nem telas        |
-| `docs/FLUXO-ADAPTATIVO.md` (este)       | **necessidade → perfil → regra → página/trecho**                         | não define tokens nem layout visual |
-| `docs/DIRECAO-VISUAL.md`                | direção visual, mapa das 8 telas, inventário do MVP e verificação visual | não define regras do motor          |
-| `docs/ROADMAP.md`                       | em que fase cada peça entra (Fases 3, 4, 5…)                             | não define o fluxo                  |
-| `.claude/skills/raio-x/SKILL.md`        | como mexer em perguntas, perfil, motor, armazenamento e testes           | não substitui este mapa             |
-| `src/lib/raio-x/topicos.ts`             | **única fonte** dos slugs canônicos, eixos e horizontes                  | não contém regras                   |
+| Documento                               | O que responde                                                                                                         | Onde não manda                      |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `README.md` (§ Documentação de produto) | visão de produto, motor de adaptação (o Raio-X), tom e públicos                                                        | não detalha regras nem telas        |
+| `docs/FLUXO-ADAPTATIVO.md` (este)       | **necessidade → perfil → regra → página/trecho**                                                                       | não define tokens nem layout visual |
+| `docs/DIRECAO-VISUAL.md`                | direção visual (monocromo claro), barra lateral, mapa das 8 telas + 3 de apoio, inventário do MVP e verificação visual | não define regras do motor          |
+| `docs/ROADMAP.md`                       | em que fase cada peça entra (Fases 3, 4, 5…)                                                                           | não define o fluxo                  |
+| `.claude/skills/raio-x/SKILL.md`        | como mexer em perguntas, perfil, motor, armazenamento e testes                                                         | não substitui este mapa             |
+| `src/lib/raio-x/topicos.ts`             | **única fonte** dos slugs canônicos, eixos e horizontes                                                                | não contém regras                   |
 
 > **Atenção:** a seção "Variáveis de ambiente" do `README.md` é configuração do servidor (chaves como `DATABASE_URL`, `REVALIDATE_SECRET`). As "variáveis do perfil" deste documento vêm da seção "Documentação de produto" → "Motor de Adaptação de Conteúdo (o Raio-X)". São coisas diferentes.
 
@@ -372,18 +372,23 @@ Um teste automatizado garante que todos os `para` usam condições existentes em
 
 ## 8. Contrato de cada página
 
-Todas as telas seguem a mesma lógica: conteúdo vindo do servidor (laboratório: `src/conteudo-demo/`; Fase 4: CMS) + estado local do leitor vindo de `SessaoJornadaProvider` (cliente). A navegação da jornada fica no layout aninhado `src/app/(frontend)/laboratorio/jornada/layout.tsx`, com guarda de produção e `noindex/nofollow`.
+Todas as telas seguem a mesma lógica: conteúdo vindo do servidor (laboratório: `src/conteudo-demo/`; Fase 4: CMS) + estado local do leitor vindo de `SessaoJornadaProvider` (cliente). A navegação da jornada fica no layout aninhado `src/app/(frontend)/laboratorio/jornada/layout.tsx`, com guarda de produção e `noindex/nofollow`, usando a barra lateral (`SECOES_NAVEGACAO_JORNADA_DEMO` → `BarraLateral`): desktop fixa à esquerda, mobile em gaveta pelo botão "Menu". Os grupos são `BEM-VINDO`, `RAIO-X financeiro` / `seu MANUAL`, `todos os ARTIGOS`, `canais de AJUDA` / `SOBRE o projeto`, `DÚVIDAS frequentes` / `CONFIGURAÇÕES`; o rodapé mantém Progresso, Privacidade e Voltar ao laboratório.
 
-| Tela        | Nó no fluxograma                      | Rota planejada (Fase 4) | Rota no laboratório (Fase 3)            | Componente                                   |
-| ----------- | ------------------------------------- | ----------------------- | --------------------------------------- | -------------------------------------------- |
-| Início      | Chegada                               | `/`                     | `/laboratorio/jornada`                  | `InicioJornada`                              |
-| Manual      | Catálogo                              | `/manual`               | `/laboratorio/jornada/manual`           | `ManualJornada`                              |
-| Capítulo    | Leitura adaptada                      | `/capitulos/[slug]`     | `/laboratorio/jornada/capitulos/[slug]` | `LeituraCapituloJornada` + `LeituraCapitulo` |
-| Raio-X      | Consentimento + perguntas + resultado | `/raio-x`               | `/laboratorio/jornada/raio-x`           | `FluxoRaioX`                                 |
-| Meu manual  | Plano pessoal                         | `/meu-manual`           | `/laboratorio/jornada/meu-manual`       | `PainelMeuManual`                            |
-| Progresso   | Lidos e continuar                     | `/progresso`            | `/laboratorio/jornada/progresso`        | `ProgressoJornada`                           |
-| Emergência  | Ajuda imediata                        | `/emergencia`           | `/laboratorio/jornada/emergencia`       | `EmergenciaJornada`                          |
-| Privacidade | Dados e apagar                        | `/privacidade`          | `/laboratorio/jornada/privacidade`      | `PrivacidadeJornada`                         |
+| Tela                       | Nó no fluxograma                      | Rota planejada (Fase 4) | Rota no laboratório (Fase 3)            | Componente                                    |
+| -------------------------- | ------------------------------------- | ----------------------- | --------------------------------------- | --------------------------------------------- |
+| Início                     | Chegada                               | `/`                     | `/laboratorio/jornada`                  | `InicioJornada`                               |
+| Manual                     | Catálogo                              | `/manual`               | `/laboratorio/jornada/manual`           | `ManualJornada`                               |
+| Capítulo                   | Leitura adaptada                      | `/capitulos/[slug]`     | `/laboratorio/jornada/capitulos/[slug]` | `LeituraCapituloJornada` + `LeituraCapitulo`  |
+| Raio-X                     | Consentimento + perguntas + resultado | `/raio-x`               | `/laboratorio/jornada/raio-x`           | `FluxoRaioX`                                  |
+| Meu manual                 | Plano pessoal                         | `/meu-manual`           | `/laboratorio/jornada/meu-manual`       | `PainelMeuManual`                             |
+| Progresso                  | Lidos e continuar                     | `/progresso`            | `/laboratorio/jornada/progresso`        | `ProgressoJornada`                            |
+| Emergência                 | Ajuda imediata                        | `/emergencia`           | `/laboratorio/jornada/emergencia`       | `EmergenciaJornada`                           |
+| Privacidade                | Dados e apagar                        | `/privacidade`          | `/laboratorio/jornada/privacidade`      | `PrivacidadeJornada`                          |
+| Sobre o projeto (apoio)    | O projeto e princípios                | — (só laboratório)      | `/laboratorio/jornada/sobre`            | Página estática (`SOBRE_PROJETO_DEMO`)        |
+| Dúvidas frequentes (apoio) | Perguntas curtas                      | — (só laboratório)      | `/laboratorio/jornada/duvidas`          | Página estática (`DUVIDAS_FREQUENTES_DEMO`)   |
+| Configurações (apoio)      | Aparência e dados do aparelho         | — (só laboratório)      | `/laboratorio/jornada/configuracoes`    | `ConfiguracoesJornada` + `ApagarDadosJornada` |
+
+As três telas de apoio usam `metadataJornada` (`noindex/nofollow`), a mesma guarda do layout e dados fictícios de `src/conteudo-demo/apoio.ts`. Configurações mostra a aparência fixa (tema claro monocromático, sem alternância), a situação dos dados neste aparelho e reutiliza o fluxo "Apagar meus dados" de `ApagarDadosJornada` (também usado em Privacidade).
 
 ### 8.1 Início
 
@@ -458,9 +463,9 @@ Quatro telas na mesma rota, sem respostas na URL:
 
 - **Módulos puros:** `src/lib/raio-x/topicos.ts`, `perfil.ts`, `perguntas.ts`, `motor.ts`, `armazenamento.ts`; `src/lib/progresso/progresso.ts`; `src/lib/jornada/rotas.ts`.
 - **Tipos:** `para?: CondicaoPerfil[]` em `BlocoConteudo` (`src/lib/conteudo/tipos.ts`), importado só como tipo.
-- **Dados fictícios:** `src/conteudo-demo/capitulos.ts` (18 capítulos, 28 tópicos, fontes e URLs `example.org` marcadas como demonstração), `emergencia.ts`, `mapa.ts`.
-- **Componentes:** `FluxoRaioX`, `SessaoJornadaProvider`, `CartaoRecomendado`, `AvisoModoSalvamento`, `InicioJornada`, `PainelMeuManual`, `LeituraCapituloJornada`, `ProgressoJornada`, `PrivacidadeJornada`, `ManualJornada`, `EmergenciaJornada`; ajustes em `LeituraCapitulo`, `ShellPagina`, `NavegacaoSite` e `FontesOficiais`.
-- **Rotas:** `src/app/(frontend)/laboratorio/jornada/` com as 8 telas e o layout com guarda `laboratorioDisponivel(process.env.APP_ENV)`.
+- **Dados fictícios:** `src/conteudo-demo/capitulos.ts` (18 capítulos, 28 tópicos, fontes e URLs `example.org` marcadas como demonstração), `emergencia.ts`, `mapa.ts`, `apoio.ts` (Sobre e Dúvidas).
+- **Componentes:** `FluxoRaioX`, `SessaoJornadaProvider`, `CartaoRecomendado`, `AvisoModoSalvamento`, `InicioJornada`, `PainelMeuManual`, `LeituraCapituloJornada`, `ProgressoJornada`, `PrivacidadeJornada`, `ManualJornada`, `EmergenciaJornada`, `ConfiguracoesJornada`, `ApagarDadosJornada`; ajustes em `LeituraCapitulo`, `ShellPagina`, `NavegacaoSite`, `FontesOficiais` e `BarraLateral`.
+- **Rotas:** `src/app/(frontend)/laboratorio/jornada/` com as 8 telas da jornada, as 3 telas de apoio (`sobre`, `duvidas`, `configuracoes`) e o layout com guarda `laboratorioDisponivel(process.env.APP_ENV)`.
 - **Testes:** `tests/raio-x-*.test.ts`, `tests/isolamento-conteudo-demo.test.ts`, `tests/jornada-demo.test.ts`.
 
 ### Fase 4 — promoção para rotas públicas
@@ -477,7 +482,7 @@ Quatro telas na mesma rota, sem respostas na URL:
 ### O que **não** muda agora (Fase 3)
 
 - Nenhuma coleção, global, migração, tipo gerado do Payload, query pública, cache, sitemap ou metadado público.
-- Nenhuma rota fora de `/laboratorio` (fora a página `/laboratorio` existente, que apenas ganhou links para a jornada).
+- Nenhuma rota fora de `/laboratorio` (fora a página `/laboratorio` existente, que apenas ganhou links para a jornada e para as telas de apoio).
 - `src/conteudo-demo/` continua importado **apenas** por `src/app/(frontend)/laboratorio/` (garantido por teste estático).
 - A vitrine visual de `/laboratorio` continua funcionando sem filtro de perfil.
 

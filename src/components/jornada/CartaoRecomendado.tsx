@@ -19,7 +19,7 @@ export function CartaoRecomendado({ item, posicao, lido = false }: CartaoRecomen
         {posicao ? (
           <span
             aria-hidden="true"
-            className="grid size-7 shrink-0 place-items-center rounded-full bg-destaque font-titulo text-sm font-bold text-destaque-texto"
+            className="grid size-7 shrink-0 place-items-center bg-destaque font-titulo text-sm font-bold text-destaque-texto"
           >
             {posicao}
           </span>
@@ -35,7 +35,7 @@ export function CartaoRecomendado({ item, posicao, lido = false }: CartaoRecomen
         <p className="text-texto-suave text-pretty">{item.capitulo.resumo}</p>
       </div>
 
-      <div className="rounded-controle border border-destaque/30 bg-destaque-suave/40 px-4 py-3">
+      <div className="border-l-2 border-destaque bg-superficie-alta px-4 py-3">
         <p className="text-xs font-semibold tracking-wide text-destaque uppercase">
           Por que aparece para você
         </p>

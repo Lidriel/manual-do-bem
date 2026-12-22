@@ -1,0 +1,7 @@
+{
+  "editor.colorDecorators": true,
+  "tailwindCSS.experimental.configFile": "src/styles/globals.css",
+  "tailwindCSS.colorDecorators": true,
+  "tailwindCSS.hovers": true,
+  "tailwindCSS.suggestions": true
+}

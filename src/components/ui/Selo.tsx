@@ -3,10 +3,10 @@ import type { ReactNode } from 'react'
 export type VarianteSelo = 'neutro' | 'destaque' | 'alerta' | 'emergencia'
 
 const CLASSES: Record<VarianteSelo, string> = {
-  neutro: 'border-borda bg-superficie-alta text-texto-suave',
-  destaque: 'border-destaque/40 bg-destaque-suave text-destaque',
-  alerta: 'border-alerta-borda bg-alerta-suave text-alerta',
-  emergencia: 'border-emergencia-borda bg-emergencia-suave text-emergencia',
+  neutro: 'border-borda bg-fundo text-texto-suave',
+  destaque: 'border-destaque bg-destaque-suave text-destaque',
+  alerta: 'border-2 border-alerta-borda bg-alerta-suave text-alerta',
+  emergencia: 'border-emergencia bg-emergencia-suave text-emergencia',
 }
 
 type SeloProps = {
@@ -19,7 +19,7 @@ export function Selo({ children, variante = 'neutro', className = '' }: SeloProp
   return (
     <span
       className={[
-        'inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold tracking-wide uppercase',
+        'inline-flex w-fit items-center gap-1.5 border px-2.5 py-1 text-xs font-semibold tracking-wide uppercase',
         CLASSES[variante],
         className,
       ]

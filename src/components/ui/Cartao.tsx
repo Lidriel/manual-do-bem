@@ -9,8 +9,8 @@ export function Cartao({ children, className = '', destaque = false, ...props }:
   return (
     <div
       className={[
-        'rounded-cartao border bg-superficie p-5 shadow-cartao',
-        destaque ? 'border-destaque/40' : 'border-borda',
+        'border bg-superficie p-5',
+        destaque ? 'border-2 border-destaque' : 'border border-borda',
         className,
       ]
         .filter(Boolean)

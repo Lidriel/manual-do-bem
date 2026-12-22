@@ -73,6 +73,22 @@ export type ItemNavegacao = {
   href: string
 }
 
+/**
+ * Item da barra lateral. `enfase` destaca um trecho do rótulo em caixa alta,
+ * mantendo o texto acessível completo em `rotulo`.
+ */
+export type ItemBarraLateral = {
+  rotulo: string
+  enfase?: string
+  href: string
+  /** Prefixos de rota que também marcam este item como ativo (ex.: capítulos). */
+  tambemAtivoEm?: string[]
+}
+
+export type SecaoBarraLateral = {
+  itens: ItemBarraLateral[]
+}
+
 export type OpcaoRaioX = {
   valor: string
   titulo: string

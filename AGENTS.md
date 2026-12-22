@@ -106,12 +106,13 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 
 ### 8. Interface e acessibilidade
 
-- **Mobile-first** a partir de 360 px, coluna de leitura única, tema escuro como padrão.
+- **Mobile-first** a partir de 360 px, coluna de leitura única, **tema claro monocromático como padrão** (do branco ao preto, zero cor, sem modo escuro nem alternância de tema; `color-scheme: light`, `theme-color` branco). Janelas pontiagudas (`--radius-cartao` e `--radius-controle` em 0), sem sombras, superfícies planas com borda fina. Emergência usa bloco invertido preto/branco com borda grossa, ícone e rótulo; atenção usa borda preta grossa, ícone e fundo cinza-claro — nunca depender de cor.
+- Navegação principal em **barra lateral** (`src/components/estrutura/BarraLateral.tsx`, via `ShellPagina` com `secoesNavegacao`): grupos `BEM-VINDO` · `RAIO-X financeiro` / `seu MANUAL` · `todos os ARTIGOS` · `canais de AJUDA` / `SOBRE o projeto` · `DÚVIDAS frequentes` / `CONFIGURAÇÕES`; item ativo por `usePathname()` com `aria-current="page"`; no mobile vira barra superior com botão "Menu" e gaveta em `<dialog>` (foco preso, `Esc`, backdrop, foco de volta ao botão).
 - Tokens em `src/styles/globals.css` (`@theme`); contrastes WCAG AA, alvos de toque ≥ 44 px, texto base 16–18 px, foco visível e navegação por teclado.
 - Fontes do sistema; ícones SVG inline; imagens otimizadas com `next/image`. A mídia pública vai direto do Vercel Blob público (`disablePayloadAccessControl: true` em `Midia`) e URLs absolutas do próprio site (`SITE_URL`/`VERCEL_URL`) são normalizadas para caminho relativo por `src/lib/conteudo/urls.ts` (o `next/image` só aceita caminhos relativos em `localPatterns`).
 - **`alt` é obrigatório em toda mídia**; não é possível enviar imagem sem texto alternativo, nem pelo painel nem pela API.
 - Conteúdo escaneável: parágrafos curtos, listas, blocos de ação.
-- **Laboratório e dados fictícios (Fases 2–3):** a rota `/laboratorio` e sua subárvore `/laboratorio/jornada/*` (layout aninhado em `src/app/(frontend)/laboratorio/jornada/layout.tsx`) ficam fora da navegação pública, com `notFound()` quando `APP_ENV=prod`, `noindex/nofollow` e fora de sitemap/robots. Conteúdo fictício vive em `src/conteudo-demo/` e só pode ser importado pelo laboratório (há teste estático); nunca em rotas públicas, queries, cache ou metadados. As 8 telas da jornada (`/laboratorio/jornada`, `/manual`, `/capitulos/[slug]`, `/raio-x`, `/meu-manual`, `/progresso`, `/emergencia`, `/privacidade` sob o prefixo) correspondem às rotas públicas planejadas em `docs/FLUXO-ADAPTATIVO.md` e `docs/DIRECAO-VISUAL.md`. Componentes e tipos públicos de conteúdo (`src/lib/conteudo/tipos.ts`) devem ser reaproveitados quando as rotas reais forem promovidas na Fase 4; fontes fictícias usam `example.org` e são marcadas como demonstração.
+- **Laboratório e dados fictícios (Fases 2–3):** a rota `/laboratorio` e sua subárvore `/laboratorio/jornada/*` (layout aninhado em `src/app/(frontend)/laboratorio/jornada/layout.tsx`) ficam fora da navegação pública, com `notFound()` quando `APP_ENV=prod`, `noindex/nofollow` e fora de sitemap/robots. Conteúdo fictício vive em `src/conteudo-demo/` e só pode ser importado pelo laboratório (há teste estático); nunca em rotas públicas, queries, cache ou metadados. As 8 telas da jornada (`/laboratorio/jornada`, `/manual`, `/capitulos/[slug]`, `/raio-x`, `/meu-manual`, `/progresso`, `/emergencia`, `/privacidade` sob o prefixo) correspondem às rotas públicas planejadas em `docs/FLUXO-ADAPTATIVO.md` e `docs/DIRECAO-VISUAL.md`; as 3 telas de apoio (`sobre`, `duvidas`, `configuracoes`) existem só no laboratório com dados fictícios em `src/conteudo-demo/apoio.ts`. Componentes e tipos públicos de conteúdo (`src/lib/conteudo/tipos.ts`) devem ser reaproveitados quando as rotas reais forem promovidas na Fase 4; fontes fictícias usam `example.org` e são marcadas como demonstração.
 - **Visual antes de infraestrutura:** decisões visuais, tom e ferramentas do MVP ficam em `docs/DIRECAO-VISUAL.md` (Fase 2). Não adiantar schema, CMS, preview ou revalidação antes da fase indicada em `docs/ROADMAP.md`.
 
 ### 9. Acesso e segurança
@@ -135,7 +136,7 @@ src/
   app/
     (frontend)/            # páginas públicas (layout e página inicial mínima)
     (frontend)/laboratorio/  # laboratório visual e de ferramentas (404 em produção)
-    (frontend)/laboratorio/jornada/  # jornada adaptativa fictícia: 8 telas + layout com guarda (Fase 3)
+    (frontend)/laboratorio/jornada/  # jornada adaptativa fictícia: 8 telas + 3 de apoio (sobre, duvidas, configuracoes) + layout com guarda (Fase 3)
     (payload)/             # /admin, /api do Payload e GraphQL
     revalidar/route.ts     # POST /revalidar (fora de /api)
   components/              # kit: estrutura, ui, conteúdo, raio-x e jornada (Fases 2–4)
@@ -167,6 +168,7 @@ docs/
   FLUXO-ADAPTATIVO.md      # fluxograma perfil → páginas/trechos, catálogo N01–N28, regras R0–R8
   GUIA-DE-CONTEUDO.md      # guia da pessoa escritora (criar na Fase 4)
 .claude/skills/            # skills: conteudo-cms, raio-x, design-ui, publicar-verificar
+.vscode/                   # extensão recomendada e ajustes (Tailwind CSS IntelliSense)
 .github/workflows/ci.yml   # lint, typecheck, test, build (Postgres de serviço)
 ```
 
@@ -174,7 +176,7 @@ docs/
 
 - `.claude/skills/conteudo-cms/SKILL.md` — coleções, campos, blocos, mídia, tipos e migrações no Payload.
 - `.claude/skills/raio-x/SKILL.md` — perfil, perguntas, tópicos, motor de regras e privacidade.
-- `.claude/skills/design-ui/SKILL.md` — tokens, componentes mobile-first, tema escuro e acessibilidade.
+- `.claude/skills/design-ui/SKILL.md` — tokens, componentes mobile-first, tema claro monocromático, barra lateral e acessibilidade.
 - `.claude/skills/publicar-verificar/SKILL.md` — checklist de deploy, migrações no Neon, variáveis na Vercel e verificação do preview.
 
 ## Lembretes do Next.js

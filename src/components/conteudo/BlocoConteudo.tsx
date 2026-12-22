@@ -50,7 +50,7 @@ export function BlocoConteudo({ bloco }: BlocoConteudoProps) {
 
   if (bloco.tipo === 'facaAgora') {
     return (
-      <section className="rounded-cartao border border-destaque/35 border-l-4 border-l-destaque bg-destaque-suave/60 p-5">
+      <section className="border border-borda border-l-4 border-l-destaque bg-superficie-alta p-5">
         <h2 className="flex items-center gap-2 text-base font-semibold text-destaque">
           <IconeAcao />
           {bloco.titulo ?? 'Faça agora'}
@@ -58,10 +58,7 @@ export function BlocoConteudo({ bloco }: BlocoConteudoProps) {
         <ul className="mt-3 flex list-none flex-col gap-2.5 p-0 text-texto">
           {bloco.itens.map((item) => (
             <li key={item} className="flex gap-3">
-              <span
-                aria-hidden="true"
-                className="mt-2.5 size-1.5 shrink-0 rounded-full bg-destaque"
-              />
+              <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 bg-destaque" />
               <span className="text-pretty">{item}</span>
             </li>
           ))}
@@ -72,7 +69,7 @@ export function BlocoConteudo({ bloco }: BlocoConteudoProps) {
 
   if (bloco.tipo === 'atencao') {
     return (
-      <section className="rounded-cartao border border-alerta-borda border-l-4 border-l-alerta bg-alerta-suave p-5">
+      <section className="border border-alerta-borda border-l-4 border-l-alerta bg-alerta-suave p-5">
         <h2 className="flex items-center gap-2 text-base font-semibold text-alerta">
           <IconeAtencao />
           {bloco.titulo ?? 'Atenção'}
@@ -83,7 +80,7 @@ export function BlocoConteudo({ bloco }: BlocoConteudoProps) {
   }
 
   return (
-    <aside className="rounded-cartao border border-borda bg-superficie-alta p-5">
+    <aside className="border border-borda bg-superficie-alta p-5">
       <h2 className="flex items-center gap-2 text-base font-semibold text-texto">
         <IconeSaibaMais />
         {bloco.titulo ?? 'Saiba mais'}
@@ -94,7 +91,7 @@ export function BlocoConteudo({ bloco }: BlocoConteudoProps) {
           href={bloco.link.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-controle text-sm font-semibold text-destaque underline decoration-destaque/50 underline-offset-4 hover:decoration-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-destaque underline decoration-borda-forte underline-offset-4 hover:decoration-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
         >
           {bloco.link.rotulo}
           <span aria-hidden="true">↗</span>

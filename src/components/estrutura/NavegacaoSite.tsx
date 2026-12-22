@@ -17,14 +17,14 @@ export function NavegacaoSite({
 }: NavegacaoSiteProps) {
   return (
     <header className="w-full">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-cartao border border-borda bg-superficie/90 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border border-borda bg-fundo px-4 py-3">
         <Link
           href={hrefInicio}
-          className="inline-flex min-h-11 items-center gap-3 rounded-controle py-1 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+          className="inline-flex min-h-11 items-center gap-3 py-1 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
         >
           <span
             aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-destaque font-titulo text-lg font-bold text-destaque-texto"
+            className="grid size-9 shrink-0 place-items-center bg-destaque font-titulo text-lg font-bold text-destaque-texto"
           >
             B
           </span>
@@ -40,7 +40,7 @@ export function NavegacaoSite({
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="inline-flex min-h-11 items-center rounded-controle px-3 text-sm font-medium text-texto-suave transition-colors hover:bg-superficie-alta hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+                  className="inline-flex min-h-11 items-center border-l-2 border-transparent px-3 text-sm font-medium text-texto-suave transition-colors hover:border-borda-forte hover:bg-superficie-alta hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
                 >
                   {item.rotulo}
                 </Link>

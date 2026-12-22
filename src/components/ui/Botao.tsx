@@ -4,13 +4,13 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 export type VarianteBotao = 'primario' | 'secundario' | 'fantasma'
 
 const CLASSES_BASE =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-controle px-4 py-2.5 text-center text-base font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 text-center text-base font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque disabled:cursor-not-allowed disabled:opacity-60'
 
 const CLASSES_VARIANTE: Record<VarianteBotao, string> = {
   primario: 'bg-destaque text-destaque-texto hover:bg-destaque-forte',
-  secundario:
-    'border border-borda-forte bg-superficie-alta text-texto hover:border-destaque hover:text-destaque',
-  fantasma: 'text-destaque hover:bg-destaque-suave',
+  secundario: 'border border-borda-forte bg-fundo text-texto hover:bg-superficie-alta',
+  fantasma:
+    'text-destaque underline decoration-borda-forte underline-offset-4 hover:bg-destaque-suave hover:decoration-destaque',
 }
 
 export function classesBotao(variante: VarianteBotao = 'primario', className = ''): string {

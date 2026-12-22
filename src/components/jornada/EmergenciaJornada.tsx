@@ -45,7 +45,7 @@ export function EmergenciaJornada({ conteudo, canais, capituloSocorro }: Emergen
               <Cartao className="flex items-start gap-3 p-4">
                 <span
                   aria-hidden="true"
-                  className="grid size-7 shrink-0 place-items-center rounded-full bg-destaque font-titulo text-sm font-bold text-destaque-texto"
+                  className="grid size-7 shrink-0 place-items-center bg-destaque font-titulo text-sm font-bold text-destaque-texto"
                 >
                   {indice + 1}
                 </span>

@@ -193,7 +193,7 @@ export function FluxoRaioX({ capitulos, canaisEmergencia }: FluxoRaioXProps) {
         </ul>
 
         {sessao.carregado && !sessao.armazenamentoDisponivel ? (
-          <p className="rounded-controle border border-alerta-borda bg-alerta-suave px-4 py-3 text-sm leading-relaxed text-alerta-texto">
+          <p className="border border-l-4 border-alerta-borda border-l-alerta bg-alerta-suave px-4 py-3 text-sm leading-relaxed text-alerta-texto">
             Este navegador está sem armazenamento local disponível. Suas respostas vão funcionar só
             enquanto esta página estiver aberta.
           </p>
@@ -266,7 +266,7 @@ export function FluxoRaioX({ capitulos, canaisEmergencia }: FluxoRaioXProps) {
               : 'As suas respostas não indicaram uma urgência específica. Comece por estes capítulos base; você pode refazer o Raio-X quando quiser.'}
           </p>
           {sessao.consentimento && sessao.armazenamentoDisponivel ? (
-            <p className="rounded-controle border border-borda bg-superficie-alta px-4 py-3 text-sm leading-relaxed text-texto-suave">
+            <p className="border border-borda bg-superficie-alta px-4 py-3 text-sm leading-relaxed text-texto-suave">
               Suas respostas foram salvas somente neste aparelho. Você pode apagá-las quando quiser
               em{' '}
               <a
@@ -278,7 +278,7 @@ export function FluxoRaioX({ capitulos, canaisEmergencia }: FluxoRaioXProps) {
               .
             </p>
           ) : (
-            <p className="rounded-controle border border-alerta-borda bg-alerta-suave px-4 py-3 text-sm leading-relaxed text-alerta-texto">
+            <p className="border border-l-4 border-alerta-borda border-l-alerta bg-alerta-suave px-4 py-3 text-sm leading-relaxed text-alerta-texto">
               {salvar
                 ? 'Não foi possível salvar neste aparelho. Suas respostas valem só enquanto esta página estiver aberta.'
                 : 'Você escolheu continuar sem salvar. Suas respostas valem só enquanto esta página estiver aberta.'}
@@ -353,10 +353,10 @@ export function FluxoRaioX({ capitulos, canaisEmergencia }: FluxoRaioXProps) {
           aria-valuemin={1}
           aria-valuemax={total}
           aria-valuenow={posicao}
-          className="h-2 w-full overflow-hidden rounded-full bg-superficie-alta"
+          className="h-2 w-full overflow-hidden border border-borda bg-superficie-alta"
         >
           <div
-            className="h-full rounded-full bg-destaque transition-[width] duration-200"
+            className="h-full bg-destaque transition-[width] duration-200"
             style={{ width: `${(posicao / total) * 100}%` }}
           />
         </div>

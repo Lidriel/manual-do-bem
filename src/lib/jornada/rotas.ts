@@ -14,6 +14,9 @@ export const ROTAS_JORNADA = {
   progresso: `${BASE_JORNADA}/progresso`,
   emergencia: `${BASE_JORNADA}/emergencia`,
   privacidade: `${BASE_JORNADA}/privacidade`,
+  sobre: `${BASE_JORNADA}/sobre`,
+  duvidas: `${BASE_JORNADA}/duvidas`,
+  configuracoes: `${BASE_JORNADA}/configuracoes`,
   capitulos: `${BASE_JORNADA}/capitulos`,
   capitulo: (slug: string) => `${BASE_JORNADA}/capitulos/${slug}`,
 } as const

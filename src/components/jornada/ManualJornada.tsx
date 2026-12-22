@@ -49,7 +49,7 @@ export function ManualJornada({ capitulos }: ManualJornadaProps) {
 
 function CartaoResumo({ total }: { total: number }) {
   return (
-    <p className="rounded-cartao border border-borda bg-superficie px-4 py-3 text-sm leading-relaxed text-texto-suave">
+    <p className="border border-borda bg-superficie px-4 py-3 text-sm leading-relaxed text-texto-suave">
       {total} capítulos fictícios de demonstração, organizados pelos mesmos eixos do catálogo real.
       O Raio-X escolhe por onde começar e abre os trechos marcados para o seu perfil.
     </p>

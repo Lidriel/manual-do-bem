@@ -70,7 +70,7 @@ export function LeituraCapitulo({
             return (
               <div
                 key={chave}
-                className="flex flex-col gap-3 rounded-cartao border border-destaque/35 bg-destaque-suave/25 p-4 sm:p-5"
+                className="flex flex-col gap-3 border border-l-4 border-borda border-l-destaque bg-superficie p-4 sm:p-5"
               >
                 <Selo variante="destaque">Para você</Selo>
                 <BlocoConteudo bloco={bloco} />

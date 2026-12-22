@@ -46,10 +46,10 @@ export function ProgressoJornada({ capitulos }: ProgressoJornadaProps) {
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={lidos.length}
-          className="h-2 w-full overflow-hidden rounded-full bg-superficie-alta"
+          className="h-2 w-full overflow-hidden border border-borda bg-superficie-alta"
         >
           <div
-            className="h-full rounded-full bg-destaque transition-[width] duration-200"
+            className="h-full bg-destaque transition-[width] duration-200"
             style={{ width: `${percentual}%` }}
           />
         </div>
