@@ -22,6 +22,7 @@ Antes de pedir revisão/push de uma branch, ao configurar Vercel/Neon, ao invest
 - [ ] `npm test`
 - [ ] `npm run build` (pode rodar sem banco; fallback das queries evita quebra)
 - [ ] Se mudou schema: `npm run generate:types`, `npm run generate:importmap`, migração criada e aplicada em banco local/vazio de teste
+- [ ] Em entrega que inclui conteúdo semeado: `npm run db:seed:conteudo` (idempotente; `--forcar` só quando a intenção for sobrescrever) e conferência de que o seed respeita `context.skipRevalidate`
 - [ ] Nenhum segredo, `.env` ou dado sensível no `git status`
 - [ ] `README.md`, `AGENTS.md` e skills atualizados quando necessário
 
@@ -31,7 +32,8 @@ Antes de pedir revisão/push de uma branch, ao configurar Vercel/Neon, ao invest
 - `vercel-build` = `node scripts/db-migrate.mjs migrate && next build`.
 - Guarda: `APP_ENV` precisa existir e bater com `VERCEL_ENV` na Vercel (`prod`/`preview`); `APP_ENV=ci` é recusado na Vercel; `migrate:create` só local.
 - Em falha de migração, o deploy falha e a versão anterior continua. Nunca rode `push` do drizzle.
-- Antes de migração destrutiva: snapshot/branch no Neon; expandir → contrair em dois deploys.
+- Antes de migração destrutiva: snapshot/branch no Neon; expandir → contrair em dois deploys. `ConfiguracoesSite` segue oculto no schema até a remoção física no 2º deploy (o 1º já tirou do menu, dos cartões e dos metadados).
+- Conteúdo inicial do CMS: depois de `db:migrate` em preview/produção, rodar `npm run db:seed:conteudo` com as variáveis do ambiente (a migração `20261222_032858_artigos_e_paginas_apoio` só cria as tabelas; sem seed o site mostra fallback seguro/vazio).
 - Contingência do `preview` compartilhado: veja README (mover migrações para fora do build ou branch Neon por preview). Se adotar, atualize `AGENTS.md` e esta skill.
 
 ## Variáveis na Vercel
@@ -42,16 +44,19 @@ Antes de pedir revisão/push de uma branch, ao configurar Vercel/Neon, ao invest
 
 ## Verificação pós-deploy / preview
 
-- [ ] Abrir `/` e confirmar a jornada pública (Início com dados fictícios de demonstração até a Fase 4, barra lateral com links para `/manual`, `/raio-x`, `/emergencia` etc.); confirmar que a página mínima da Fase 1 não existe mais.
-- [ ] Conferir acessos do laboratório: deslogado, `/laboratorio` → `/admin/login`; logado como editor → 404; logado como admin → vitrine; em produção (`APP_ENV=prod`) → 404.
-- [ ] Logado como admin, confirmar na sidebar do site a seção `ADMIN` (Painel admin, Mídias, Laboratório, Configurações do site, Usuários, Sair) e item ativo; como editor, só Painel admin e Sair; deslogado, nenhuma seção; testar também a gaveta mobile (360 px).
-- [ ] Acessar `/admin` (criar primeiro admin se banco vazio) e confirmar login e dashboard no design do site (tema claro monocromático, marca “B” + “Manual do BEM”, cartões de atalho, fontes 16 px iguais às da home). Confirmar que a barra lateral é a **mesma da home** (todos os grupos públicos preservados) com a seção ADMIN ao final, item ativo, gaveta mobile e, para admin, **Laboratório** logo abaixo de **Mídias**; como editor, apenas Painel admin e Sair.
+- [ ] Abrir `/` e confirmar a jornada pública: sem perfil salvo termina em `/bem-vindo`; depois do Raio-X, recarregar `/` e confirmar `/manual`. Conferir a barra lateral com os links por rótulo (`BEM-VINDO` `/bem-vindo`, `RAIO-X financeiro` `/raio-x`, `seu MANUAL` `/manual`, `todos os ARTIGOS` `/artigos`, `canais de AJUDA` `/ajuda`, `SOBRE o projeto` `/sobre`, `DÚVIDAS frequentes` `/duvidas`, `CONFIGURAÇÕES` `/configuracoes`) e os redirecionamentos legados (`/meu-manual` → `/manual`, `/emergencia` → `/ajuda`, `/capitulos/{slug}` → `/artigos/{id}` ou 404, `/laboratorio` → `/admin/laboratorio`).
+- [ ] Confirmar os 18 artigos em `/artigos/1`..`/artigos/18` (ID numérico, autoria de Lidriel, fontes e data de revisão visíveis, sem selos de demonstração) e as telas `/ajuda`, `/sobre` e `/duvidas` vindas do CMS.
+- [ ] Conferir acessos do laboratório: `/laboratorio` redireciona para `/admin/laboratorio` (com `noindex/nofollow`); deslogado, `/admin/laboratorio` → `/admin/login`; logado como editor → 404; logado como admin → vitrine, inclusive em produção (não há mais guarda `APP_ENV`).
+- [ ] Logado como admin, confirmar na sidebar do site a seção `ADMIN` na ordem `PAINEL administrativo`, `CONTEÚDOS adaptativos`, `LABORATÓRIO`, `painel de USUÁRIOS`, `INSTRUÇÕES administrativas`, `SAIR` (mesmo estilo dos demais, sem `bl-logout-label`) e item ativo; como editor, só `PAINEL administrativo` e `SAIR`; deslogado, nenhuma seção; sem `Configurações do site` nem `Mídias` como item próprio; testar também a gaveta mobile (360 px).
+- [ ] Acessar `/admin` (criar primeiro admin se banco vazio) e confirmar login e dashboard no design do site (tema claro monocromático, marca “B” + “Manual do BEM”, cartões `Conteúdos adaptativos`, `Laboratório`, `Painel de usuários` e `Instruções`, fontes 16 px iguais às da home, títulos amigáveis nas views). Confirmar que a barra lateral é a **mesma da home** (todos os grupos públicos preservados) com a seção ADMIN ao final.
+- [ ] Views amigáveis como admin: `/admin/painel`, `/admin/conteudo` (lista dos artigos + atalhos Ajuda/Sobre/Dúvidas/Mídias), `/admin/laboratorio`, `/admin/usuarios`, `/admin/instrucoes` e `/admin/sair` (encerra a sessão e volta ao login). Como editor: `/admin/conteudo` abre; `/admin/laboratorio`, `/admin/usuarios` e `/admin/instrucoes` → 404.
 - [ ] Enviar imagem **sem** `alt` → deve ser bloqueado; com `alt`, confirmar variantes `miniatura`, `cartao`, `capa` em WebP no Blob e exibição na home.
-- [ ] Alterar `ConfiguracoesSite` e confirmar que o site atualiza sem novo deploy (tag `site` revalidada).
+- [ ] Editar e publicar um artigo em `Artigos` e confirmar que o site atualiza sem novo deploy (evento `artigos`); despublicar um artigo o remove do site; salvar `Ajuda`, `Sobre` ou `Duvidas` atualiza a tela pública (eventos `ajuda`/`sobre`/`duvidas`). Confirmar que `Configurações do site` não aparece no painel (global `admin.hidden: true`, tabela a remover no 2º deploy).
 - [ ] `POST /revalidar` com segredo errado → 401; evento inválido/campo extra → 400; evento válido → 200.
 - [ ] Confirmar nos logs que falha de revalidação é apenas logada e não impede o salvamento.
 - [ ] Em previews, confirmar que `VERCEL_URL` foi usada para `/revalidar` e que headers de segurança não bloquearam o endpoint.
-- [ ] Em produção, conferir HTTPS, redirecionamento de `www`, 404 e metadados de compartilhamento.
+- [ ] Em produção, conferir HTTPS, redirecionamento de `www`, 404 e metadados de compartilhamento (as páginas públicas não leem mais `ConfiguracoesSite`).
+- [ ] No 2º deploy após a remoção do uso de `ConfiguracoesSite`: só então criar a migração destrutiva do global/da tabela e remover o evento `site` do mapa e do endpoint.
 - [ ] Testar em emulação mobile (360×800) e, nas fases seguintes, QA de acessibilidade e rede sem dados sensíveis.
 
 ## Fase 6 — endurecimento e lançamento (checklist final)
@@ -60,7 +65,7 @@ Só depois de as telas, o CMS e a operação de conteúdo estarem estáveis (ver
 
 - [ ] Acessibilidade: navegação por teclado, foco visível, contraste WCAG AA, `prefers-reduced-motion`, alvos de toque ≥ 44 px.
 - [ ] Desempenho em celular real e Lighthouse/PageSpeed; imagens com `sizes` e dimensões corretas.
-- [ ] SEO/OG/sitemap/robots, página 404 e estados de erro; `/laboratorio` fora de sitemap, restrito a admin e respondendo 404 em produção; conferir que as rotas públicas da jornada não expõem dados sensíveis nem `noindex` indevido.
+- [ ] SEO/OG/sitemap/robots, página 404 e estados de erro; `/admin/laboratorio` restrito a admin em qualquer ambiente (e `/laboratorio` fora de sitemap, só redirecionando); conferir que as rotas públicas da jornada não expõem dados sensíveis nem `noindex` indevido.
 - [ ] Revisão de privacidade e da aba Rede: nenhuma resposta do Raio-X ou progresso em requisições, logs ou analytics.
 - [ ] Headers de segurança sem bloquear `/revalidar`; nenhum segredo no repositório ou no build.
 - [ ] Testes E2E e de regressão visual (Playwright) passando no CI.

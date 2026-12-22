@@ -33,7 +33,7 @@ export function AlertaEmergencia({
   canais,
   nota,
   hrefSocorro,
-  rotuloSocorro = 'Ver capítulo de socorro',
+  rotuloSocorro = 'Ver artigo de socorro',
 }: AlertaEmergenciaProps) {
   return (
     <aside

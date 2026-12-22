@@ -87,13 +87,13 @@ describe('navegação e emergência de demonstração', () => {
   it('todas as telas do mapa apontam para as rotas públicas na raiz', () => {
     expect(MAPA_TELAS_DEMO.length).toBe(8)
     expect(MAPA_TELAS_DEMO.map((tela) => tela.href)).toEqual([
-      '/',
+      '/bem-vindo',
       '/manual',
-      '/capitulos/quando-o-mes-nao-fecha',
+      '/artigos',
+      '/artigos/1',
       '/raio-x',
-      '/meu-manual',
       '/progresso',
-      '/emergencia',
+      '/ajuda',
       '/privacidade',
     ])
     expect(MAPA_TELAS_APOIO_DEMO.length).toBe(3)
@@ -124,25 +124,34 @@ describe('navegação e emergência de demonstração', () => {
 
     const itens = SECOES_NAVEGACAO_JORNADA.flatMap((secao) => secao.itens)
     expect(itens.map((item) => item.href)).toEqual([
-      ROTAS_JORNADA.inicio,
+      ROTAS_JORNADA.bemVindo,
       ROTAS_JORNADA.raiox,
-      ROTAS_JORNADA.meuManual,
       ROTAS_JORNADA.manual,
-      ROTAS_JORNADA.emergencia,
+      ROTAS_JORNADA.artigos,
+      ROTAS_JORNADA.ajuda,
       ROTAS_JORNADA.sobre,
       ROTAS_JORNADA.duvidas,
       ROTAS_JORNADA.configuracoes,
     ])
   })
 
-  it('telas de apoio têm rotas públicas próprias', () => {
+  it('rotas públicas usam a parte em maiúscula do rótulo', () => {
     expect(ROTAS_JORNADA.inicio).toBe('/')
+    expect(ROTAS_JORNADA.bemVindo).toBe('/bem-vindo')
+    expect(ROTAS_JORNADA.raiox).toBe('/raio-x')
+    expect(ROTAS_JORNADA.manual).toBe('/manual')
+    expect(ROTAS_JORNADA.artigos).toBe('/artigos')
+    expect(ROTAS_JORNADA.ajuda).toBe('/ajuda')
     expect(ROTAS_JORNADA.sobre).toBe('/sobre')
     expect(ROTAS_JORNADA.duvidas).toBe('/duvidas')
     expect(ROTAS_JORNADA.configuracoes).toBe('/configuracoes')
-    expect(ROTAS_JORNADA.capitulo('quando-o-mes-nao-fecha')).toBe(
-      '/capitulos/quando-o-mes-nao-fecha',
-    )
+    expect(ROTAS_JORNADA.artigo(1)).toBe('/artigos/1')
+  })
+
+  it('raiz redireciona para o manual com perfil e para bem-vindo sem perfil', async () => {
+    const { rotaInicial } = await import('@/lib/jornada/rotas')
+    expect(rotaInicial(true)).toBe('/manual')
+    expect(rotaInicial(false)).toBe('/bem-vindo')
   })
 
   it('conteúdo de emergência está identificado como fictício', () => {

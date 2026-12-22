@@ -17,7 +17,7 @@ Isso não adia o piso de segurança. Continuam valendo desde sempre: respostas d
 1. **Cada issue entrega algo que dá para ver e clicar.** Nada de issue "só de banco" ou "só de camada".
 2. **Fatias verticais e pequenas.** Uma issue deve caber em uma sessão de trabalho e gerar um diff revisável.
 3. **Dados fictícios antes de CMS.** Telas e fluxos são validados primeiro com dados fictícios; o CMS só entra quando já sabemos o que precisa ser editado.
-4. **Mock isolado.** Conteúdo fictício vive em `src/conteudo-demo/` e só é importado por `src/app/(frontend)/(jornada)/` (rotas públicas promovidas com dados de demonstração até a Fase 4, por decisão do mantenedor enquanto o site não é anunciado) e por `src/app/(frontend)/laboratorio/`, vitrine restrita a admin, com 404 em produção e `noindex`. Nunca em queries, cache, metadados ou módulos puros (`lib/raio-x`, `lib/progresso`). Há teste estático de isolamento.
+4. **Mock isolado.** Conteúdo fictício vive em `src/conteudo-demo/` e, em `src/`, só é importado por `src/components/admin/LaboratorioAdmin.tsx` (vitrine do laboratório na view `/admin/laboratorio`, restrita a admin em qualquer ambiente); fora de `src/`, `scripts/semear-conteudo.ts` usa os dados como origem do seed. Nunca em queries, cache, metadados ou módulos puros (`lib/raio-x`, `lib/progresso`). Há teste estático de isolamento. Desde a Fase 4, as rotas públicas leem o CMS (`Artigos`, `Ajuda`, `Sobre`, `Duvidas`).
 5. **Uma fonte de tipos para o conteúdo.** `src/lib/conteudo/tipos.ts` define o formato público (capítulo, tópico etc.) usado pelos componentes; a fonte (demo ou CMS) é trocada sem reescrever a UI.
 6. **Guardrails explícitos em cada issue.** A issue diz o que **não** fazer naquela fase para o agente não adiantar infraestrutura sozinho.
 7. **Prova visual.** Toda entrega visual registra screenshots em 360 px e desktop (e teclado/foco quando houver interação).
@@ -26,14 +26,14 @@ Isso não adia o piso de segurança. Continuam valendo desde sempre: respostas d
 
 ## Visão geral das fases
 
-| Fase  | Nome                                                                 | Resultado visível                                                                                                                                         | Fora de escopo                                                                         |
-| ----- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **1** | Plataforma e corte vertical (**concluída**)                          | Base em produção                                                                                                                                          | —                                                                                      |
-| **2** | Laboratório visual e ferramentas (**implementada**)                  | Direção visual aprovada, tokens, kit de componentes e mapa de telas/ferramentas do MVP em `/laboratorio` (vitrine restrita a admin)                       | Schema, migrações, CMS novo, preview, revalidação                                      |
-| **3** | Jornada navegável com dados fictícios (**promovida à raiz pública**) | Leitura, Raio-X, plano pessoal, progresso, emergência, privacidade e apoio navegáveis em `/` com dados fictícios; `/admin` reconstruído no design do site | Banco, CMS, login de leitor, dados reais                                               |
-| **4** | Conteúdo real mínimo (piloto)                                        | `Capitulos` enxuto no `/admin`, rotas públicas já promovidas lendo do CMS e primeiro capítulo publicado pela pessoa escritora                             | Rascunhos/versões, Lexical completo, preview, coleção de tópicos, revalidação por slug |
-| **5** | Operação de conteúdo completa                                        | Rascunhos/versões, blocos do editor, preview autenticado, tópicos sincronizados, emergência no CMS, revalidação por slug e guia final                     | Endurecimento de lançamento                                                            |
-| **6** | Endurecimento e lançamento                                           | Acessibilidade, desempenho, SEO, privacidade/segurança, E2E/visual, operação e checklist de lançamento                                                    | Novas features                                                                         |
+| Fase  | Nome                                                | Resultado visível                                                                                                                                                   | Fora de escopo                                                                         |
+| ----- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **1** | Plataforma e corte vertical (**concluída**)         | Base em produção                                                                                                                                                    | —                                                                                      |
+| **2** | Laboratório visual e ferramentas (**implementada**) | Direção visual aprovada, tokens, kit de componentes e mapa de telas/ferramentas do MVP na view `/admin/laboratorio` (vitrine restrita a admin em qualquer ambiente) | Schema, migrações, CMS novo, preview, revalidação                                      |
+| **3** | Jornada navegável (**promovida à raiz pública**)    | Leitura, Raio-X, plano pessoal, progresso, ajuda, privacidade e apoio navegáveis em `/`; `/admin` reconstruído no design do site                                    | Banco, CMS, login de leitor, dados reais                                               |
+| **4** | Conteúdo real mínimo (piloto) (**implementada**)    | `Artigos` + globais `Ajuda`/`Sobre`/`Duvidas` no `/admin`, rotas públicas lendo do CMS, seed idempotente, eventos de revalidação e guia v0                          | Rascunhos/versões, Lexical completo, preview, coleção de tópicos, revalidação por slug |
+| **5** | Operação de conteúdo completa                       | Rascunhos/versões, blocos do editor, preview autenticado, tópicos sincronizados, emergência no CMS, revalidação por slug e guia final                               | Endurecimento de lançamento                                                            |
+| **6** | Endurecimento e lançamento                          | Acessibilidade, desempenho, SEO, privacidade/segurança, E2E/visual, operação e checklist de lançamento                                                              | Novas features                                                                         |
 
 **Produção de conteúdo** não é mais uma fase no fim: começa como piloto na Fase 4 e corre em paralelo às Fases 5 e 6.
 
@@ -43,13 +43,13 @@ Isso não adia o piso de segurança. Continuam valendo desde sempre: respostas d
 
 Entregáveis:
 
-- Rota `src/app/(frontend)/laboratorio/` fora da navegação pública, com `notFound()` quando `APP_ENV=prod`, `noindex` e sem entrada em sitemap/robots. Em `dev` e `preview` serve para iterar e mostrar ao mantenedor; desde a v5 é restrita a admin (sem login → `/admin/login`; editor → 404).
-- Dados fictícios isolados em `src/conteudo-demo/` e tipos públicos de conteúdo em `src/lib/conteudo/tipos.ts`, sem dependência do Payload.
+- Vitrine do laboratório como view administrativa `/admin/laboratorio`, restrita a admin em qualquer ambiente, inclusive produção (sem login → `/admin/login`; editor → 404); `/laboratorio` redireciona para lá com `noindex/nofollow`. (Na v5 a vitrine ficou restrita a admin; na v6 saiu de `/laboratorio` e deixou de depender de `APP_ENV`.)
+- Dados fictícios isolados em `src/conteudo-demo/` (em `src/`, importados só por `LaboratorioAdmin.tsx`; o seed fora de `src/` também os usa como origem) e tipos públicos de conteúdo em `src/lib/conteudo/tipos.ts`, sem dependência do Payload.
 - Tokens em `src/styles/globals.css` validados/evoluídos (paleta, tipografia, escala, espaçamento, raios, estados, foco) e kit inicial em `src/components/`: shell, navegação, botões/links, cartões, tipografia de leitura, blocos "Faça agora"/"Atenção"/"Saiba mais", alerta de emergência e campos do Raio-X.
 - `docs/DIRECAO-VISUAL.md`: direção visual aprovada, tom de voz, inventário das ferramentas do MVP (Raio-X, manual pessoal, progresso, emergência e o que mais for aprovado) e o que fica explicitamente de fora.
 - Fluxo de verificação visual: screenshots em 360 px e desktop pelo navegador; Vitest apenas para lógica pura.
 
-Guardrails: nenhuma mudança de schema, migração, coleção, global, hook ou integração; nenhuma dependência de UI pesada; dados fictícios só em `(jornada)`/`laboratorio` (na Fase 2, apenas laboratório).
+Guardrails: na Fase 2, nenhuma mudança de schema, migração, coleção, global, hook ou integração; nenhuma dependência de UI pesada; dados fictícios restritos ao laboratório (na v6, `LaboratorioAdmin.tsx`).
 
 ## Fase 3 — Jornada navegável com dados fictícios
 
@@ -65,18 +65,20 @@ Critério de saída: percorrer no celular (360 px) da chegada ao plano pessoal e
 
 Guardrails: sem banco, CMS, login de leitor ou chamadas de rede com dados do perfil. As rotas públicas da jornada já existem com dados fictícios de demonstração (decisão do mantenedor enquanto o site não é anunciado); `/admin` não é login de leitor.
 
-## Fase 4 — Conteúdo real mínimo (piloto)
+## Fase 4 — Conteúdo real mínimo (piloto) — implementada em 22/12/2026
 
-**Objetivo:** a pessoa escritora consegue publicar um capítulo real e o site público exibe esse conteúdo.
+**Objetivo:** a pessoa escritora consegue publicar artigos reais e o site público exibe esse conteúdo.
 
-Entregáveis:
+Entregue:
 
-- Coleção `Capitulos` enxuta: título, slug, resumo, eixo, tópicos (seleção a partir da lista canônica pura), tempo de leitura, capa, corpo em blocos simples (parágrafo e destaque), fontes oficiais, data de revisão e campo "publicado". Sem rascunhos/versões nem blocos customizados de Lexical.
-- Queries públicas com o cache/TTL já existente e regra de somente publicados. Sem hooks de revalidação nesta fase (atraso de até 5 minutos é aceitável no piloto).
-- Trocar a fonte fictícia nas rotas públicas já promovidas (`/`, `/manual`, `/capitulos/[slug]`, `/raio-x`, `/meu-manual`, `/progresso`, `/emergencia`, `/privacidade`, `/sobre`, `/duvidas`, `/configuracoes`) pelas queries públicas, removendo a dependência de `src/conteudo-demo/` nessas rotas.
-- `docs/GUIA-DE-CONTEUDO.md` v0 e um capítulo-exemplo real semeado; a pessoa escritora começa o piloto.
+- Coleção `Artigos`: ID numérico nativo como link público (`/artigos/{id}`), `titulo`, `slug` interno estável (gerado no `beforeValidate`, preserva progresso local/motor/links antigos), `publicado`, `autor` (padrão Lidriel), `resumo`, `eixo`, `tempoLeituraMinutos`, `revisadoEm`, `topicos` (seleção a partir da lista canônica pura), `fontes` (mínimo uma) e `blocos` (`paragrafo`, `facaAgora`, `atencao`, `saibaMais`, cada um com `para` opcional). Sem rascunhos/versões nem Lexical.
+- Globais `Ajuda` (canais de emergência, primeiros passos e lembretes), `Sobre` e `Duvidas`, editáveis por staff.
+- Queries públicas em `src/lib/conteudo/queries.ts` com cache/TTL e fallback seguro, somente conteúdo publicado; normalização pura em `src/lib/conteudo/artigos.ts`; eventos `artigos`, `ajuda`, `sobre` e `duvidas` no `/revalidar` com hooks `revalidarConteudo` (respeitando `context.skipRevalidate` e publicação).
+- Rotas públicas lendo do CMS: `/` (redirector no cliente para `/bem-vindo` sem perfil ou `/manual` com perfil), `/bem-vindo`, `/manual`, `/artigos`, `/artigos/[id]`, `/raio-x`, `/progresso`, `/ajuda`, `/privacidade`, `/sobre`, `/duvidas`, `/configuracoes`, com redirecionamentos legados (`/meu-manual`, `/emergencia`, `/capitulos/[slug]`) e `/laboratorio` → `/admin/laboratorio`.
+- `scripts/semear-conteudo.ts` (`npm run db:seed:conteudo`): 18 artigos + 3 globais a partir de `src/conteudo-demo/`, idempotente, com limpeza dos textos de demonstração (fontes `example.org` permanecem até revisão).
+- `docs/GUIA-DE-CONTEUDO.md` v0, painel com views amigáveis (`/admin/painel`, `/conteudo`, `/laboratorio`, `/usuarios`, `/instrucoes`, `/sair`), `ConfiguracoesSite` oculta e fora da navegação/metadados (remoção física em segundo deploy).
 
-Guardrails: sem coleção `Topicos`, preview ou `PaginaEmergencia` no CMS ainda (a página de emergência pode nascer com conteúdo versionado no código até a Fase 5); sem instalar Lexical com blocos customizados; migração versionada e regras de acesso público continuam obrigatórias.
+Guardrails mantidos: sem coleção `Topicos`, preview ou `PaginaEmergencia` no CMS ainda; sem Lexical com blocos customizados; migração versionada e regras de acesso público continuam obrigatórias.
 
 ## Fase 5 — Operação de conteúdo completa
 
@@ -134,6 +136,6 @@ Texto curto que o mantenedor pode colar em uma nova sessão do Claude Code.
 
 - **F2:** laboratório + identidade/tokens/kit; mapa de telas e ferramentas do MVP + fluxo de verificação visual.
 - **F3:** leitura; Raio-X + motor + armazenamento local; experiência personalizada/emergência/privacidade; promoção às rotas públicas com dados fictícios, `/laboratorio` restrito a admin, `/admin` reconstruído no design do site e seção `ADMIN` na sidebar.
-- **F4:** `Capitulos` mínimo + troca da fonte fictícia pelas queries do CMS nas rotas públicas; guia v0 + capítulo piloto.
+- **F4 (implementada):** `Artigos` + globais `Ajuda`/`Sobre`/`Duvidas` no CMS, seed idempotente, rotas públicas lendo do CMS, eventos `artigos`/`ajuda`/`sobre`/`duvidas`, views amigáveis do admin e guia v0.
 - **F5:** tópicos (sync/contrato); capítulos completo (Lexical/blocos/rascunhos/versões); preview + revalidação por slug; emergência no CMS + guia final.
 - **F6:** acessibilidade/desempenho/SEO; privacidade/segurança/E2E/visual; operação e checklist de lançamento.

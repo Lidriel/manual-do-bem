@@ -25,8 +25,8 @@ export function EmergenciaJornada({ conteudo, canais, capituloSocorro }: Emergen
         texto={conteudo.texto}
         canais={canais}
         nota={conteudo.nota}
-        hrefSocorro={capituloSocorro ? ROTAS_JORNADA.capitulo(capituloSocorro.slug) : undefined}
-        rotuloSocorro="Ler capítulo de socorro"
+        hrefSocorro={capituloSocorro ? ROTAS_JORNADA.artigo(capituloSocorro.id) : undefined}
+        rotuloSocorro="Ler artigo de socorro"
       />
 
       <section aria-labelledby="titulo-primeiros-passos" className="flex flex-col gap-4">
@@ -72,23 +72,22 @@ export function EmergenciaJornada({ conteudo, canais, capituloSocorro }: Emergen
 
       {capituloSocorro ? (
         <Cartao className="flex flex-col gap-3" destaque>
-          <Selo variante="destaque">Capítulo de socorro</Selo>
+          <Selo variante="destaque">Artigo de socorro</Selo>
           <h2 className="font-titulo text-2xl leading-tight font-semibold text-texto text-balance">
             {capituloSocorro.titulo}
           </h2>
           <p className="text-texto-suave text-pretty">{capituloSocorro.resumo}</p>
           <div>
-            <BotaoLink href={ROTAS_JORNADA.capitulo(capituloSocorro.slug)} variante="secundario">
-              Ler capítulo de socorro
+            <BotaoLink href={ROTAS_JORNADA.artigo(capituloSocorro.id)} variante="secundario">
+              Ler artigo de socorro
             </BotaoLink>
           </div>
         </Cartao>
       ) : null}
 
       <p className="text-sm leading-relaxed text-texto-suave">
-        Esta página de demonstração não substitui os serviços de emergência, CRAS, Defensoria,
-        Procon ou serviços de saúde. Em uma emergência real, procure os canais oficiais da sua
-        cidade.
+        Esta página não substitui os serviços de emergência, CRAS, Defensoria, Procon ou serviços de
+        saúde. Em uma emergência real, procure os canais oficiais da sua cidade.
       </p>
     </div>
   )

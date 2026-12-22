@@ -9,20 +9,20 @@ import { ROTAS_JORNADA } from './rotas'
 export const SECOES_NAVEGACAO_JORNADA: SecaoBarraLateral[] = [
   {
     itens: [
-      { rotulo: 'BEM-VINDO', enfase: 'BEM-VINDO', href: ROTAS_JORNADA.inicio },
+      { rotulo: 'BEM-VINDO', enfase: 'BEM-VINDO', href: ROTAS_JORNADA.bemVindo },
       { rotulo: 'RAIO-X financeiro', enfase: 'RAIO-X', href: ROTAS_JORNADA.raiox },
     ],
   },
   {
     itens: [
-      { rotulo: 'seu MANUAL', enfase: 'MANUAL', href: ROTAS_JORNADA.meuManual },
+      { rotulo: 'seu MANUAL', enfase: 'MANUAL', href: ROTAS_JORNADA.manual },
       {
         rotulo: 'todos os ARTIGOS',
         enfase: 'ARTIGOS',
-        href: ROTAS_JORNADA.manual,
-        tambemAtivoEm: [ROTAS_JORNADA.capitulos],
+        href: ROTAS_JORNADA.artigos,
+        tambemAtivoEm: [ROTAS_JORNADA.artigos],
       },
-      { rotulo: 'canais de AJUDA', enfase: 'AJUDA', href: ROTAS_JORNADA.emergencia },
+      { rotulo: 'canais de AJUDA', enfase: 'AJUDA', href: ROTAS_JORNADA.ajuda },
     ],
   },
   {

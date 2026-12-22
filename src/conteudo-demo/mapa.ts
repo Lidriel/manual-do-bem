@@ -9,26 +9,31 @@ export const MAPA_COMPONENTES_DEMO = [
   { rotulo: 'Direção e tokens', href: '#direcao' },
   { rotulo: 'Botões e links', href: '#componentes' },
   { rotulo: 'Cartões de catálogo', href: '#componentes' },
-  { rotulo: 'Leitura de capítulo', href: '#leitura' },
+  { rotulo: 'Leitura de artigo', href: '#leitura' },
   { rotulo: 'Alerta de emergência', href: '#emergencia' },
   { rotulo: 'Campos do Raio-X', href: '#raio-x' },
 ]
 
 export const MAPA_TELAS_DEMO = [
   {
-    nome: 'Início',
+    nome: 'Bem-vindo',
     descricao: 'Chegada com atalhos para o Raio-X, o manual e ajuda imediata.',
-    href: ROTAS_JORNADA.inicio,
+    href: ROTAS_JORNADA.bemVindo,
   },
   {
     nome: 'Manual',
-    descricao: 'Catálogo de capítulos publicados, organizados por eixo e tópico.',
+    descricao: 'Manual pessoal com prioridades de sobrevivência e direitos antes de poupar.',
     href: ROTAS_JORNADA.manual,
   },
   {
-    nome: 'Capítulo',
-    descricao: 'Leitura com blocos de ação, atenção, fontes oficiais e data de revisão.',
-    href: ROTAS_JORNADA.capitulo('quando-o-mes-nao-fecha'),
+    nome: 'Artigos',
+    descricao: 'Catálogo de artigos publicados, organizados por eixo e tópico.',
+    href: ROTAS_JORNADA.artigos,
+  },
+  {
+    nome: 'Artigo',
+    descricao: 'Leitura por ID com blocos de ação, atenção, fontes oficiais e data de revisão.',
+    href: ROTAS_JORNADA.artigo(1),
   },
   {
     nome: 'Raio-X',
@@ -36,19 +41,14 @@ export const MAPA_TELAS_DEMO = [
     href: ROTAS_JORNADA.raiox,
   },
   {
-    nome: 'Meu manual',
-    descricao: 'Plano pessoal com prioridades de sobrevivência e direitos antes de poupar.',
-    href: ROTAS_JORNADA.meuManual,
-  },
-  {
     nome: 'Progresso',
-    descricao: 'Capítulos lidos e leitura em andamento, guardados só neste aparelho.',
+    descricao: 'Artigos lidos e leitura em andamento, guardados só neste aparelho.',
     href: ROTAS_JORNADA.progresso,
   },
   {
-    nome: 'Emergência',
-    descricao: 'Canais oficiais e primeiro capítulo de socorro, sempre a um toque.',
-    href: ROTAS_JORNADA.emergencia,
+    nome: 'Ajuda e emergência',
+    descricao: 'Canais oficiais e artigo de socorro, sempre a um toque.',
+    href: ROTAS_JORNADA.ajuda,
   },
   {
     nome: 'Privacidade',

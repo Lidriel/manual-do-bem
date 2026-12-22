@@ -1098,3 +1098,151 @@ textarea::placeholder {
     transition: none;
   }
 }
+
+/* ---------- Atalhos das views de conteúdo ---------- */
+
+.admin-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.875rem var(--gutter-h, 1.5rem);
+  border-bottom: 1px solid var(--admin-borda);
+  background: var(--admin-superficie-alta);
+  font-size: 0.9375rem;
+}
+
+.admin-atalhos__texto {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--admin-texto-suave);
+}
+
+.admin-atalhos__texto code,
+.admin-instrucoes code {
+  font-size: 0.875em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 0.125rem 0.25rem;
+  border: 1px solid var(--admin-borda);
+  background: var(--admin-superficie);
+  color: var(--admin-texto);
+}
+
+.admin-atalhos__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-atalhos__lista a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--admin-texto);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--admin-borda-forte);
+  text-underline-offset: 3px;
+}
+
+.admin-atalhos__lista a:hover {
+  text-decoration-color: var(--admin-texto);
+}
+
+/* ---------- Instruções administrativas ---------- */
+
+.admin-instrucoes {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.admin-instrucoes .admin-painel__cabecalho {
+  margin-bottom: 0;
+}
+
+.admin-instrucoes__indice {
+  padding: 1.25rem;
+  border: 1px solid var(--admin-borda);
+  background: var(--admin-superficie-alta);
+}
+
+.admin-instrucoes__indice ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-instrucoes__indice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--admin-texto);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--admin-borda-forte);
+  text-underline-offset: 3px;
+}
+
+.admin-instrucoes__indice a:hover {
+  text-decoration-color: var(--admin-texto);
+}
+
+.admin-instrucoes__secao {
+  scroll-margin-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--admin-borda);
+}
+
+.admin-instrucoes__secao h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--admin-fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--admin-texto);
+}
+
+.admin-instrucoes__secao p {
+  max-width: 68ch;
+  margin: 0 0 0.875rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--admin-texto);
+}
+
+.admin-instrucoes__secao p:last-child {
+  margin-bottom: 0;
+}
+
+.admin-instrucoes__secao ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  max-width: 68ch;
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: square;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--admin-texto);
+}
+
+.admin-instrucoes__secao li::marker {
+  color: var(--admin-destaque);
+}
+
+.admin-instrucoes__secao strong {
+  font-weight: 700;
+}
+
+.admin-instrucoes .admin-painel__rodape {
+  margin-top: 0;
+}

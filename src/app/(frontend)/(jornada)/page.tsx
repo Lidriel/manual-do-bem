@@ -1,13 +1,24 @@
-import { InicioJornada } from '@/components/jornada/InicioJornada'
-import { RESUMOS_CAPITULOS_DEMO } from '@/conteudo-demo/capitulos'
-import { CANAIS_EMERGENCIA_DEMO } from '@/conteudo-demo/emergencia'
+'use client'
 
-import { metadataJornada } from './metadata'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 
-export const metadata = metadataJornada('Início')
+import { Cartao } from '@/components/ui/Cartao'
+import { useSessaoJornada } from '@/components/jornada/SessaoJornadaProvider'
+import { rotaInicial } from '@/lib/jornada/rotas'
 
 export default function JornadaInicioPage() {
+  const router = useRouter()
+  const { carregado, temPerfil } = useSessaoJornada()
+
+  useEffect(() => {
+    if (!carregado) return
+    router.replace(rotaInicial(temPerfil))
+  }, [carregado, temPerfil, router])
+
   return (
-    <InicioJornada capitulos={RESUMOS_CAPITULOS_DEMO} canaisEmergencia={CANAIS_EMERGENCIA_DEMO} />
+    <Cartao>
+      <p className="text-texto-suave">Abrindo o seu manual…</p>
+    </Cartao>
   )
 }

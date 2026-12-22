@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-/** Metadados comuns das telas públicas da jornada (conteúdo de demonstração). */
+/** Metadados comuns das telas públicas da jornada. */
 export function metadataJornada(titulo: string): Metadata {
   return {
     title: titulo,

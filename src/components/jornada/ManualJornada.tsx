@@ -29,15 +29,15 @@ export function ManualJornada({ capitulos }: ManualJornadaProps) {
               {grupo.eixo}
             </h2>
             <Selo>
-              {grupo.capitulos.length} {grupo.capitulos.length === 1 ? 'capítulo' : 'capítulos'}
+              {grupo.capitulos.length} {grupo.capitulos.length === 1 ? 'artigo' : 'artigos'}
             </Selo>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {grupo.capitulos.map((capitulo) => (
               <CartaoCapitulo
-                key={capitulo.slug}
+                key={capitulo.id}
                 capitulo={capitulo}
-                href={ROTAS_JORNADA.capitulo(capitulo.slug)}
+                href={ROTAS_JORNADA.artigo(capitulo.id)}
               />
             ))}
           </div>
@@ -50,8 +50,8 @@ export function ManualJornada({ capitulos }: ManualJornadaProps) {
 function CartaoResumo({ total }: { total: number }) {
   return (
     <p className="border border-borda bg-superficie px-4 py-3 text-sm leading-relaxed text-texto-suave">
-      {total} capítulos fictícios de demonstração, organizados pelos mesmos eixos do catálogo real.
-      O Raio-X escolhe por onde começar e abre os trechos marcados para o seu perfil.
+      {total} {total === 1 ? 'artigo publicado' : 'artigos publicados'}, organizados por eixo. O
+      Raio-X escolhe por onde começar e abre os trechos marcados para o seu perfil.
     </p>
   )
 }

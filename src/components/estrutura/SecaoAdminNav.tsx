@@ -14,10 +14,14 @@ function itemAdminAtivo(item: ItemBarraLateral, caminhoAtual: string): boolean {
   const atual = normalizarCaminho(caminhoAtual)
   const alvo = normalizarCaminho(item.href)
   if (atual === alvo) return true
-  if (alvo.startsWith('/admin/') && alvo !== '/admin/logout') {
-    return atual.startsWith(`${alvo}/`)
-  }
-  return false
+  if (alvo === '/admin/painel' && atual === '/admin') return true
+  if (alvo === '/admin/sair') return false
+  if (atual.startsWith(`${alvo}/`)) return true
+
+  return (item.tambemAtivoEm ?? []).some((prefixo) => {
+    const base = normalizarCaminho(prefixo)
+    return atual === base || atual.startsWith(`${base}/`)
+  })
 }
 
 function RotuloItem({ item }: { item: ItemBarraLateral }) {
@@ -45,7 +49,6 @@ export function SecaoAdminNav({ itens }: { itens: ItemBarraLateral[] }) {
       </li>
       {itens.map((item) => {
         const ativo = itemAdminAtivo(item, caminhoAtual)
-        const sair = item.href === '/admin/logout'
         return (
           <li key={item.href} className="bl-item">
             <Link
@@ -55,11 +58,7 @@ export function SecaoAdminNav({ itens }: { itens: ItemBarraLateral[] }) {
               className="bl-link"
             >
               <span className="bl-link-text">
-                {sair ? (
-                  <span className="bl-logout-label">{item.rotulo}</span>
-                ) : (
-                  <RotuloItem item={item} />
-                )}
+                <RotuloItem item={item} />
               </span>
             </Link>
           </li>

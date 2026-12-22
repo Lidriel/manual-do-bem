@@ -34,10 +34,9 @@ export function LeituraCapituloJornada({ capitulo }: LeituraCapituloJornadaProps
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <BotaoLink href={ROTAS_JORNADA.manual} variante="fantasma" className="px-2">
-            <span aria-hidden="true">←</span> Manual
+          <BotaoLink href={ROTAS_JORNADA.artigos} variante="fantasma" className="px-2">
+            <span aria-hidden="true">←</span> Artigos
           </BotaoLink>
-          <Selo variante="alerta">Demonstração · dados fictícios</Selo>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lido ? <Selo variante="destaque">Lido</Selo> : null}
@@ -52,7 +51,7 @@ export function LeituraCapituloJornada({ capitulo }: LeituraCapituloJornadaProps
       {carregado && temPerfil ? (
         <Cartao className="flex flex-col gap-2 p-4">
           <p className="text-sm leading-relaxed text-texto-suave">
-            Este capítulo se adapta ao seu perfil. Os trechos com o selo{' '}
+            Este artigo se adapta ao seu perfil. Os trechos com o selo{' '}
             <Selo variante="destaque">Para você</Selo> aparecem por causa das suas respostas neste
             aparelho.
           </p>
@@ -62,8 +61,8 @@ export function LeituraCapituloJornada({ capitulo }: LeituraCapituloJornadaProps
       {carregado && !temPerfil ? (
         <Cartao className="flex flex-col gap-3 p-4">
           <p className="text-sm leading-relaxed text-texto-suave">
-            Você está vendo só os trechos gerais deste capítulo. Responda ao Raio-X para ver também
-            os trechos feitos para o seu perfil.
+            Você está vendo só os trechos gerais deste artigo. Responda ao Raio-X para ver também os
+            trechos feitos para o seu perfil.
           </p>
           <div>
             <BotaoLink href={ROTAS_JORNADA.raiox} variante="secundario">
@@ -78,17 +77,17 @@ export function LeituraCapituloJornada({ capitulo }: LeituraCapituloJornadaProps
       <Cartao className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-3">
           {lido ? (
-            <Selo variante="destaque">Capítulo lido</Selo>
+            <Selo variante="destaque">Artigo lido</Selo>
           ) : (
             <Botao onClick={() => marcarLido(slug)} disabled={!carregado}>
               Marcar como lido
             </Botao>
           )}
-          <BotaoLink href={ROTAS_JORNADA.meuManual} variante="secundario">
-            Ver meu manual
-          </BotaoLink>
           <BotaoLink href={ROTAS_JORNADA.manual} variante="secundario">
-            Ver manual completo
+            Abrir meu manual
+          </BotaoLink>
+          <BotaoLink href={ROTAS_JORNADA.artigos} variante="secundario">
+            Ver todos os artigos
           </BotaoLink>
         </div>
         <AvisoModoSalvamento />

@@ -134,7 +134,7 @@ export function FluxoRaioX({ capitulos, canaisEmergencia }: FluxoRaioXProps) {
             <span aria-hidden="true" className="text-destaque">
               •
             </span>
-            O manual só mostra capítulos e trechos que combinam com o que você respondeu.
+            O manual só mostra artigos e trechos que combinam com o que você respondeu.
           </li>
           <li className="flex gap-2">
             <span aria-hidden="true" className="text-destaque">
@@ -148,7 +148,7 @@ export function FluxoRaioX({ capitulos, canaisEmergencia }: FluxoRaioXProps) {
             {sessao.temPerfil ? 'Refazer minhas respostas' : 'Começar'}
           </Botao>
           {sessao.temPerfil ? (
-            <BotaoLink href={ROTAS_JORNADA.meuManual} variante="secundario">
+            <BotaoLink href={ROTAS_JORNADA.manual} variante="secundario">
               Ver meu manual
             </BotaoLink>
           ) : null}
@@ -249,9 +249,8 @@ export function FluxoRaioX({ capitulos, canaisEmergencia }: FluxoRaioXProps) {
             titulo={alerta.titulo}
             texto={alerta.texto}
             canais={canaisEmergencia}
-            nota="Demonstração — canais fictícios"
-            hrefSocorro={ROTAS_JORNADA.emergencia}
-            rotuloSocorro="Ver canais de emergência"
+            hrefSocorro={ROTAS_JORNADA.ajuda}
+            rotuloSocorro="Ver canais de ajuda"
           />
         ))}
 
@@ -262,8 +261,8 @@ export function FluxoRaioX({ capitulos, canaisEmergencia }: FluxoRaioXProps) {
           </h2>
           <p className="leading-relaxed text-texto-suave text-pretty">
             {temPrioridades
-              ? 'Estes são os capítulos que mais combinam com o seu momento, na ordem de prioridade: primeiro o que protege a sua vida e o seu dinheiro, depois o que ajuda a crescer.'
-              : 'As suas respostas não indicaram uma urgência específica. Comece por estes capítulos base; você pode refazer o Raio-X quando quiser.'}
+              ? 'Estes são os artigos que mais combinam com o seu momento, na ordem de prioridade: primeiro o que protege a sua vida e o seu dinheiro, depois o que ajuda a crescer.'
+              : 'As suas respostas não indicaram uma urgência específica. Comece por estes artigos base; você pode refazer o Raio-X quando quiser.'}
           </p>
           {sessao.consentimento && sessao.armazenamentoDisponivel ? (
             <p className="border border-borda bg-superficie-alta px-4 py-3 text-sm leading-relaxed text-texto-suave">
@@ -305,15 +304,14 @@ export function FluxoRaioX({ capitulos, canaisEmergencia }: FluxoRaioXProps) {
         ) : (
           <Cartao>
             <p className="text-texto-suave">
-              Nenhum capítulo publicado no catálogo de demonstração corresponde a estas respostas
-              por enquanto.
+              Nenhum artigo publicado no catálogo corresponde a estas respostas por enquanto.
             </p>
           </Cartao>
         )}
 
         <div className="flex flex-wrap gap-3">
-          <BotaoLink href={ROTAS_JORNADA.meuManual}>Abrir meu manual</BotaoLink>
-          <BotaoLink href={ROTAS_JORNADA.manual} variante="secundario">
+          <BotaoLink href={ROTAS_JORNADA.manual}>Abrir meu manual</BotaoLink>
+          <BotaoLink href={ROTAS_JORNADA.artigos} variante="secundario">
             Ver manual completo
           </BotaoLink>
           <Botao variante="secundario" onClick={refazer}>

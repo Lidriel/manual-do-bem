@@ -6,7 +6,8 @@ import type { Perfil } from '@/lib/raio-x/perfil'
 import { TOPICOS } from '@/lib/raio-x/topicos'
 
 function catalogoCompleto(): CapituloResumo[] {
-  return TOPICOS.map((topico) => ({
+  return TOPICOS.map((topico, indice) => ({
+    id: indice + 1,
     slug: `cap-${topico.slug}`,
     titulo: topico.nome,
     resumo: 'Demonstração',
@@ -155,6 +156,7 @@ describe('motor de recomendação', () => {
   it('ignora tópicos sem capítulo publicado e slugs desconhecidos no catálogo', () => {
     const catalogo: CapituloResumo[] = [
       {
+        id: 1,
         slug: 'so-um',
         titulo: 'Só um',
         resumo: 'Demo',
@@ -183,6 +185,7 @@ describe('motor de recomendação', () => {
       { apertoFinanceiro: 'falta-muito', rendaFaixa: 'ate-um-minimo', dividas: 'atrasadas' },
       [
         {
+          id: 1,
           slug: 'cap-unico',
           titulo: 'Capítulo único',
           resumo: 'Demo',

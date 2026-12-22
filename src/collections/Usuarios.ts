@@ -94,7 +94,7 @@ export const Usuarios: CollectionConfig = {
       label: 'Papel',
       options: [
         {
-          label: 'Administrador — gerencia tudo, inclusive usuários e configurações',
+          label: 'Administrador — gerencia tudo, inclusive usuários, laboratório e instruções',
           value: 'admin',
         },
         { label: 'Editor — cria e edita conteúdo e mídia', value: 'editor' },

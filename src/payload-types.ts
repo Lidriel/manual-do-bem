@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     usuarios: Usuario;
     midia: Midia;
+    artigos: Artigo;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +79,7 @@ export interface Config {
   collectionsSelect: {
     usuarios: UsuariosSelect<false> | UsuariosSelect<true>;
     midia: MidiaSelect<false> | MidiaSelect<true>;
+    artigos: ArtigosSelect<false> | ArtigosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -89,9 +91,15 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'configuracoes-site': ConfiguracoesSite;
+    ajuda: Ajuda;
+    sobre: Sobre;
+    duvidas: Duvida;
   };
   globalsSelect: {
     'configuracoes-site': ConfiguracoesSiteSelect<false> | ConfiguracoesSiteSelect<true>;
+    ajuda: AjudaSelect<false> | AjudaSelect<true>;
+    sobre: SobreSelect<false> | SobreSelect<true>;
+    duvidas: DuvidasSelect<false> | DuvidasSelect<true>;
   };
   locale: null;
   widgets: {
@@ -211,6 +219,302 @@ export interface Midia {
   };
 }
 /**
+ * Artigos do manual. O número do artigo (ID) aparece na lista e forma o endereço público /artigos/ID. Só artigos marcados como publicados aparecem no site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "artigos".
+ */
+export interface Artigo {
+  id: number;
+  titulo: string;
+  /**
+   * Gerado automaticamente a partir do título. Não altere: ele mantém o progresso de leitura e os links antigos funcionando.
+   */
+  slug: string;
+  /**
+   * Só artigos publicados aparecem no site público.
+   */
+  publicado?: boolean | null;
+  autor: string;
+  /**
+   * Aparece nos cartões e no topo do artigo. Máximo de 320 caracteres.
+   */
+  resumo: string;
+  eixo:
+    | 'Sobrevivência'
+    | 'Direitos e proteção'
+    | 'Dívidas e crédito'
+    | 'Trabalho e renda'
+    | 'Família, moradia e mobilidade'
+    | 'Armadilhas e hábitos'
+    | 'Crescimento e propósito';
+  tempoLeituraMinutos: number;
+  revisadoEm: string;
+  /**
+   * Tópicos canônicos usados pelo Raio-X para recomendar o artigo. Selecione ao menos um.
+   */
+  topicos: (
+    | 'socorro'
+    | 'beneficios-e-tarifas'
+    | 'orcamento'
+    | 'cortar-assinaturas'
+    | 'direitos-basicos'
+    | 'curriculo'
+    | 'precificacao'
+    | 'mei'
+    | 'renda-extra'
+    | 'renegociar-dividas'
+    | 'golpes-financeiros'
+    | 'cursos-rapidos'
+    | 'emprego-basico'
+    | 'fundo-de-emergencia'
+    | 'nome-sujo'
+    | 'vicios-e-bets'
+    | 'ferramentas-de-trabalho'
+    | 'trocar-de-emprego'
+    | 'escala-6x1'
+    | 'dividas-com-agiota'
+    | 'imposto-familiar'
+    | 'creche-e-rede-de-apoio'
+    | 'transporte'
+    | 'saude-e-trabalho'
+    | 'moradia'
+    | 'reserva-maior'
+    | 'carreira-e-negocio'
+    | 'realizar-sonho'
+  )[];
+  /**
+   * O conteúdo educativo precisa de pelo menos uma fonte oficial visível.
+   */
+  fontes: {
+    orgao: string;
+    titulo: string;
+    url: string;
+    id?: string | null;
+  }[];
+  /**
+   * Monte o artigo em blocos. Os trechos com condições marcadas são a base da versão adaptativa futura: hoje eles aparecem filtrados pelo perfil do Raio-X.
+   */
+  blocos: (
+    | {
+        texto: string;
+        /**
+         * Deixe vazio para mostrar o trecho para todo mundo. Se marcar uma ou mais condições, o trecho aparece apenas para leitores com pelo menos uma delas (versão adaptativa).
+         */
+        para?:
+          | (
+              | 'emergencia'
+              | 'rendaApertada'
+              | 'rendaEquilibrada'
+              | 'baixaRenda'
+              | 'moraDeAluguel'
+              | 'financiaCasa'
+              | 'semMoradiaFixa'
+              | 'moraSozinho'
+              | 'moraComFamilia'
+              | 'temFilhos'
+              | 'filhoPequeno'
+              | 'semRedeApoio'
+              | 'redeApoioParcial'
+              | 'sustentaOutros'
+              | 'desempregado'
+              | 'trabalhoInformal'
+              | 'fazBicos'
+              | 'trabalhaComCarteira'
+              | 'escala6x1'
+              | 'longoDeslocamento'
+              | 'interior'
+              | 'mulher'
+              | 'homem'
+              | 'fuma'
+              | 'bebe'
+              | 'usaBets'
+              | 'temHabitoQueSuga'
+              | 'temDividas'
+              | 'dividasAtrasadas'
+              | 'negativado'
+              | 'talvezNegativado'
+              | 'dividaAgiota'
+              | 'sofreuGolpe'
+              | 'saudeAfastaTrabalho'
+              | 'sonhoCasa'
+              | 'sonhoNegocio'
+              | 'sonhoEstudo'
+              | 'sonhoEstabilidade'
+            )[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'paragrafo';
+      }
+    | {
+        titulo?: string | null;
+        itens: {
+          texto: string;
+          id?: string | null;
+        }[];
+        /**
+         * Deixe vazio para mostrar o trecho para todo mundo. Se marcar uma ou mais condições, o trecho aparece apenas para leitores com pelo menos uma delas (versão adaptativa).
+         */
+        para?:
+          | (
+              | 'emergencia'
+              | 'rendaApertada'
+              | 'rendaEquilibrada'
+              | 'baixaRenda'
+              | 'moraDeAluguel'
+              | 'financiaCasa'
+              | 'semMoradiaFixa'
+              | 'moraSozinho'
+              | 'moraComFamilia'
+              | 'temFilhos'
+              | 'filhoPequeno'
+              | 'semRedeApoio'
+              | 'redeApoioParcial'
+              | 'sustentaOutros'
+              | 'desempregado'
+              | 'trabalhoInformal'
+              | 'fazBicos'
+              | 'trabalhaComCarteira'
+              | 'escala6x1'
+              | 'longoDeslocamento'
+              | 'interior'
+              | 'mulher'
+              | 'homem'
+              | 'fuma'
+              | 'bebe'
+              | 'usaBets'
+              | 'temHabitoQueSuga'
+              | 'temDividas'
+              | 'dividasAtrasadas'
+              | 'negativado'
+              | 'talvezNegativado'
+              | 'dividaAgiota'
+              | 'sofreuGolpe'
+              | 'saudeAfastaTrabalho'
+              | 'sonhoCasa'
+              | 'sonhoNegocio'
+              | 'sonhoEstudo'
+              | 'sonhoEstabilidade'
+            )[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'facaAgora';
+      }
+    | {
+        titulo?: string | null;
+        texto: string;
+        /**
+         * Deixe vazio para mostrar o trecho para todo mundo. Se marcar uma ou mais condições, o trecho aparece apenas para leitores com pelo menos uma delas (versão adaptativa).
+         */
+        para?:
+          | (
+              | 'emergencia'
+              | 'rendaApertada'
+              | 'rendaEquilibrada'
+              | 'baixaRenda'
+              | 'moraDeAluguel'
+              | 'financiaCasa'
+              | 'semMoradiaFixa'
+              | 'moraSozinho'
+              | 'moraComFamilia'
+              | 'temFilhos'
+              | 'filhoPequeno'
+              | 'semRedeApoio'
+              | 'redeApoioParcial'
+              | 'sustentaOutros'
+              | 'desempregado'
+              | 'trabalhoInformal'
+              | 'fazBicos'
+              | 'trabalhaComCarteira'
+              | 'escala6x1'
+              | 'longoDeslocamento'
+              | 'interior'
+              | 'mulher'
+              | 'homem'
+              | 'fuma'
+              | 'bebe'
+              | 'usaBets'
+              | 'temHabitoQueSuga'
+              | 'temDividas'
+              | 'dividasAtrasadas'
+              | 'negativado'
+              | 'talvezNegativado'
+              | 'dividaAgiota'
+              | 'sofreuGolpe'
+              | 'saudeAfastaTrabalho'
+              | 'sonhoCasa'
+              | 'sonhoNegocio'
+              | 'sonhoEstudo'
+              | 'sonhoEstabilidade'
+            )[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'atencao';
+      }
+    | {
+        titulo?: string | null;
+        texto: string;
+        link?: {
+          rotulo?: string | null;
+          url?: string | null;
+        };
+        /**
+         * Deixe vazio para mostrar o trecho para todo mundo. Se marcar uma ou mais condições, o trecho aparece apenas para leitores com pelo menos uma delas (versão adaptativa).
+         */
+        para?:
+          | (
+              | 'emergencia'
+              | 'rendaApertada'
+              | 'rendaEquilibrada'
+              | 'baixaRenda'
+              | 'moraDeAluguel'
+              | 'financiaCasa'
+              | 'semMoradiaFixa'
+              | 'moraSozinho'
+              | 'moraComFamilia'
+              | 'temFilhos'
+              | 'filhoPequeno'
+              | 'semRedeApoio'
+              | 'redeApoioParcial'
+              | 'sustentaOutros'
+              | 'desempregado'
+              | 'trabalhoInformal'
+              | 'fazBicos'
+              | 'trabalhaComCarteira'
+              | 'escala6x1'
+              | 'longoDeslocamento'
+              | 'interior'
+              | 'mulher'
+              | 'homem'
+              | 'fuma'
+              | 'bebe'
+              | 'usaBets'
+              | 'temHabitoQueSuga'
+              | 'temDividas'
+              | 'dividasAtrasadas'
+              | 'negativado'
+              | 'talvezNegativado'
+              | 'dividaAgiota'
+              | 'sofreuGolpe'
+              | 'saudeAfastaTrabalho'
+              | 'sonhoCasa'
+              | 'sonhoNegocio'
+              | 'sonhoEstudo'
+              | 'sonhoEstabilidade'
+            )[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'saibaMais';
+      }
+  )[];
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -241,6 +545,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'midia';
         value: number | Midia;
+      } | null)
+    | ({
+        relationTo: 'artigos';
+        value: number | Artigo;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -366,6 +674,81 @@ export interface MidiaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "artigos_select".
+ */
+export interface ArtigosSelect<T extends boolean = true> {
+  titulo?: T;
+  slug?: T;
+  publicado?: T;
+  autor?: T;
+  resumo?: T;
+  eixo?: T;
+  tempoLeituraMinutos?: T;
+  revisadoEm?: T;
+  topicos?: T;
+  fontes?:
+    | T
+    | {
+        orgao?: T;
+        titulo?: T;
+        url?: T;
+        id?: T;
+      };
+  blocos?:
+    | T
+    | {
+        paragrafo?:
+          | T
+          | {
+              texto?: T;
+              para?: T;
+              id?: T;
+              blockName?: T;
+            };
+        facaAgora?:
+          | T
+          | {
+              titulo?: T;
+              itens?:
+                | T
+                | {
+                    texto?: T;
+                    id?: T;
+                  };
+              para?: T;
+              id?: T;
+              blockName?: T;
+            };
+        atencao?:
+          | T
+          | {
+              titulo?: T;
+              texto?: T;
+              para?: T;
+              id?: T;
+              blockName?: T;
+            };
+        saibaMais?:
+          | T
+          | {
+              titulo?: T;
+              texto?: T;
+              link?:
+                | T
+                | {
+                    rotulo?: T;
+                    url?: T;
+                  };
+              para?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -425,6 +808,87 @@ export interface ConfiguracoesSite {
   createdAt?: string | null;
 }
 /**
+ * Conteúdo da página de ajuda (/ajuda) e canais usados nos alertas de emergência do Raio-X. Alterações publicadas aparecem sem novo deploy.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ajuda".
+ */
+export interface Ajuda {
+  id: number;
+  titulo: string;
+  /**
+   * Explica quando a pessoa deve procurar ajuda antes de qualquer conta.
+   */
+  texto: string;
+  /**
+   * Frase curta exibida ao lado do selo de emergência.
+   */
+  nota: string;
+  primeirosPassos: {
+    texto: string;
+    id?: string | null;
+  }[];
+  lembretes: {
+    texto: string;
+    id?: string | null;
+  }[];
+  /**
+   * Contatos exibidos no alerta de emergência e na página de ajuda. Preencha apenas canais oficiais e confiáveis.
+   */
+  canais: {
+    nome: string;
+    contato: string;
+    descricao?: string | null;
+    /**
+     * Endereço para ligar, acessar ou abrir o canal (ex.: https://...).
+     */
+    href?: string | null;
+    id?: string | null;
+  }[];
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Conteúdo da página “Sobre o projeto” (/sobre). Alterações publicadas aparecem sem novo deploy.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sobre".
+ */
+export interface Sobre {
+  id: number;
+  paragrafos: {
+    texto: string;
+    id?: string | null;
+  }[];
+  principios: {
+    titulo: string;
+    texto: string;
+    id?: string | null;
+  }[];
+  /**
+   * Deixa claro que o conteúdo é educativo e não substitui serviços oficiais.
+   */
+  aviso: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Perguntas e respostas da página “Dúvidas frequentes” (/duvidas). Alterações publicadas aparecem sem novo deploy.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "duvidas".
+ */
+export interface Duvida {
+  id: number;
+  itens: {
+    pergunta: string;
+    resposta: string;
+    id?: string | null;
+  }[];
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "configuracoes-site_select".
  */
@@ -432,6 +896,78 @@ export interface ConfiguracoesSiteSelect<T extends boolean = true> {
   nome?: T;
   descricaoCurta?: T;
   contato?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ajuda_select".
+ */
+export interface AjudaSelect<T extends boolean = true> {
+  titulo?: T;
+  texto?: T;
+  nota?: T;
+  primeirosPassos?:
+    | T
+    | {
+        texto?: T;
+        id?: T;
+      };
+  lembretes?:
+    | T
+    | {
+        texto?: T;
+        id?: T;
+      };
+  canais?:
+    | T
+    | {
+        nome?: T;
+        contato?: T;
+        descricao?: T;
+        href?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sobre_select".
+ */
+export interface SobreSelect<T extends boolean = true> {
+  paragrafos?:
+    | T
+    | {
+        texto?: T;
+        id?: T;
+      };
+  principios?:
+    | T
+    | {
+        titulo?: T;
+        texto?: T;
+        id?: T;
+      };
+  aviso?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "duvidas_select".
+ */
+export interface DuvidasSelect<T extends boolean = true> {
+  itens?:
+    | T
+    | {
+        pergunta?: T;
+        resposta?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

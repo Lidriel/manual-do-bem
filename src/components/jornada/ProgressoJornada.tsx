@@ -37,12 +37,12 @@ export function ProgressoJornada({ capitulos }: ProgressoJornadaProps) {
         <div className="flex flex-wrap items-center gap-2">
           <Selo variante="destaque">Neste aparelho</Selo>
           <span className="text-sm text-texto-suave">
-            {lidos.length} de {total} capítulos marcados como lidos
+            {lidos.length} de {total} artigos marcados como lidos
           </span>
         </div>
         <div
           role="progressbar"
-          aria-label="Capítulos lidos"
+          aria-label="Artigos lidos"
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={lidos.length}
@@ -54,8 +54,8 @@ export function ProgressoJornada({ capitulos }: ProgressoJornadaProps) {
           />
         </div>
         <p className="text-sm leading-relaxed text-texto-suave">
-          O progresso funciona mesmo sem responder ao Raio-X. Marcar um capítulo como lido é um
-          apoio para acompanhar o seu caminho, não uma cobrança.
+          O progresso funciona mesmo sem responder ao Raio-X. Marcar um artigo como lido é um apoio
+          para acompanhar o seu caminho, não uma cobrança.
         </p>
         <AvisoModoSalvamento />
       </Cartao>
@@ -79,8 +79,8 @@ export function ProgressoJornada({ capitulos }: ProgressoJornadaProps) {
             </h3>
             <p className="text-texto-suave text-pretty">{emAndamento.resumo}</p>
             <div>
-              <BotaoLink href={ROTAS_JORNADA.capitulo(emAndamento.slug)}>
-                {progresso.lidos.includes(emAndamento.slug) ? 'Reler capítulo' : 'Continuar lendo'}
+              <BotaoLink href={ROTAS_JORNADA.artigo(emAndamento.id)}>
+                {progresso.lidos.includes(emAndamento.slug) ? 'Reler artigo' : 'Continuar lendo'}
               </BotaoLink>
             </div>
           </Cartao>
@@ -89,7 +89,7 @@ export function ProgressoJornada({ capitulos }: ProgressoJornadaProps) {
 
       <section aria-labelledby="titulo-lidos" className="flex flex-col gap-4">
         <h2 id="titulo-lidos" className="font-titulo text-2xl font-semibold text-texto">
-          Capítulos lidos
+          Artigos lidos
         </h2>
         {lidos.length > 0 ? (
           <ul className="flex list-none flex-col gap-3 p-0">
@@ -106,7 +106,7 @@ export function ProgressoJornada({ capitulos }: ProgressoJornadaProps) {
                     </p>
                   </div>
                   <BotaoLink
-                    href={ROTAS_JORNADA.capitulo(capitulo.slug)}
+                    href={ROTAS_JORNADA.artigo(capitulo.id)}
                     variante="fantasma"
                     className="min-h-11 px-2"
                   >
@@ -119,12 +119,12 @@ export function ProgressoJornada({ capitulos }: ProgressoJornadaProps) {
         ) : (
           <Cartao className="flex flex-col gap-3">
             <p className="text-texto-suave">
-              Você ainda não marcou nenhum capítulo como lido. Escolha um capítulo do manual e toque
-              em “Marcar como lido” ao terminar.
+              Você ainda não marcou nenhum artigo como lido. Escolha um artigo e toque em “Marcar
+              como lido” ao terminar.
             </p>
             <div>
-              <BotaoLink href={ROTAS_JORNADA.manual} variante="secundario">
-                Abrir o manual
+              <BotaoLink href={ROTAS_JORNADA.artigos} variante="secundario">
+                Abrir os artigos
               </BotaoLink>
             </div>
           </Cartao>
@@ -132,7 +132,7 @@ export function ProgressoJornada({ capitulos }: ProgressoJornadaProps) {
       </section>
 
       <div className="flex flex-wrap gap-3">
-        <BotaoLink href={ROTAS_JORNADA.meuManual}>Ver meu manual</BotaoLink>
+        <BotaoLink href={ROTAS_JORNADA.manual}>Abrir meu manual</BotaoLink>
         <BotaoLink href={ROTAS_JORNADA.privacidade} variante="secundario">
           Privacidade e meus dados
         </BotaoLink>

@@ -29,7 +29,7 @@ export function CartaoCapitulo({ capitulo, href = '#' }: CartaoCapituloProps) {
           Revisado em {capitulo.revisadoEm.split('-').reverse().join('/')}
         </p>
         <BotaoLink href={href} variante="fantasma" className="min-h-11 px-2">
-          Ler capítulo <span aria-hidden="true">→</span>
+          Ler artigo <span aria-hidden="true">→</span>
         </BotaoLink>
       </div>
     </Cartao>

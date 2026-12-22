@@ -18,7 +18,8 @@ import {
 } from '@/lib/raio-x/perfil'
 import { TOPICOS } from '@/lib/raio-x/topicos'
 
-const CATALOGO_COMPLETO: CapituloResumo[] = TOPICOS.map((topico) => ({
+const CATALOGO_COMPLETO: CapituloResumo[] = TOPICOS.map((topico, indice) => ({
+  id: indice + 1,
   slug: `cap-${topico.slug}`,
   titulo: topico.nome,
   resumo: 'Demonstração',

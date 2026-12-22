@@ -56,6 +56,9 @@ export function LeituraCapitulo({
 
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-texto-suave">
           <p>
+            Por <span className="font-semibold text-texto">{capitulo.autor}</span>
+          </p>
+          <p>
             Revisado em{' '}
             <time dateTime={capitulo.revisadoEm}>{formatarData(capitulo.revisadoEm)}</time>
           </p>
