@@ -471,7 +471,7 @@ Quatro telas na mesma rota, sem respostas na URL:
 ### Fase 4 — conteúdo real mínimo (implementada em 22/12/2026)
 
 - CMS: coleção `Artigos` (ID numérico público, `slug` interno, `publicado`, autor padrão Lidriel, `fontes`, `blocos` com `para` como seleção múltipla de `CONDICOES`) e globais `Ajuda`, `Sobre` e `Duvidas`.
-- Queries públicas cacheadas com tags `artigos`/`ajuda`/`sobre`/`duvidas` e eventos no `/revalidar`; seed idempotente `npm run db:seed:conteudo` (18 artigos + 3 globais) e migração `20261222_032858_artigos_e_paginas_apoio`.
+- Queries públicas cacheadas com tags `artigos`/`ajuda`/`sobre`/`duvidas` e eventos no `/revalidar`; seed idempotente `npm run db:seed:conteudo` (18 artigos + 3 globais; `--somente-se-vazio` roda no `vercel-build` para popular ambientes vazios) e migração `20261222_032858_artigos_e_paginas_apoio`.
 - Rotas públicas da tabela da seção 8 lendo do CMS; redirecionamentos `/meu-manual`, `/emergencia`, `/capitulos/[slug]` e `/laboratorio`.
 - Mesmos módulos puros e mesmo contrato de `localStorage` (versão 1); nada do perfil vai para o servidor. A vitrine `/admin/laboratorio` continua sem filtro de perfil.
 
