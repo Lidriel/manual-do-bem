@@ -1,6 +1,6 @@
 /**
  * Conteúdo fictício das telas de apoio da jornada (Sobre, Dúvidas).
- * Nunca usar como orientação real. Importado apenas pelo laboratório.
+ * Nunca usar como orientação real. Importado pelas rotas da jornada e pelo laboratório.
  */
 
 export const SOBRE_PROJETO_DEMO = {
@@ -30,26 +30,26 @@ export const DUVIDAS_FREQUENTES_DEMO = [
   {
     pergunta: 'O Manual do BEM é gratuito?',
     resposta:
-      'Sim. O acesso ao manual e ao Raio-X é gratuito e não há login de leitor. (Resposta de demonstração do laboratório.)',
+      'Sim. O acesso ao manual e ao Raio-X é gratuito e não há login de leitor. (Resposta de demonstração.)',
   },
   {
     pergunta: 'Para onde vão as minhas respostas do Raio-X?',
     resposta:
-      'Para lugar nenhum: elas ficam somente no seu aparelho, depois de você escolher salvar. Nada é enviado ao servidor, ao banco de dados ou a ferramentas de terceiros. (Resposta de demonstração do laboratório.)',
+      'Para lugar nenhum: elas ficam somente no seu aparelho, depois de você escolher salvar. Nada é enviado ao servidor, ao banco de dados ou a ferramentas de terceiros. (Resposta de demonstração.)',
   },
   {
     pergunta: 'Preciso responder tudo?',
     resposta:
-      'Não. Todas as perguntas são opcionais e você pode pular qualquer uma. Sem perfil, o manual mostra a trilha geral e os capítulos completos. (Resposta de demonstração do laboratório.)',
+      'Não. Todas as perguntas são opcionais e você pode pular qualquer uma. Sem perfil, o manual mostra a trilha geral e os capítulos completos. (Resposta de demonstração.)',
   },
   {
     pergunta: 'Como apago os dados guardados neste aparelho?',
     resposta:
-      'Em Configurações ou em Privacidade, use “Apagar meus dados”. Isso remove respostas do Raio-X e progresso de leitura do navegador. (Resposta de demonstração do laboratório.)',
+      'Em Configurações ou em Privacidade, use “Apagar meus dados”. Isso remove respostas do Raio-X e progresso de leitura do navegador. (Resposta de demonstração.)',
   },
   {
     pergunta: 'O manual substitui ajuda de emergência?',
     resposta:
-      'Não. Em risco de vida, falta de comida, ameaça ou violência, procure primeiro os canais oficiais de ajuda. O conteúdo é educativo e não substitui CRAS, Defensoria, Procon, serviços de saúde ou emergência. (Resposta de demonstração do laboratório.)',
+      'Não. Em risco de vida, falta de comida, ameaça ou violência, procure primeiro os canais oficiais de ajuda. O conteúdo é educativo e não substitui CRAS, Defensoria, Procon, serviços de saúde ou emergência. (Resposta de demonstração.)',
   },
 ]

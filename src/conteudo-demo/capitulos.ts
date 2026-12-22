@@ -1,9 +1,9 @@
 import type { CapituloPublico, CapituloResumo, FonteOficial } from '@/lib/conteudo/tipos'
 
 /**
- * Conteúdo fictício para o laboratório visual e para a jornada de demonstração.
- * Só pode ser importado por arquivos em src/app/(frontend)/laboratorio/.
- * Nunca usar em rotas públicas, queries, cache ou metadados.
+ * Conteúdo fictício da jornada de demonstração, usado nas rotas públicas e no laboratório.
+ * Só pode ser importado por arquivos em src/app/(frontend)/(jornada)/ e src/app/(frontend)/laboratorio/.
+ * Não importar em rotas do CMS, queries, cache ou metadados.
  *
  * Os tópicos usam os slugs canônicos de src/lib/raio-x/topicos.ts.
  * Blocos com `para` são trechos condicionais (ver docs/FLUXO-ADAPTATIVO.md).

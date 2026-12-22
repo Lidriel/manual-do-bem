@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 
 import { AlertaEmergencia } from '@/components/conteudo/AlertaEmergencia'
 import { CartaoCapitulo } from '@/components/conteudo/CartaoCapitulo'
@@ -17,7 +17,13 @@ import {
 } from '@/conteudo-demo/emergencia'
 import { CAPITULOS_DEMO, RESUMOS_CAPITULOS_DEMO } from '@/conteudo-demo/capitulos'
 import { MAPA_COMPONENTES_DEMO, MAPA_TELAS_APOIO_DEMO, MAPA_TELAS_DEMO } from '@/conteudo-demo/mapa'
+import { eAdmin } from '@/lib/acesso'
+import { obterUsuarioAtual } from '@/lib/auth/sessao'
+import { ROTAS_JORNADA } from '@/lib/jornada/rotas'
+import { decidirAcessoLaboratorio } from '@/lib/laboratorio/acesso'
 import { laboratorioDisponivel } from '@/lib/laboratorio/disponivel'
+
+export const instant = false
 
 export const metadata: Metadata = {
   title: 'Laboratório visual',
@@ -43,8 +49,17 @@ const AMOSTRAS_COR = [
   { nome: 'Destaque', classe: 'bg-destaque', token: '--color-destaque' },
 ]
 
-export default function LaboratorioPage() {
-  if (!laboratorioDisponivel(process.env.APP_ENV)) notFound()
+export default async function LaboratorioPage() {
+  const disponivel = laboratorioDisponivel(process.env.APP_ENV)
+  const usuario = disponivel ? await obterUsuarioAtual() : null
+  const decisao = decidirAcessoLaboratorio({
+    disponivel,
+    autenticado: Boolean(usuario),
+    admin: eAdmin(usuario),
+  })
+
+  if (decisao === 'login') redirect('/admin/login')
+  if (decisao !== 'permitido') notFound()
 
   const capituloPrincipal = CAPITULOS_DEMO[0]
 
@@ -61,7 +76,7 @@ export default function LaboratorioPage() {
           desenvolvimento e preview.
         </p>
         <div className="flex flex-wrap gap-3">
-          <BotaoLink href="/laboratorio/jornada">Abrir a jornada de demonstração</BotaoLink>
+          <BotaoLink href={ROTAS_JORNADA.inicio}>Abrir a jornada de demonstração</BotaoLink>
           <BotaoLink href="#mapa" variante="secundario">
             Mapa do laboratório
           </BotaoLink>
@@ -111,9 +126,9 @@ export default function LaboratorioPage() {
                 Telas da jornada (demonstração)
               </h3>
               <p className="text-sm text-texto-suave">
-                As oito telas da jornada e as três telas de apoio estão navegáveis no laboratório
-                pela barra lateral, com dados fictícios e perfil apenas neste aparelho. Aguardando
-                validação do mantenedor antes da Fase 4.
+                As oito telas da jornada e as três telas de apoio estão navegáveis nas rotas
+                públicas pela barra lateral, com dados fictícios de demonstração e perfil apenas
+                neste aparelho.
               </p>
             </div>
             <ol className="grid list-none gap-3 p-0 sm:grid-cols-2">
@@ -352,7 +367,7 @@ export default function LaboratorioPage() {
             marcado por borda e barra lateral além da cor. As respostas ficam no aparelho e nunca
             são enviadas ao servidor. O fluxo completo está em{' '}
             <Link
-              href="/laboratorio/jornada/raio-x"
+              href={ROTAS_JORNADA.raiox}
               className="inline-flex min-h-11 items-center text-destaque underline decoration-destaque/50 underline-offset-4 hover:decoration-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
             >
               Raio-X de demonstração

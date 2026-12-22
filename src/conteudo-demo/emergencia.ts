@@ -1,7 +1,7 @@
 import type { CanalEmergencia, ItemNavegacao, OpcaoRaioX } from '@/lib/conteudo/tipos'
 
 /**
- * Dados fictícios do laboratório. Nunca usar como orientação real.
+ * Dados fictícios da jornada de demonstração. Nunca usar como orientação real.
  */
 
 export const CANAIS_EMERGENCIA_DEMO: CanalEmergencia[] = [

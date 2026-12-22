@@ -37,7 +37,7 @@ export function LeituraCapituloJornada({ capitulo }: LeituraCapituloJornadaProps
           <BotaoLink href={ROTAS_JORNADA.manual} variante="fantasma" className="px-2">
             <span aria-hidden="true">←</span> Manual
           </BotaoLink>
-          <Selo variante="alerta">Laboratório · dados fictícios</Selo>
+          <Selo variante="alerta">Demonstração · dados fictícios</Selo>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {lido ? <Selo variante="destaque">Lido</Selo> : null}

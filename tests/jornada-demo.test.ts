@@ -88,21 +88,32 @@ describe('catálogo fictício da jornada', () => {
 })
 
 describe('navegação e emergência de demonstração', () => {
-  it('todas as telas do mapa apontam para o laboratório', () => {
+  it('todas as telas do mapa apontam para as rotas públicas na raiz', () => {
     expect(MAPA_TELAS_DEMO.length).toBe(8)
-    for (const tela of MAPA_TELAS_DEMO) {
-      expect(tela.href.startsWith('/laboratorio/jornada')).toBe(true)
-    }
+    expect(MAPA_TELAS_DEMO.map((tela) => tela.href)).toEqual([
+      '/',
+      '/manual',
+      '/capitulos/quando-o-mes-nao-fecha',
+      '/raio-x',
+      '/meu-manual',
+      '/progresso',
+      '/emergencia',
+      '/privacidade',
+    ])
     expect(MAPA_TELAS_APOIO_DEMO.length).toBe(3)
-    for (const tela of MAPA_TELAS_APOIO_DEMO) {
-      expect(tela.href.startsWith('/laboratorio/jornada')).toBe(true)
-    }
+    expect(MAPA_TELAS_APOIO_DEMO.map((tela) => tela.href)).toEqual([
+      '/sobre',
+      '/duvidas',
+      '/configuracoes',
+    ])
+
     const itensBarra = SECOES_NAVEGACAO_JORNADA_DEMO.flatMap((secao) => secao.itens)
     for (const item of [...itensBarra, ...RODAPE_JORNADA_DEMO]) {
       expect(
-        item.href === '/laboratorio' || item.href.startsWith('/laboratorio/jornada'),
-        `link fora do laboratório: ${item.href}`,
+        item.href.startsWith('/laboratorio') === false,
+        `link ainda aponta para o laboratório: ${item.href}`,
       ).toBe(true)
+      expect(item.href.startsWith('/'), `link inválido: ${item.href}`).toBe(true)
     }
   })
 
@@ -130,10 +141,14 @@ describe('navegação e emergência de demonstração', () => {
     ])
   })
 
-  it('telas de apoio têm rotas próprias sob a jornada', () => {
-    expect(ROTAS_JORNADA.sobre).toBe('/laboratorio/jornada/sobre')
-    expect(ROTAS_JORNADA.duvidas).toBe('/laboratorio/jornada/duvidas')
-    expect(ROTAS_JORNADA.configuracoes).toBe('/laboratorio/jornada/configuracoes')
+  it('telas de apoio têm rotas públicas próprias', () => {
+    expect(ROTAS_JORNADA.inicio).toBe('/')
+    expect(ROTAS_JORNADA.sobre).toBe('/sobre')
+    expect(ROTAS_JORNADA.duvidas).toBe('/duvidas')
+    expect(ROTAS_JORNADA.configuracoes).toBe('/configuracoes')
+    expect(ROTAS_JORNADA.capitulo('quando-o-mes-nao-fecha')).toBe(
+      '/capitulos/quando-o-mes-nao-fecha',
+    )
   })
 
   it('conteúdo de emergência está identificado como fictício', () => {

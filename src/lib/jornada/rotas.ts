@@ -1,22 +1,19 @@
 /**
- * Rotas da jornada de demonstração no laboratório (Fase 3).
- * Módulo puro. Quando as telas forem promovidas na Fase 4, estes caminhos
- * passam a apontar para as rotas públicas equivalentes (/manual, /raio-x...).
+ * Rotas públicas da jornada adaptativa.
+ * Módulo puro. As telas vivem na raiz do site (route group `(jornada)`).
  */
 
-export const BASE_JORNADA = '/laboratorio/jornada'
-
 export const ROTAS_JORNADA = {
-  inicio: BASE_JORNADA,
-  manual: `${BASE_JORNADA}/manual`,
-  raiox: `${BASE_JORNADA}/raio-x`,
-  meuManual: `${BASE_JORNADA}/meu-manual`,
-  progresso: `${BASE_JORNADA}/progresso`,
-  emergencia: `${BASE_JORNADA}/emergencia`,
-  privacidade: `${BASE_JORNADA}/privacidade`,
-  sobre: `${BASE_JORNADA}/sobre`,
-  duvidas: `${BASE_JORNADA}/duvidas`,
-  configuracoes: `${BASE_JORNADA}/configuracoes`,
-  capitulos: `${BASE_JORNADA}/capitulos`,
-  capitulo: (slug: string) => `${BASE_JORNADA}/capitulos/${slug}`,
+  inicio: '/',
+  manual: '/manual',
+  raiox: '/raio-x',
+  meuManual: '/meu-manual',
+  progresso: '/progresso',
+  emergencia: '/emergencia',
+  privacidade: '/privacidade',
+  sobre: '/sobre',
+  duvidas: '/duvidas',
+  configuracoes: '/configuracoes',
+  capitulos: '/capitulos',
+  capitulo: (slug: string) => `/capitulos/${slug}`,
 } as const

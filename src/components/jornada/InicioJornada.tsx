@@ -34,7 +34,7 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-4">
-        <Selo variante="alerta">Laboratório · jornada fictícia</Selo>
+        <Selo variante="alerta">Demonstração · jornada fictícia</Selo>
         <h1 className="max-w-3xl font-titulo text-4xl leading-[1.05] font-semibold tracking-tight text-texto text-balance sm:text-6xl">
           Um manual que começa onde você está.
         </h1>
@@ -155,8 +155,8 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
       </Cartao>
 
       <p className="text-sm leading-relaxed text-texto-suave">
-        Esta jornada usa dados fictícios de demonstração e vive apenas no laboratório. Nada do que
-        você responde ou lê sai deste aparelho.
+        Esta jornada usa dados fictícios de demonstração. Nada do que você responde ou lê sai deste
+        aparelho.
       </p>
     </div>
   )

@@ -116,5 +116,4 @@ export const SECOES_NAVEGACAO_JORNADA_DEMO: SecaoBarraLateral[] = [
 export const RODAPE_JORNADA_DEMO: ItemNavegacao[] = [
   { rotulo: 'Progresso', href: ROTAS_JORNADA.progresso },
   { rotulo: 'Privacidade', href: ROTAS_JORNADA.privacidade },
-  { rotulo: 'Voltar ao laboratório', href: '/laboratorio' },
 ]
