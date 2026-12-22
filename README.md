@@ -2,7 +2,7 @@
 
 > **BEM** é um trocadilho para **Brasileiro Emergente**. O Manual do BEM é um livro interativo e adaptativo de educação socioeconômica e financeira para brasileiros, no ar em [manualdobem.com.br](https://manualdobem.com.br).
 
-**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). A página mínima antiga da Fase 1 foi excluída. A **Fase 2 — Laboratório visual e ferramentas** foi implementada em `/laboratorio` (dados fictícios, tokens, kit inicial, mapa de telas e inventário do MVP); a vitrine agora é restrita a admin (sem login → `/admin/login`; editor → 404; em `APP_ENV=prod` → 404 e `noindex`). A **Fase 3 — Jornada adaptativa** foi promovida para as rotas públicas na raiz, ainda com dados fictícios de demonstração até o CMS real da Fase 4: Início (`/`), Manual (`/manual`), Capítulo (`/capitulos/[slug]`), Raio-X (`/raio-x`), Meu manual (`/meu-manual`), Progresso (`/progresso`), Emergência (`/emergencia`), Privacidade (`/privacidade`) e apoio (`/sobre`, `/duvidas`, `/configuracoes`), com motor puro no navegador, blocos condicionais por perfil e dados somente no aparelho; o mapa em fluxograma está em [`docs/FLUXO-ADAPTATIVO.md`](docs/FLUXO-ADAPTATIVO.md). O painel `/admin` foi reconstruído no design monocromático claro do site e reaproveita a **mesma barra lateral** da home (marca, grupos públicos e seção **ADMIN** com atalhos, inclusive Mídias e Laboratório, para admin), com tipografia de 16 px igual à da home; o login e o dashboard seguem os mesmos cartões, bordas finas e foco preto. Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
+**Estado atual:** Fase 1 concluída e em produção em `https://manualdobem.com.br` (Next.js + Payload CMS + Neon + Vercel Blob). A página mínima antiga da Fase 1 foi excluída. A **Fase 2 — Laboratório visual e ferramentas** virou a view administrativa `/admin/laboratorio` (dados fictícios, tokens, kit inicial, mapa de telas e inventário do MVP), **somente admin em qualquer ambiente** (inclusive produção); `/laboratorio` apenas redireciona para lá. A **Fase 3 — Jornada adaptativa** vive nas rotas públicas da raiz e já lê o **CMS real** (Fase 4): a raiz `/` decide no aparelho entre `/bem-vindo` (sem Raio-X) e `/manual` (com perfil); a navegação usa `/bem-vindo`, `/raio-x`, `/manual`, `/artigos`, `/artigos/[id]`, `/ajuda`, `/sobre`, `/duvidas` e `/configuracoes` (redirecionamentos legados: `/meu-manual` → `/manual`, `/emergencia` → `/ajuda`, `/capitulos/[slug]` → `/artigos/{id}`). Os 18 artigos e as telas de apoio (Ajuda/Emergência, Sobre e Dúvidas) vivem no CMS (`Artigos`, `Ajuda`, `Sobre`, `Duvidas`), com autoria de Lidriel, ID numérico público (`/artigos/1`, `/artigos/2`…) e blocos condicionais `para`; o motor puro e os dados do leitor continuam somente no aparelho. O mapa em fluxograma está em [`docs/FLUXO-ADAPTATIVO.md`](docs/FLUXO-ADAPTATIVO.md). O painel `/admin` foi reconstruído no design monocromático claro do site e reaproveita a **mesma barra lateral** da home, com os atalhos `PAINEL administrativo` (`/admin/painel`), `CONTEÚDOS adaptativos` (`/admin/conteudo`), `LABORATÓRIO` (`/admin/laboratorio`), `painel de USUÁRIOS` (`/admin/usuarios`), `INSTRUÇÕES administrativas` (`/admin/instrucoes`) e `SAIR` (`/admin/sair`) e tipografia de 16 px igual à da home; `Configurações do site` segue oculta no schema apenas para compatibilidade e sairá em um segundo deploy. Veja o roteiro completo em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o estado dos ambientes em [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -83,25 +83,25 @@ Leitor (celular) ──▶ Next.js na Vercel ──▶ Neon PostgreSQL (conteúd
                          └─▶ Vercel Blob (imagens e variantes WebP)
 ```
 
-| Área            | Escolha                                                            | Por quê                                                                                                                                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aplicação       | Next.js 16 (App Router) + React + TypeScript estrito na Vercel     | Já está no seu stack; páginas públicas renderizadas no servidor/ISR (rápidas e boas para SEO) e painel no mesmo projeto.                                                                                                                                                     |
-| Banco           | Neon (PostgreSQL)                                                  | Já é o banco do seu curso. Guarda conteúdo, mídias, usuários e configurações. Dados pessoais do leitor **não** vão para o banco.                                                                                                                                             |
-| CMS e painel    | Payload CMS 3 dentro do Next.js                                    | Painel em `/admin` pronto e bonito, biblioteca de mídia, rascunhos, versões e controle de acesso. Código aberto, sem mensalidade; usa o próprio Next.js e o Neon. Na Fase 4 entra um CMS mínimo de capítulos; o editor rico (Lexical) com blocos visuais fica para a Fase 5. |
-| Imagens         | Vercel Blob + redimensionamento pelo Payload                       | Upload pelo painel, variantes otimizadas para celular (`miniatura`, `cartao`, `capa`) em WebP no Blob público, com URLs diretas aceitas pelo `next/image`; armazenamento fora do repositório.                                                                                |
-| Estilo          | Tailwind CSS 4 com tokens em CSS variables                         | Mobile-first, tema claro monocromático, cantos retos sem sombra, contrastes centralizados e componentes consistentes.                                                                                                                                                        |
-| Personalização  | Motor de regras em TypeScript, só no navegador (Fases 3–4)         | Determinístico, testável e transparente ("por que recomendamos isso"), sem custo de IA. Respostas nunca saem do aparelho.                                                                                                                                                    |
-| Dados do leitor | `localStorage` versionado, com consentimento explícito (Fases 3–4) | Saúde, dívidas, apostas e benefícios ficam só no aparelho. Sem login de leitor e sem risco de vazamento no banco.                                                                                                                                                            |
-| Hospedagem      | Vercel (plano Hobby)                                               | Deploy automático, previews de cada branch/PR, HTTPS e domínio próprio.                                                                                                                                                                                                      |
-| Analytics       | Cloudflare Web Analytics (sem cookies) ou nenhum (fase futura)     | Só visitas agregadas. Nunca enviar respostas do Raio-X nem usar pixels de terceiros.                                                                                                                                                                                         |
-| Qualidade       | ESLint, Prettier, Vitest e GitHub Actions                          | A cada push: lint, tipos, testes e build.                                                                                                                                                                                                                                    |
+| Área            | Escolha                                                            | Por quê                                                                                                                                                                                                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aplicação       | Next.js 16 (App Router) + React + TypeScript estrito na Vercel     | Já está no seu stack; páginas públicas renderizadas no servidor/ISR (rápidas e boas para SEO) e painel no mesmo projeto.                                                                                                                                                                                                           |
+| Banco           | Neon (PostgreSQL)                                                  | Já é o banco do seu curso. Guarda conteúdo, mídias, usuários e configurações. Dados pessoais do leitor **não** vão para o banco.                                                                                                                                                                                                   |
+| CMS e painel    | Payload CMS 3 dentro do Next.js                                    | Painel em `/admin` pronto e bonito, biblioteca de mídia, artigos/blocos e controle de acesso. Código aberto, sem mensalidade; usa o próprio Next.js e o Neon. Na Fase 4 entrou o CMS mínimo (`Artigos` + globais `Ajuda`, `Sobre`, `Duvidas`); rascunhos/versões e o editor rico (Lexical) com blocos visuais ficam para a Fase 5. |
+| Imagens         | Vercel Blob + redimensionamento pelo Payload                       | Upload pelo painel, variantes otimizadas para celular (`miniatura`, `cartao`, `capa`) em WebP no Blob público, com URLs diretas aceitas pelo `next/image`; armazenamento fora do repositório.                                                                                                                                      |
+| Estilo          | Tailwind CSS 4 com tokens em CSS variables                         | Mobile-first, tema claro monocromático, cantos retos sem sombra, contrastes centralizados e componentes consistentes.                                                                                                                                                                                                              |
+| Personalização  | Motor de regras em TypeScript, só no navegador (Fases 3–4)         | Determinístico, testável e transparente ("por que recomendamos isso"), sem custo de IA. Respostas nunca saem do aparelho.                                                                                                                                                                                                          |
+| Dados do leitor | `localStorage` versionado, com consentimento explícito (Fases 3–4) | Saúde, dívidas, apostas e benefícios ficam só no aparelho. Sem login de leitor e sem risco de vazamento no banco.                                                                                                                                                                                                                  |
+| Hospedagem      | Vercel (plano Hobby)                                               | Deploy automático, previews de cada branch/PR, HTTPS e domínio próprio.                                                                                                                                                                                                                                                            |
+| Analytics       | Cloudflare Web Analytics (sem cookies) ou nenhum (fase futura)     | Só visitas agregadas. Nunca enviar respostas do Raio-X nem usar pixels de terceiros.                                                                                                                                                                                                                                               |
+| Qualidade       | ESLint, Prettier, Vitest e GitHub Actions                          | A cada push: lint, tipos, testes e build.                                                                                                                                                                                                                                                                                          |
 
 Fora do MVP, por decisão consciente: login de leitor, sincronização entre aparelhos, IA generativa, app nativo e CMS próprio.
 
 ### Cache e revalidação (Next.js 16.5.3)
 
 - `@payload-config` aponta para `src/payload.config.ts`.
-- Leituras públicas ficam em `src/lib/conteudo/queries.ts`, com `'use cache'`, `cacheTag('site' | 'midia')` e `cacheLife({ stale: 300, revalidate: 300, expire: 600 })` (5 minutos).
+- Leituras públicas ficam em `src/lib/conteudo/queries.ts`, com `'use cache'`, `cacheTag('site' | 'midia' | 'artigos' | 'ajuda' | 'sobre' | 'duvidas')` e `cacheLife({ stale: 300, revalidate: 300, expire: 600 })` (5 minutos). A normalização Payload → tipos públicos é pura em `src/lib/conteudo/artigos.ts`.
 - `revalidateTag` nesta versão exige **dois argumentos**; o endpoint `/revalidar` usa `revalidateTag(tag, { expire: 0 })` e `revalidatePath(path, type?)`.
 - Se o banco estiver indisponível (ex.: build de CI sem banco), as queries logam o erro e devolvem fallback seguro, para o build não quebrar.
 - **URLs de mídia:** o plugin do Vercel Blob usa `disablePayloadAccessControl: true` na coleção `Midia`, gerando URLs públicas diretas (`https://<store>.public.blob.vercel-storage.com/...`), aceitas pelo `remotePatterns` do `next/image`. O helper puro `src/lib/conteudo/urls.ts` (`normalizarUrlImagem`) converte URLs absolutas do próprio site (`SITE_URL`/`VERCEL_URL`) em caminho relativo (`/api/midia/file/...`), cobrindo o fallback local sem `BLOB_READ_WRITE_TOKEN`.
@@ -137,7 +137,10 @@ cp .env.example .env.local
 # 3. Schema do banco (migrações versionadas; nunca há push automático)
 npm run db:migrate
 
-# 4. Desenvolvimento
+# 4. Conteúdo inicial no CMS (18 artigos + Ajuda/Sobre/Dúvidas; idempotente)
+npm run db:seed:conteudo
+
+# 5. Desenvolvimento
 npm run dev
 ```
 
@@ -201,32 +204,33 @@ Nunca commite valores reais. `.env.example` documenta as chaves sem valores.
 
 ## Scripts
 
-| Comando                                   | O que faz                                                                                   |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `npm run dev`                             | Servidor de desenvolvimento (site + `/admin`).                                              |
-| `npm run build`                           | Build de produção.                                                                          |
-| `npm run vercel-build`                    | Aplica migrações (`scripts/db-migrate.mjs migrate`) e roda `next build`; usado pela Vercel. |
-| `npm run start`                           | Serve o build de produção.                                                                  |
-| `npm run lint`                            | ESLint.                                                                                     |
-| `npm run typecheck`                       | `tsc --noEmit`.                                                                             |
-| `npm test` / `npm run test:watch`         | Vitest.                                                                                     |
-| `npm run format` / `npm run format:check` | Prettier.                                                                                   |
-| `npm run generate:types`                  | Gera `src/payload-types.ts`.                                                                |
-| `npm run generate:importmap`              | Gera `src/app/(payload)/admin/importMap.js`.                                                |
-| `npm run db:migrate:create -- <nome>`     | Cria migração em `src/migrations` (apenas `APP_ENV=dev`).                                   |
-| `npm run db:migrate`                      | Aplica migrações pendentes (usa `DATABASE_URL_DIRECT`).                                     |
-| `npm run db:migrate:status`               | Lista migrações e se já rodaram.                                                            |
+| Comando                                   | O que faz                                                                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                             | Servidor de desenvolvimento (site + `/admin`).                                                                                                    |
+| `npm run build`                           | Build de produção.                                                                                                                                |
+| `npm run vercel-build`                    | Aplica migrações (`scripts/db-migrate.mjs migrate`) e roda `next build`; usado pela Vercel.                                                       |
+| `npm run start`                           | Serve o build de produção.                                                                                                                        |
+| `npm run lint`                            | ESLint.                                                                                                                                           |
+| `npm run typecheck`                       | `tsc --noEmit`.                                                                                                                                   |
+| `npm test` / `npm run test:watch`         | Vitest.                                                                                                                                           |
+| `npm run format` / `npm run format:check` | Prettier.                                                                                                                                         |
+| `npm run generate:types`                  | Gera `src/payload-types.ts`.                                                                                                                      |
+| `npm run generate:importmap`              | Gera `src/app/(payload)/admin/importMap.js`.                                                                                                      |
+| `npm run db:migrate:create -- <nome>`     | Cria migração em `src/migrations` (apenas `APP_ENV=dev`).                                                                                         |
+| `npm run db:migrate`                      | Aplica migrações pendentes (usa `DATABASE_URL_DIRECT`).                                                                                           |
+| `npm run db:migrate:status`               | Lista migrações e se já rodaram.                                                                                                                  |
+| `npm run db:seed:conteudo`                | Semeia 18 artigos + Ajuda/Sobre/Dúvidas a partir de `src/conteudo-demo/`, removendo avisos de demonstração (idempotente; `--forcar` sobrescreve). |
 
 ---
 
 ## Revalidação de cache sem deploy
 
 ```text
-Hook do Payload (ConfiguracoesSite / Midia)
-  └─ revalidarConteudo('site' | 'midia')
+Hook do Payload (Artigos / Ajuda / Sobre / Duvidas / ConfiguracoesSite / Midia)
+  └─ revalidarConteudo('artigos' | 'ajuda' | 'sobre' | 'duvidas' | 'site' | 'midia')
        └─ POST {SITE_URL ou https://VERCEL_URL}/revalidar
             headers: x-revalidate-secret: $REVALIDATE_SECRET
-            body: { "evento": "site" }
+            body: { "evento": "artigos" }
               └─ Route Handler src/app/revalidar/route.ts
                    ├─ valida segredo (sha256 + timingSafeEqual)
                    ├─ valida { evento } com Zod estrito (mapa fixo, sem paths/tags do cliente)
@@ -236,9 +240,11 @@ Hook do Payload (ConfiguracoesSite / Midia)
 
 - Endpoint fora de `/api` para não colidir com o catch-all do Payload; os headers de segurança em `next.config.ts` apenas adicionam cabeçalhos e **não bloqueiam** `/revalidar`.
 - Timeout de 3 s; qualquer falha é apenas logada e não desfaz o salvamento no CMS.
-- Eventos da Fase 1:
-  - `site` → tag `site`, `revalidatePath('/', 'layout')` (disparado por `ConfiguracoesSite`).
-  - `midia` → tag `midia`, `revalidatePath('/')` (disparado por upload/edição/exclusão de `Midia`).
+- Eventos atuais:
+  - `site` → tag `site`, `revalidatePath('/', 'layout')` (ainda disparado por `ConfiguracoesSite`, global oculto).
+  - `midia` → tag `midia`, `revalidatePath('/')` (upload/edição/exclusão de `Midia`).
+  - `artigos` → tag `artigos`, `revalidatePath('/', 'layout')` (disparado por `Artigos` somente quando o documento atual ou anterior estava publicado; `context.skipRevalidate` desliga em seeds).
+  - `ajuda`, `sobre`, `duvidas` → tag com o próprio nome + `revalidatePath('/', 'layout')` (globais editáveis por staff).
 - Teste manual rápido (com o servidor rodando e o segredo correto):
 
 ```bash
@@ -297,7 +303,7 @@ git push -u origin feat/fase-1-plataforma
 
 - Sem cadastro público de leitores; `/admin` é só para a equipe (`admin` e `editor`).
 - Respostas do Raio-X e progresso ficam só no aparelho do leitor, com consentimento explícito e botão de apagar (implementado nas rotas públicas da jornada na Fase 3; chave `manual-do-bem:estado`, versão 1). Nada de dados sensíveis em banco, logs ou analytics.
-- `/laboratorio` é acessível apenas por admin autenticado (e indisponível em produção); a seção `ADMIN` da barra lateral só aparece com sessão staff (admin vê todos os atalhos; editor vê Painel admin e Sair).
+- O Laboratório fica em `/admin/laboratorio`, acessível apenas por admin autenticado em **qualquer ambiente, inclusive produção** (sem login → `/admin/login`; editor → 404); `/laboratorio` redireciona para lá. A seção `ADMIN` da barra lateral só aparece com sessão staff (admin vê `PAINEL administrativo`, `CONTEÚDOS adaptativos`, `LABORATÓRIO`, `painel de USUÁRIOS`, `INSTRUÇÕES administrativas` e `SAIR`; editor vê `PAINEL administrativo` e `SAIR`).
 - Segredos apenas em variáveis de ambiente; `.env*` fora do Git, exceto `.env.example` sem valores.
 - Headers de segurança em `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) sem bloquear `/revalidar`.
 - `alt` obrigatório em toda imagem; apenas formatos de imagem seguros (`jpeg`, `png`, `webp`, `avif`), sem SVG.
@@ -318,32 +324,35 @@ CLAUDE.md                    # importa @AGENTS.md
 scripts/
   db-migrate.mjs
   ambiente-migracao.mjs
+  semear-conteudo.ts       # seed idempotente: 18 artigos + Ajuda/Sobre/Dúvidas
 src/
   app/
     (frontend)/              # layout público raiz
-    (frontend)/(jornada)/    # jornada pública (Fase 3): Início em /, Manual, Capítulos, Raio-X, Meu manual, Progresso, Emergência, Privacidade, Sobre, Dúvidas, Configurações
-    (frontend)/laboratorio/  # vitrine do laboratório, somente admin, 404 em produção e noindex
+    (frontend)/(jornada)/    # jornada pública na raiz: / (redireciona), /bem-vindo, /manual, /artigos, /artigos/[id], /raio-x, /progresso, /ajuda, /privacidade, /sobre, /duvidas, /configuracoes + redirecionamentos legados
+    (frontend)/laboratorio/  # redireciona para /admin/laboratorio (noindex/nofollow)
     (payload)/               # /admin (design do site), /api e GraphQL do Payload
     revalidar/route.ts       # endpoint interno de revalidação
-  components/                # kit: estrutura, ui, conteúdo, raio-x, jornada e admin (NavAdmin reusa BarraLateral; DashboardAdmin, LoginAdmin, MarcaAdmin)
-  conteudo-demo/             # dados fictícios, importados só por (jornada) e laboratorio (teste estático)
-  collections/               # Usuarios, Midia
-  globals/                   # ConfiguracoesSite
+  components/
+    admin/                   # NavAdmin, DashboardAdmin, LoginAdmin, MarcaAdmin, EstruturaViewAdmin, views (/painel, /conteudo, /laboratorio, /usuarios, /instrucoes) e LaboratorioAdmin
+    estrutura/               # BarraLateral, ShellPagina, SecaoAdminSidebar, SecaoAdminNav
+  conteudo-demo/             # dados fictícios: vitrine do laboratório e origem do seed (teste estático)
+  collections/               # Usuarios, Midia, Artigos
+  globals/                   # ConfiguracoesSite (oculto), Ajuda, Sobre, Duvidas
   lib/
     acesso.ts
-    admin/navegacao.ts       # atalhos ADMIN por papel (Painel, Mídias, Laboratório, …)
+    admin/{acesso-views,acesso-view,navegacao}.ts  # guarda/atalhos das views admin
     auth/sessao.ts           # sessão staff no servidor (payload.auth)
-    conteudo/{queries,urls,tipos}.ts
+    conteudo/{queries,artigos,urls,tipos}.ts
     jornada/navegacao.ts     # grupos da barra lateral e rodapé da jornada (site e admin)
-    jornada/rotas.ts         # rotas públicas da jornada (raiz)
-    laboratorio/{disponivel,acesso}.ts
+    jornada/rotas.ts         # rotas públicas da jornada (raiz) + rotaInicial(temPerfil)
     progresso/progresso.ts   # progresso de leitura no aparelho
     raio-x/{topicos,perfil,perguntas,motor,armazenamento}.ts  # puros, sem rede/ambiente
     revalidacao/{eventos,segredo,revalidar}.ts
-  migrations/                # migração inicial versionada
+  migrations/                # migrações versionadas (inicial + artigos_e_paginas_apoio)
   styles/globals.css         # tokens Tailwind 4 do site
   styles/barra-lateral.css   # barra lateral compartilhada entre site e /admin
   styles/payload-admin.css   # redesign monocromático do /admin
+  styles/laboratorio-admin.css # vitrine dentro de /admin/laboratorio
   payload.config.ts
   payload-types.ts
 docs/
@@ -351,10 +360,11 @@ docs/
   HANDOFF.md                 # estado atual, ambientes e como retomar
   DIRECAO-VISUAL.md          # direção visual, telas, ferramentas e verificação visual
   FLUXO-ADAPTATIVO.md        # fluxograma perfil → páginas e trechos (fonte da jornada adaptativa)
+  GUIA-DE-CONTEUDO.md        # guia simples da pessoa escritora para o painel
 tests/
 ```
 
-Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (FacaAgora, Atencao, SaibaMais, na Fase 5), `docs/GUIA-DE-CONTEUDO.md`, coleções `Topicos` e `Capitulos`, global `PaginaEmergencia` (Fases 4–5). Na Fase 4, o CMS real entra nas rotas públicas já promovidas da jornada (`(jornada)`), reaproveitando os módulos puros e os componentes; hoje essas rotas exibem dados fictícios de demonstração de `src/conteudo-demo/`.
+Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (FacaAgora, Atencao, SaibaMais, na Fase 5), coleções `Topicos` e `Capitulos` e global `PaginaEmergencia` (Fase 5). Na Fase 4, o CMS real (`Artigos`, `Ajuda`, `Sobre`, `Duvidas`) já alimenta as rotas públicas via `src/lib/conteudo/queries.ts`; os dados fictícios de `src/conteudo-demo/` ficaram restritos à vitrine `LaboratorioAdmin.tsx` e à origem do seed `scripts/semear-conteudo.ts`.
 
 ---
 
@@ -363,9 +373,9 @@ Estrutura planejada para as próximas fases (ainda não criada): `src/blocks/` (
 O roteiro oficial, com entregáveis, guardrails e modelo de issue, está em [`docs/ROADMAP.md`](docs/ROADMAP.md). Resumo:
 
 1. **Fase 1 — Plataforma e corte vertical (concluída e em produção):** Next.js, TypeScript estrito, Tailwind, ESLint/Prettier, Vitest, Payload 3 + Neon + Vercel Blob; `Usuarios` (admin/editor, sem cadastro público), `Midia` (`alt` obrigatório, variantes WebP no Blob), `ConfiguracoesSite`, queries com cache + TTL 5 min, helper `revalidarConteudo` + endpoint `/revalidar`, migração inicial, CI, README/AGENTS/CLAUDE/skills. A página pública mínima foi substituída pela jornada; o `/admin` ganhou design próprio (marca, dashboard, login e CSS monocromáticos) e passou a usar a mesma barra lateral da home, com a seção ADMIN e o atalho Laboratório.
-2. **Fase 2 — Laboratório visual e ferramentas (em validação):** direção visual, tokens, kit de componentes, mapa de telas e ferramentas do MVP e fluxo de verificação visual em `/laboratorio` (vitrine restrita a admin, com dados fictícios). Sem schema, migrações ou CMS novo.
-3. **Fase 3 — Jornada navegável com dados fictícios (promovida para as rotas públicas na raiz):** leitura (início em `/`, catálogo, capítulo), Raio-X com motor puro e armazenamento local, plano pessoal, progresso, emergência e privacidade navegáveis em `/`, `/manual`, `/capitulos/[slug]`, `/raio-x`, `/meu-manual`, `/progresso`, `/emergencia`, `/privacidade`, mais apoio em `/sobre`, `/duvidas` e `/configuracoes`, com blocos condicionais por perfil e documento-fluxograma em `docs/FLUXO-ADAPTATIVO.md`. Ainda com dados fictícios de demonstração; nada sai do aparelho.
-4. **Fase 4 — Conteúdo real mínimo (piloto):** `Capitulos` enxuto no `/admin`, rotas públicas da jornada lendo do CMS real (substituindo os dados fictícios), guia v0 e primeiro capítulo publicado pela pessoa escritora. Sem rascunhos/versões, Lexical completo, preview, coleção de tópicos ou revalidação por slug.
+2. **Fase 2 — Laboratório visual e ferramentas (implementada):** direção visual, tokens, kit de componentes, mapa de telas e ferramentas do MVP e fluxo de verificação visual; a vitrine agora é a view `/admin/laboratorio` (restrita a admin em qualquer ambiente, com dados fictícios) e `/laboratorio` redireciona para lá.
+3. **Fase 3 — Jornada navegável (promovida para as rotas públicas na raiz):** leitura, Raio-X com motor puro e armazenamento local, plano pessoal, progresso, ajuda e privacidade navegáveis em `/`, `/bem-vindo`, `/manual`, `/artigos`, `/artigos/[id]`, `/raio-x`, `/progresso`, `/ajuda`, `/privacidade`, mais apoio em `/sobre`, `/duvidas` e `/configuracoes`, com blocos condicionais por perfil e documento-fluxograma em `docs/FLUXO-ADAPTATIVO.md`. Nada do perfil sai do aparelho; redirecionamentos legados: `/meu-manual`, `/emergencia` e `/capitulos/[slug]`.
+4. **Fase 4 — Conteúdo real mínimo (piloto, implementada):** coleção `Artigos` (ID numérico público, `publicado`, autor padrão Lidriel, fontes e blocos `paragrafo`/`facaAgora`/`atencao`/`saibaMais` com `para`), globais `Ajuda`, `Sobre` e `Duvidas`, queries públicas com cache/TTL e fallback seguro, eventos `artigos`/`ajuda`/`sobre`/`duvidas` no `/revalidar`, seed idempotente dos 18 artigos + apoio, guia `docs/GUIA-DE-CONTEUDO.md` v0 e painel com rotas amigáveis e instruções. Sem rascunhos/versões, Lexical completo, preview, coleção de tópicos ou revalidação por slug.
 5. **Fase 5 — Operação de conteúdo completa:** `Topicos` com sync e contrato, `Capitulos` com rascunhos/versões, Lexical e blocos, `/preview` autenticado, `PaginaEmergencia`, revalidação por slug com templates fixos e guia final.
 6. **Fase 6 — Endurecimento e lançamento:** acessibilidade, desempenho, SEO/OG/sitemap/404, revisão de privacidade e segurança, headers, testes E2E/visuais, operação e checklist de lançamento.
 
@@ -380,6 +390,7 @@ A produção de conteúdo começa como piloto na Fase 4 e corre em paralelo às 
 - [`docs/HANDOFF.md`](docs/HANDOFF.md): estado atual da produção/ambientes, o que existe no código e como retomar na próxima fatia.
 - [`docs/FLUXO-ADAPTATIVO.md`](docs/FLUXO-ADAPTATIVO.md): fluxograma e contratos da jornada adaptativa (perfil → recomendação → página/trecho condicional), com catálogo N01–N28 e regras R0–R8.
 - [`docs/DIRECAO-VISUAL.md`](docs/DIRECAO-VISUAL.md): direção visual, mapa de telas, inventário do MVP e verificação visual.
+- [`docs/GUIA-DE-CONTEUDO.md`](docs/GUIA-DE-CONTEUDO.md): guia simples da pessoa escritora para usar o painel, editar artigos e telas de apoio, publicar e sair.
 - `CLAUDE.md`: importa `@AGENTS.md` para o Claude Code.
 - Skills em `.claude/skills/`:
   - `conteudo-cms` — como mexer em coleções, campos, blocos, mídia, tipos, migrações e no visual do `/admin` do Payload.

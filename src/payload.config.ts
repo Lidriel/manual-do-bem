@@ -7,6 +7,10 @@ import sharp from 'sharp'
 
 import { Usuarios } from './collections/Usuarios'
 import { Midia } from './collections/Midia'
+import { Artigos } from './collections/Artigos'
+import { Ajuda } from './globals/Ajuda'
+import { Sobre } from './globals/Sobre'
+import { Duvidas } from './globals/Duvidas'
 import { ConfiguracoesSite } from './globals/ConfiguracoesSite'
 import { urlBaseParaRevalidacao } from './lib/revalidacao/revalidar'
 
@@ -33,6 +37,9 @@ export default buildConfig({
     meta: {
       titleSuffix: '— Manual do BEM',
     },
+    routes: {
+      logout: '/sair',
+    },
     components: {
       Nav: '@/components/admin/NavAdmin',
       graphics: {
@@ -47,11 +54,36 @@ export default buildConfig({
         dashboard: {
           Component: '@/components/admin/DashboardAdmin',
         },
+        painel: {
+          path: '/painel',
+          exact: true,
+          Component: '@/components/admin/PainelAdminView',
+        },
+        conteudo: {
+          path: '/conteudo',
+          exact: true,
+          Component: '@/components/admin/ConteudoAdminView',
+        },
+        laboratorio: {
+          path: '/laboratorio',
+          exact: true,
+          Component: '@/components/admin/LaboratorioAdminView',
+        },
+        usuarios: {
+          path: '/usuarios',
+          exact: true,
+          Component: '@/components/admin/UsuariosAdminView',
+        },
+        instrucoes: {
+          path: '/instrucoes',
+          exact: true,
+          Component: '@/components/admin/InstrucoesAdmin',
+        },
       },
     },
   },
-  collections: [Usuarios, Midia],
-  globals: [ConfiguracoesSite],
+  collections: [Usuarios, Midia, Artigos],
+  globals: [ConfiguracoesSite, Ajuda, Sobre, Duvidas],
   secret: payloadSecret,
   serverURL: urlBaseParaRevalidacao(process.env) ?? undefined,
   telemetry: false,

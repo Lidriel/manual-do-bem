@@ -2,6 +2,21 @@ import config from '@payload-config'
 import { cacheLife, cacheTag } from 'next/cache'
 import { getPayload } from 'payload'
 
+import type {
+  AjudaPublica,
+  CapituloPublico,
+  CapituloResumo,
+  DuvidaFrequente,
+  SobrePublico,
+} from './tipos'
+
+import {
+  normalizarAjuda,
+  normalizarArtigoPublico,
+  normalizarDuvidas,
+  normalizarResumosDeArtigos,
+  normalizarSobre,
+} from './artigos'
 import { normalizarUrlImagem } from './urls'
 
 export const TTL_CONTEUDO_SEGUNDOS = 300
@@ -85,6 +100,15 @@ function normalizarVariante(variante: VariantePayload): VarianteImagemPublica | 
     width: typeof variante?.width === 'number' ? variante.width : null,
     height: typeof variante?.height === 'number' ? variante.height : null,
   }
+}
+
+function logErroConteudo(contexto: string, erro: unknown) {
+  const causa =
+    erro && typeof erro === 'object' && 'cause' in erro
+      ? (erro as { cause?: unknown }).cause
+      : undefined
+  const mensagem = erro instanceof Error ? erro.message : String(erro)
+  console.error(`[conteudo] ${contexto} ${mensagem}`, { causa })
 }
 
 function normalizarMidia(doc: DocumentoMidia): MidiaPublica | null {
@@ -178,5 +202,163 @@ export async function getUltimaMidia(): Promise<MidiaPublica | null> {
     const mensagem = erro instanceof Error ? erro.message : String(erro)
     console.error(`[conteudo] Falha ao ler Midia; seguindo sem imagem. ${mensagem}`)
     return null
+  }
+}
+
+const AJUDA_PADRAO: AjudaPublica = {
+  titulo: 'Precisa de ajuda agora?',
+  texto:
+    'Se há risco de fome, de perder a moradia, de violência ou de saúde, a ajuda vem antes de qualquer conta. Consulte os canais oficiais da sua cidade.',
+  nota: 'Em uma emergência real, procure os serviços oficiais da sua cidade.',
+  primeirosPassos: [],
+  lembretes: [],
+  canais: [],
+}
+
+const SOBRE_PADRAO: SobrePublico = {
+  paragrafos: [],
+  principios: [],
+  aviso:
+    'O conteúdo educativo do Manual do BEM não substitui CRAS, Defensoria, Procon, serviços de saúde ou emergência.',
+}
+
+/**
+ * Artigos publicados, do mais antigo ao mais novo (ordem de ID).
+ * Cache com tag `artigos` e TTL de 5 minutos; sem banco devolve lista vazia.
+ */
+export async function getArtigosPublicos(): Promise<CapituloResumo[]> {
+  'use cache'
+  cacheTag('artigos')
+  cacheLife({ stale: 300, revalidate: 300, expire: 600 })
+
+  try {
+    const payload = await getPayload({ config })
+    const resultado = await payload.find({
+      collection: 'artigos',
+      where: { publicado: { equals: true } },
+      limit: 200,
+      depth: 0,
+      sort: 'id',
+      overrideAccess: false,
+      draft: false,
+    })
+    return normalizarResumosDeArtigos(resultado.docs)
+  } catch (erro) {
+    logErroConteudo('Falha ao ler Artigos; usando lista vazia.', erro)
+    return []
+  }
+}
+
+/** Artigo publicado pelo ID numérico público (/artigos/{id}). */
+export async function getArtigoPublicoPorId(id: number): Promise<CapituloPublico | null> {
+  'use cache'
+  cacheTag('artigos')
+  cacheLife({ stale: 300, revalidate: 300, expire: 600 })
+
+  if (!Number.isInteger(id) || id <= 0) return null
+
+  try {
+    const payload = await getPayload({ config })
+    const resultado = await payload.find({
+      collection: 'artigos',
+      where: { and: [{ id: { equals: id } }, { publicado: { equals: true } }] },
+      limit: 1,
+      depth: 0,
+      overrideAccess: false,
+      draft: false,
+    })
+    return normalizarArtigoPublico(resultado.docs[0])
+  } catch (erro) {
+    logErroConteudo(`Falha ao ler o artigo ${id}.`, erro)
+    return null
+  }
+}
+
+/** Artigo publicado pelo slug interno (redirecionamento de /capitulos/{slug}). */
+export async function getArtigoPublicoPorSlug(slug: string): Promise<CapituloPublico | null> {
+  'use cache'
+  cacheTag('artigos')
+  cacheLife({ stale: 300, revalidate: 300, expire: 600 })
+
+  const limpo = slug.trim()
+  if (!limpo) return null
+
+  try {
+    const payload = await getPayload({ config })
+    const resultado = await payload.find({
+      collection: 'artigos',
+      where: { and: [{ slug: { equals: limpo } }, { publicado: { equals: true } }] },
+      limit: 1,
+      depth: 0,
+      overrideAccess: false,
+      draft: false,
+    })
+    return normalizarArtigoPublico(resultado.docs[0])
+  } catch (erro) {
+    logErroConteudo(`Falha ao ler o artigo com slug "${limpo}".`, erro)
+    return null
+  }
+}
+
+/** Conteúdo da página de ajuda e canais de emergência. */
+export async function getAjudaPublica(): Promise<AjudaPublica> {
+  'use cache'
+  cacheTag('ajuda')
+  cacheLife({ stale: 300, revalidate: 300, expire: 600 })
+
+  try {
+    const payload = await getPayload({ config })
+    const doc = await payload.findGlobal({
+      slug: 'ajuda',
+      depth: 0,
+      overrideAccess: false,
+      draft: false,
+    })
+    return normalizarAjuda(doc) ?? AJUDA_PADRAO
+  } catch (erro) {
+    logErroConteudo('Falha ao ler Ajuda; usando padrão seguro.', erro)
+    return AJUDA_PADRAO
+  }
+}
+
+/** Conteúdo da página Sobre o projeto. */
+export async function getSobrePublico(): Promise<SobrePublico> {
+  'use cache'
+  cacheTag('sobre')
+  cacheLife({ stale: 300, revalidate: 300, expire: 600 })
+
+  try {
+    const payload = await getPayload({ config })
+    const doc = await payload.findGlobal({
+      slug: 'sobre',
+      depth: 0,
+      overrideAccess: false,
+      draft: false,
+    })
+    return normalizarSobre(doc) ?? SOBRE_PADRAO
+  } catch (erro) {
+    logErroConteudo('Falha ao ler Sobre; usando padrão seguro.', erro)
+    return SOBRE_PADRAO
+  }
+}
+
+/** Perguntas e respostas da página Dúvidas frequentes. */
+export async function getDuvidasPublicas(): Promise<DuvidaFrequente[]> {
+  'use cache'
+  cacheTag('duvidas')
+  cacheLife({ stale: 300, revalidate: 300, expire: 600 })
+
+  try {
+    const payload = await getPayload({ config })
+    const doc = await payload.findGlobal({
+      slug: 'duvidas',
+      depth: 0,
+      overrideAccess: false,
+      draft: false,
+    })
+    return normalizarDuvidas(doc)
+  } catch (erro) {
+    logErroConteudo('Falha ao ler Duvidas; usando lista vazia.', erro)
+    return []
   }
 }

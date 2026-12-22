@@ -34,13 +34,12 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-4">
-        <Selo variante="alerta">Demonstração · jornada fictícia</Selo>
         <h1 className="max-w-3xl font-titulo text-4xl leading-[1.05] font-semibold tracking-tight text-texto text-balance sm:text-6xl">
           Um manual que começa onde você está.
         </h1>
         <p className="max-w-2xl text-lg leading-relaxed text-texto-suave text-pretty">
-          Responda algumas perguntas e receba capítulos e trechos na ordem que faz sentido para o
-          seu momento: primeiro sobrevivência e direitos, depois dívidas, trabalho e crescimento.
+          Responda algumas perguntas e receba artigos e trechos na ordem que faz sentido para o seu
+          momento: primeiro sobrevivência e direitos, depois dívidas, trabalho e crescimento.
         </p>
       </header>
 
@@ -50,9 +49,8 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
           titulo={alerta.titulo}
           texto={alerta.texto}
           canais={canaisEmergencia}
-          nota="Demonstração — canais fictícios"
-          hrefSocorro={ROTAS_JORNADA.emergencia}
-          rotuloSocorro="Ver canais de emergência"
+          hrefSocorro={ROTAS_JORNADA.ajuda}
+          rotuloSocorro="Ver canais de ajuda"
         />
       ))}
 
@@ -68,11 +66,11 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
           </h2>
           <p className="leading-relaxed text-texto-suave text-pretty">
             O Raio-X tem três etapas curtas e todas as perguntas são opcionais. Com as respostas, o
-            manual destaca os capítulos e os trechos que mais combinam com a sua vida hoje.
+            manual destaca os artigos e os trechos que mais combinam com a sua vida hoje.
           </p>
           <div className="flex flex-wrap gap-3">
             <BotaoLink href={ROTAS_JORNADA.raiox}>Fazer o Raio-X</BotaoLink>
-            <BotaoLink href={ROTAS_JORNADA.manual} variante="secundario">
+            <BotaoLink href={ROTAS_JORNADA.artigos} variante="secundario">
               Ver manual completo
             </BotaoLink>
           </div>
@@ -95,7 +93,7 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
                 : 'Suas respostas não indicaram uma urgência específica, então preparamos uma trilha geral para começar pelo essencial.'}
             </p>
             <div className="flex flex-wrap gap-3">
-              <BotaoLink href={ROTAS_JORNADA.meuManual}>Abrir meu manual</BotaoLink>
+              <BotaoLink href={ROTAS_JORNADA.manual}>Abrir meu manual</BotaoLink>
               <BotaoLink href={ROTAS_JORNADA.raiox} variante="secundario">
                 Refazer o Raio-X
               </BotaoLink>
@@ -112,7 +110,7 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
               <p className="text-texto-suave text-pretty">{capituloEmAndamento.resumo}</p>
               <div>
                 <BotaoLink
-                  href={ROTAS_JORNADA.capitulo(capituloEmAndamento.slug)}
+                  href={ROTAS_JORNADA.artigo(capituloEmAndamento.id)}
                   variante="secundario"
                 >
                   Continuar lendo
@@ -148,15 +146,14 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
           qualquer conta.
         </p>
         <div>
-          <BotaoLink href={ROTAS_JORNADA.emergencia} variante="secundario">
-            Abrir página de emergência
+          <BotaoLink href={ROTAS_JORNADA.ajuda} variante="secundario">
+            Abrir canais de ajuda
           </BotaoLink>
         </div>
       </Cartao>
 
       <p className="text-sm leading-relaxed text-texto-suave">
-        Esta jornada usa dados fictícios de demonstração. Nada do que você responde ou lê sai deste
-        aparelho.
+        Nada do que você responde ou lê sai deste aparelho.
       </p>
     </div>
   )

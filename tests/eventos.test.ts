@@ -8,9 +8,10 @@ import {
 
 describe('eventos de revalidação', () => {
   it('aceita apenas eventos conhecidos', () => {
-    expect(EVENTOS_REVALIDACAO).toEqual(['site', 'midia'])
-    expect(esquemaEventoRevalidacao.safeParse({ evento: 'site' }).success).toBe(true)
-    expect(esquemaEventoRevalidacao.safeParse({ evento: 'midia' }).success).toBe(true)
+    expect(EVENTOS_REVALIDACAO).toEqual(['site', 'midia', 'artigos', 'ajuda', 'sobre', 'duvidas'])
+    for (const evento of EVENTOS_REVALIDACAO) {
+      expect(esquemaEventoRevalidacao.safeParse({ evento }).success).toBe(true)
+    }
     expect(esquemaEventoRevalidacao.safeParse({ evento: 'capitulo' }).success).toBe(false)
     expect(esquemaEventoRevalidacao.safeParse({}).success).toBe(false)
     expect(esquemaEventoRevalidacao.safeParse(null).success).toBe(false)
@@ -32,5 +33,11 @@ describe('eventos de revalidação', () => {
       tags: ['midia'],
       paths: [{ path: '/' }],
     })
+    for (const evento of ['artigos', 'ajuda', 'sobre', 'duvidas'] as const) {
+      expect(planejarRevalidacao(evento)).toEqual({
+        tags: [evento],
+        paths: [{ path: '/', type: 'layout' }],
+      })
+    }
   })
 })

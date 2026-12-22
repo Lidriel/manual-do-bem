@@ -6,6 +6,9 @@ export const ConfiguracoesSite: GlobalConfig = {
   slug: 'configuracoes-site',
   label: 'Configurações do site',
   admin: {
+    // Legado: os metadados do site passaram a usar constantes estáticas. O global
+    // fica oculto nesta entrega; a remoção física da tabela acontece em outro deploy.
+    hidden: true,
     group: 'Administração',
     description:
       'Informações gerais exibidas no site. Alterações publicadas aparecem sem novo deploy.',

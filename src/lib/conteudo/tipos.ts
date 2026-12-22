@@ -47,6 +47,9 @@ export type BlocoConteudo =
     } & BlocoBase)
 
 export type CapituloResumo = {
+  /** ID numérico nativo do Payload; é o identificador público em /artigos/{id}. */
+  id: number
+  /** Slug interno e estável (progresso local, motor e links antigos). */
   slug: string
   titulo: string
   resumo: string
@@ -57,6 +60,7 @@ export type CapituloResumo = {
 }
 
 export type CapituloPublico = CapituloResumo & {
+  autor: string
   fontes: FonteOficial[]
   blocos: BlocoConteudo[]
 }
@@ -93,4 +97,29 @@ export type OpcaoRaioX = {
   valor: string
   titulo: string
   descricao?: string
+}
+
+export type AjudaPublica = {
+  titulo: string
+  texto: string
+  nota: string
+  primeirosPassos: string[]
+  lembretes: string[]
+  canais: CanalEmergencia[]
+}
+
+export type PrincipioSobre = {
+  titulo: string
+  texto: string
+}
+
+export type SobrePublico = {
+  paragrafos: string[]
+  principios: PrincipioSobre[]
+  aviso: string
+}
+
+export type DuvidaFrequente = {
+  pergunta: string
+  resposta: string
 }

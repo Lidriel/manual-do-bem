@@ -6,7 +6,7 @@ Este documento é o **mapa-fluxograma** da jornada adaptativa do Manual do BEM. 
 2. as **variáveis do perfil** coletadas pelo Raio-X, com consentimento e somente no aparelho;
 3. as **páginas e os trechos** que cada leitor vê, na ordem certa para o momento dele.
 
-É a fonte de verdade para gerar telas, regras de recomendação e blocos condicionais. A implementação de referência da Fase 3 está em `src/lib/raio-x/`, `src/lib/progresso/`, `src/components/raio-x/FluxoRaioX.tsx`, `src/components/jornada/` e nas rotas públicas da jornada em `src/app/(frontend)/(jornada)/` (ainda com dados fictícios de demonstração até a Fase 4).
+É a fonte de verdade para gerar telas, regras de recomendação e blocos condicionais. A implementação de referência está em `src/lib/raio-x/`, `src/lib/progresso/`, `src/components/raio-x/FluxoRaioX.tsx`, `src/components/jornada/` e nas rotas públicas da jornada em `src/app/(frontend)/(jornada)/`, que desde a Fase 4 leem o CMS (`Artigos`, `Ajuda`, `Sobre`, `Duvidas`) via `src/lib/conteudo/queries.ts`.
 
 ## 1. Contexto e relação com os outros documentos
 
@@ -21,7 +21,7 @@ Este documento é o **mapa-fluxograma** da jornada adaptativa do Manual do BEM. 
 
 > **Atenção:** a seção "Variáveis de ambiente" do `README.md` é configuração do servidor (chaves como `DATABASE_URL`, `REVALIDATE_SECRET`). As "variáveis do perfil" deste documento vêm da seção "Documentação de produto" → "Motor de Adaptação de Conteúdo (o Raio-X)". São coisas diferentes.
 
-**Status na Fase 3:** todo o fluxo deste documento está implementado com **dados fictícios de demonstração** nas rotas públicas da raiz (`/`, `/manual`, `/capitulos/[slug]`, `/raio-x`, `/meu-manual`, `/progresso`, `/emergencia`, `/privacidade`, `/sobre`, `/duvidas`, `/configuracoes`), com o perfil apenas no aparelho. A vitrine `/laboratorio` ficou restrita a admin (sem login → `/admin/login`; editor → 404; `APP_ENV=prod` → 404; `noindex/nofollow`) e a antiga página inicial da Fase 1 foi excluída. Nenhuma coleção, migração ou query do CMS foi alterada; o CMS real entra na Fase 4.
+**Status atual (Fases 3–4):** todo o fluxo deste documento está implementado nas rotas públicas da raiz — `/` (redirector no cliente para `/bem-vindo` ou `/manual`), `/bem-vindo`, `/manual`, `/artigos`, `/artigos/[id]`, `/raio-x`, `/progresso`, `/ajuda`, `/privacidade`, `/sobre`, `/duvidas` e `/configuracoes` — com o perfil apenas no aparelho. O conteúdo vem do CMS (`Artigos` com ID numérico público e 18 artigos semeados, além dos globais `Ajuda`, `Sobre` e `Duvidas`), com cache/TTL e revalidação pelos eventos `artigos`, `ajuda`, `sobre` e `duvidas`. Redirecionamentos legados: `/meu-manual` → `/manual`, `/emergencia` → `/ajuda`, `/capitulos/[slug]` → `/artigos/{id}` (pelo slug interno) ou 404. O laboratório virou a view `/admin/laboratorio`, restrita a admin em qualquer ambiente (sem login → `/admin/login`; editor → 404); `/laboratorio` só redireciona. Os dados fictícios de `src/conteudo-demo/` ficaram restritos à vitrine (`LaboratorioAdmin.tsx`) e à origem do seed `scripts/semear-conteudo.ts`.
 
 ## 2. Princípios do fluxo
 
@@ -77,8 +77,8 @@ flowchart LR
     UI["Telas da jornada"]
   end
   subgraph SERVIDOR["Servidor (não recebe perfil)"]
-    CAT["Catálogo público de capítulos publicados (Fase 3: conteúdo fictício de demonstração)"]
-    BLOCO["Capítulos com blocos gerais + blocos com para[]"]
+    CAT["Catálogo público de artigos publicados (CMS: Artigos, cache + TTL)"]
+    BLOCO["Artigos com blocos gerais + blocos com para[]"]
   end
   LS --> PERFIL
   PERFIL --> MOTOR
@@ -339,8 +339,8 @@ Cada bloco de `BlocoConteudo` (`src/lib/conteudo/tipos.ts`) aceita `para?: Condi
 - **Com `para`:** bloco **condicional** — aparece se **qualquer** condição listada estiver ativa no perfil (lógica OU). Para exigir duas condições juntas, use uma condição derivada (ex.: `filhoPequeno` já significa "tem filhos e filho pequeno").
 - **Sem perfil:** apenas os blocos gerais aparecem; a tela mostra um convite ao Raio-X.
 - **Com perfil:** blocos condicionais ativos aparecem com o selo **"Para você"** e um contorno de destaque; os demais são omitidos.
-- **Filtragem:** `filtrarBlocosPorPerfil(blocos, condicoesAtivas)` é pura e devolve `{ bloco, paraVoce }[]`. A vitrine do laboratório (`/laboratorio#leitura`) não passa condições e continua exibindo todos os blocos.
-- **Combinações não viram expressão livre:** o CMS futuro (Fase 5) mostrará caixas de seleção em linguagem simples ("Mostrar este trecho para quem: ☐ Tem filhos ☐ Mora de aluguel ☐ Mora no interior…").
+- **Filtragem:** `filtrarBlocosPorPerfil(blocos, condicoesAtivas)` é pura e devolve `{ bloco, paraVoce }[]`. A vitrine do laboratório (`/admin/laboratorio`) não passa condições e continua exibindo todos os blocos.
+- **Combinações não viram expressão livre:** no CMS (`Artigos`), cada bloco tem `para` como seleção múltipla das condições de `CONDICOES` (em linguagem simples no painel: "Mostrar este trecho para quem: ☐ Tem filhos ☐ Mora de aluguel ☐ Mora no interior…"). A edição adaptativa com partes variáveis por tags do leitor continua fora de escopo por enquanto.
 
 ### 7.2 Exemplos no catálogo fictício
 
@@ -372,44 +372,44 @@ Um teste automatizado garante que todos os `para` usam condições existentes em
 
 ## 8. Contrato de cada página
 
-Todas as telas seguem a mesma lógica: conteúdo vindo do servidor (Fase 3: `src/conteudo-demo/`; Fase 4: CMS) + estado local do leitor vindo de `SessaoJornadaProvider` (cliente). A navegação da jornada fica no layout público do route group `src/app/(frontend)/(jornada)/layout.tsx`, usando a barra lateral (`SECOES_NAVEGACAO_JORNADA` em `src/lib/jornada/navegacao.ts` → `BarraLateral`): desktop fixa à esquerda, mobile em gaveta pelo botão "Menu"; a mesma barra é reaproveitada em `/admin`. Os grupos são `BEM-VINDO`, `RAIO-X financeiro` / `seu MANUAL`, `todos os ARTIGOS`, `canais de AJUDA` / `SOBRE o projeto`, `DÚVIDAS frequentes` / `CONFIGURAÇÕES`, mais o grupo `ADMIN` apenas quando há sessão staff (admin: Painel admin, Mídias, Laboratório, Configurações do site, Usuários e Sair; editor: Painel admin e Sair); o rodapé mantém Progresso, Privacidade e o aviso educativo.
+Todas as telas seguem a mesma lógica: conteúdo vindo do servidor (`src/lib/conteudo/queries.ts` → CMS) + estado local do leitor vindo de `SessaoJornadaProvider` (cliente). A navegação da jornada fica no layout público do route group `src/app/(frontend)/(jornada)/layout.tsx`, usando a barra lateral (`SECOES_NAVEGACAO_JORNADA` em `src/lib/jornada/navegacao.ts` → `BarraLateral`): desktop fixa à esquerda, mobile em gaveta pelo botão "Menu"; a mesma barra é reaproveitada em `/admin`. Os grupos são `BEM-VINDO` (`/bem-vindo`), `RAIO-X financeiro` (`/raio-x`) / `seu MANUAL` (`/manual`), `todos os ARTIGOS` (`/artigos`), `canais de AJUDA` (`/ajuda`) / `SOBRE o projeto` (`/sobre`), `DÚVIDAS frequentes` (`/duvidas`) / `CONFIGURAÇÕES` (`/configuracoes`), mais o grupo `ADMIN` apenas quando há sessão staff (admin: `PAINEL administrativo`, `CONTEÚDOS adaptativos`, `LABORATÓRIO`, `painel de USUÁRIOS`, `INSTRUÇÕES administrativas` e `SAIR`; editor: `PAINEL administrativo` e `SAIR`); o rodapé mantém Progresso, Privacidade e o aviso educativo.
 
-| Tela                       | Nó no fluxograma                      | Rota pública (Fase 3, dados fictícios) | Fonte na Fase 4 | Componente                                    |
-| -------------------------- | ------------------------------------- | -------------------------------------- | --------------- | --------------------------------------------- |
-| Início                     | Chegada                               | `/`                                    | CMS             | `InicioJornada`                               |
-| Manual                     | Catálogo                              | `/manual`                              | CMS             | `ManualJornada`                               |
-| Capítulo                   | Leitura adaptada                      | `/capitulos/[slug]`                    | CMS             | `LeituraCapituloJornada` + `LeituraCapitulo`  |
-| Raio-X                     | Consentimento + perguntas + resultado | `/raio-x`                              | CMS             | `FluxoRaioX`                                  |
-| Meu manual                 | Plano pessoal                         | `/meu-manual`                          | CMS             | `PainelMeuManual`                             |
-| Progresso                  | Lidos e continuar                     | `/progresso`                           | CMS             | `ProgressoJornada`                            |
-| Emergência                 | Ajuda imediata                        | `/emergencia`                          | CMS             | `EmergenciaJornada`                           |
-| Privacidade                | Dados e apagar                        | `/privacidade`                         | —               | `PrivacidadeJornada`                          |
-| Sobre o projeto (apoio)    | O projeto e princípios                | `/sobre`                               | CMS             | Página estática (`SOBRE_PROJETO_DEMO`)        |
-| Dúvidas frequentes (apoio) | Perguntas curtas                      | `/duvidas`                             | CMS             | Página estática (`DUVIDAS_FREQUENTES_DEMO`)   |
-| Configurações (apoio)      | Aparência e dados do aparelho         | `/configuracoes`                       | —               | `ConfiguracoesJornada` + `ApagarDadosJornada` |
+| Tela                       | Nó no fluxograma                      | Rota pública     | Fonte                                | Componente                                    |
+| -------------------------- | ------------------------------------- | ---------------- | ------------------------------------ | --------------------------------------------- |
+| Raiz                       | Chegada                               | `/`              | Estado local (redirector no cliente) | Redirector mínimo                             |
+| Bem-vindo                  | Chegada sem perfil                    | `/bem-vindo`     | CMS                                  | `InicioJornada`                               |
+| Manual                     | Plano pessoal                         | `/manual`        | CMS + perfil local                   | `PainelMeuManual`                             |
+| Artigos                    | Catálogo                              | `/artigos`       | CMS (`Artigos`)                      | `ManualJornada`                               |
+| Artigo                     | Leitura adaptada                      | `/artigos/[id]`  | CMS (`Artigos`) + perfil local       | `LeituraCapituloJornada` + `LeituraCapitulo`  |
+| Raio-X                     | Consentimento + perguntas + resultado | `/raio-x`        | Local                                | `FluxoRaioX`                                  |
+| Progresso                  | Lidos e continuar                     | `/progresso`     | CMS + progresso local                | `ProgressoJornada`                            |
+| Ajuda/Emergência           | Ajuda imediata                        | `/ajuda`         | CMS (global `Ajuda`)                 | `EmergenciaJornada`                           |
+| Privacidade                | Dados e apagar                        | `/privacidade`   | —                                    | `PrivacidadeJornada`                          |
+| Sobre o projeto (apoio)    | O projeto e princípios                | `/sobre`         | CMS (global `Sobre`)                 | Página pública                                |
+| Dúvidas frequentes (apoio) | Perguntas curtas                      | `/duvidas`       | CMS (global `Duvidas`)               | Página pública                                |
+| Configurações (apoio)      | Aparência e dados do aparelho         | `/configuracoes` | —                                    | `ConfiguracoesJornada` + `ApagarDadosJornada` |
 
-As três telas de apoio usam `metadataJornada` público (sem `noindex`) e dados fictícios de `src/conteudo-demo/apoio.ts`, com selos de demonstração. Configurações mostra a aparência fixa (tema claro monocromático, sem alternância), a situação dos dados neste aparelho e reutiliza o fluxo "Apagar meus dados" de `ApagarDadosJornada` (também usado em Privacidade).
+Redirecionamentos legados: `/meu-manual` → `/manual`, `/emergencia` → `/ajuda`, `/capitulos/[slug]` → `/artigos/{id}` (pelo slug interno sem exibir rascunhos/não publicados) ou 404, `/laboratorio` → `/admin/laboratorio`. As telas de apoio usam `metadataJornada` público (sem `noindex`); Ajuda, Sobre e Dúvidas vêm do CMS (valores padrão seguros quando o banco não responde) e não exibem selos de demonstração. Configurações mostra a aparência fixa (tema claro monocromático, sem alternância), a situação dos dados neste aparelho e reutiliza o fluxo "Apagar meus dados" de `ApagarDadosJornada` (também usado em Privacidade).
 
-### 8.1 Início
+### 8.1 Raiz e Bem-vindo
 
-- **Dados:** resumos de capítulos publicados + canais de emergência (props do servidor).
-- **Sem perfil:** convite ao Raio-X, link para o manual completo e cartão de emergência sempre visível.
-- **Com perfil:** "Seu manual está pronto" com contagem de prioridades e lidos, status de salvamento, "Continuar de onde parei" (último capítulo aberto) ou primeira prioridade em cartão, atalhos para Meu manual, Progresso e Raio-X.
+- **Raiz `/`:** componente cliente mínimo espera a leitura do armazenamento local e redireciona com `router.replace` para `/manual` quando há perfil ou `/bem-vindo` quando não há. Nenhum dado do perfil sai do aparelho.
+- **Bem-vindo (`/bem-vindo`):** dados de resumos de artigos publicados + canais de ajuda (props do servidor). Sem perfil: convite ao Raio-X, link para o manual completo e cartão de ajuda sempre visível. Com perfil: "Seu manual está pronto" com contagem de prioridades e lidos, status de salvamento, "Continuar de onde parei" (último artigo aberto) ou primeira prioridade em cartão, atalhos para Manual, Progresso e Raio-X.
 - **Estados:** carregando (antes de ler o armazenamento), perfil salvo, perfil em memória, sem armazenamento local.
 
-### 8.2 Manual
+### 8.2 Manual e Artigos
 
-- **Dados:** lista de capítulos publicados agrupada por `EIXOS`.
-- **Comportamento:** igual para todos os perfis; links levam à leitura (`CartaoCapitulo` aponta para a rota do capítulo demo na Fase 3).
-- **Estados:** lista vazia (nenhum capítulo publicado) e erro de banco tratado pela query com fallback (na Fase 3 o catálogo é fictício, sem banco).
+- **Manual (`/manual`):** plano pessoal do leitor (ver 8.5); atalhos para o catálogo completo em `/artigos`.
+- **Artigos (`/artigos`):** lista de artigos publicados (`getArtigosPublicos`) agrupada por `EIXOS`; igual para todos os perfis. Links de `CartaoCapitulo` levam a `/artigos/{id}` (ID numérico do Payload).
+- **Estados:** lista vazia (nenhum artigo publicado) e erro de banco tratado pela query com fallback seguro.
 
-### 8.3 Capítulo
+### 8.3 Artigo
 
-- **Dados:** capítulo completo do servidor (todos os blocos, com `para` opcional) + condições ativas do perfil local.
+- **Dados:** artigo completo do CMS por ID (`getArtigoPublicoPorId`, somente publicado) com todos os blocos, `para` opcional, autor, fontes e data de revisão + condições ativas do perfil local.
 - **Sem perfil:** apenas blocos gerais + aviso e botão "Fazer o Raio-X".
-- **Com perfil:** blocos gerais + blocos condicionais ativos com selo "Para você"; aviso de que o capítulo se adapta ao perfil.
-- **Ação:** "Marcar como lido" (grava no progresso local) e "Registrar capítulo aberto" ao abrir (para "Continuar de onde parei").
-- **Estados:** slug inexistente → 404 (`notFound()`); carregando o armazenamento (não pisca trechos errados); modo sem salvar / sem armazenamento.
+- **Com perfil:** blocos gerais + blocos condicionais ativos com selo "Para você"; aviso de que o artigo se adapta ao perfil.
+- **Ação:** "Marcar como lido" (grava no progresso local) e "Registrar artigo aberto" ao abrir (para "Continuar de onde parei").
+- **Estados:** ID inexistente ou não publicado → 404 (`notFound()`); carregando o armazenamento (não pisca trechos errados); modo sem salvar / sem armazenamento. Link antigo `/capitulos/{slug}` resolve pelo slug interno e redireciona para `/artigos/{id}` ou 404.
 
 ### 8.4 Raio-X
 
@@ -423,24 +423,24 @@ Quatro telas na mesma rota, sem respostas na URL:
 - **Sem rede:** nenhuma resposta é enviada; o motor roda no navegador.
 - **Estados:** carregando, sem armazenamento, perfil já existente (pré-preenche ao refazer), perfil vazio (força trilha geral).
 
-### 8.5 Meu manual
+### 8.5 Manual (plano pessoal)
 
-- **Dados:** `recomendar(perfil, catálogo)` + canais de emergência.
+- **Dados:** `recomendar(perfil, catálogo)` + canais de ajuda (global `Ajuda`).
 - **Sem perfil:** trilha geral para começar + convite ao Raio-X.
-- **Com perfil:** alerta de emergência quando ativo; resumo com contagem de prioridades e lidos; `<details>` "O que o seu perfil indica neste aparelho" com os rótulos das condições ativas; lista "Prioridades para você" com `CartaoRecomendado` (posição, horizonte, título, resumo, "Por que aparece para você", tempo, eixo, lido); ações "Ver manual completo", "Ver progresso" e "Refazer o Raio-X" com confirmação em linha (limpa o perfil e abre o Raio-X).
-- **Estados:** sem perfil, com perfil, perfil salvo, perfil em memória, sem armazenamento, capítulo lido.
+- **Com perfil:** alerta de emergência quando ativo; resumo com contagem de prioridades e lidos; `<details>` "O que o seu perfil indica neste aparelho" com os rótulos das condições ativas; lista "Prioridades para você" com `CartaoRecomendado` (posição, horizonte, título, resumo, "Por que aparece para você", tempo, eixo, lido); ações "Ver todos os artigos", "Ver progresso" e "Refazer o Raio-X" com confirmação em linha (limpa o perfil e abre o Raio-X).
+- **Estados:** sem perfil, com perfil, perfil salvo, perfil em memória, sem armazenamento, artigo lido.
 
 ### 8.6 Progresso
 
-- **Dados:** progresso local (`lidos`, `ultimoCapitulo`) + resumos de capítulos.
-- **Comportamento:** total de lidos com barra de progresso; "Continuar lendo" aponta para o último capítulo aberto; lista de capítulos lidos com "Reler"; estado vazio com link para o manual.
+- **Dados:** progresso local (`lidos`, `ultimoCapitulo`) + resumos de artigos publicados.
+- **Comportamento:** total de lidos com barra de progresso; "Continuar lendo" aponta para o último artigo aberto (`/artigos/{id}`); lista de artigos lidos com "Reler"; estado vazio com link para `/artigos`.
 - **Estados:** sem dados, com dados, modo sem salvar, sem armazenamento. O progresso funciona sem perfil.
 
-### 8.7 Emergência
+### 8.7 Ajuda/Eemergência
 
-- **Dados:** conteúdo de emergência, canais oficiais (fictícios na demonstração, com nota "Demonstração — canais fictícios") e capítulo de socorro (`socorro-emergencia`).
-- **Comportamento:** alerta com canais no topo; "Primeiros passos" numerados; "Lembretes"; cartão do capítulo de socorro; aviso de que não substitui serviços de emergência, CRAS, Defensoria ou Procon.
-- **Estados:** sempre acessível, com ou sem perfil, mesmo sem Raio-X; não depende de JavaScript para os canais.
+- **Dados:** global `Ajuda` no CMS (título, texto, nota, canais, primeiros passos, lembretes; fallback seguro quando o banco não responde) e artigo de socorro publicado.
+- **Comportamento:** alerta com canais no topo; "Primeiros passos" numerados; "Lembretes"; cartão do artigo de socorro; aviso de que não substitui serviços de emergência, CRAS, Defensoria ou Procon.
+- **Estados:** sempre acessível, com ou sem perfil, mesmo sem Raio-X; não depende de JavaScript para os canais. `/emergencia` redireciona para `/ajuda`.
 
 ### 8.8 Privacidade
 
@@ -451,11 +451,11 @@ Quatro telas na mesma rota, sem respostas na URL:
 ### 8.9 Como uma página nasce do fluxograma
 
 1. Escolha o **nó** do fluxograma mestre (ex.: "Meu manual") e confira a linha dele na tabela do catálogo (quais necessidades e regras o alimentam).
-2. Defina **fonte de dados**: catálogo/capítulos vêm do servidor (Fase 4: `src/lib/conteudo/queries.ts`); perfil/progresso vêm do `SessaoJornadaProvider` (nunca do servidor).
+2. Defina **fonte de dados**: catálogo/artigos e telas de apoio vêm do servidor (`src/lib/conteudo/queries.ts` → CMS); perfil/progresso vêm do `SessaoJornadaProvider` (nunca do servidor).
 3. Reaproveite os **componentes do kit** (`ShellPagina`, `Cartao`, `Selo`, `Botao`, `CartaoCapitulo`, `LeituraCapitulo`, `AlertaEmergencia`, `FontesOficiais`, `CampoOpcao`).
 4. Cubra os **estados** listados na seção 8: sem perfil, com perfil, emergência, vazio, sem armazenamento, erro.
 5. Para telas com perfil, passe sempre por `recomendar()` ou `filtrarBlocosPorPerfil()` — nunca duplique regra na página.
-6. Na Fase 3, a rota fica sob `src/app/(frontend)/(jornada)/` e importa `src/conteudo-demo/`; na Fase 4, a mesma rota pública passa a importar as queries do CMS.
+6. A rota pública fica sob `src/app/(frontend)/(jornada)/` e importa as queries do CMS; `src/conteudo-demo/` não é importado em `src/` pelas rotas públicas (só por `LaboratorioAdmin.tsx`).
 
 ## 9. Rastreabilidade documento → código e fases
 
@@ -465,34 +465,28 @@ Quatro telas na mesma rota, sem respostas na URL:
 - **Tipos:** `para?: CondicaoPerfil[]` em `BlocoConteudo` (`src/lib/conteudo/tipos.ts`), importado só como tipo.
 - **Dados fictícios:** `src/conteudo-demo/capitulos.ts` (18 capítulos, 28 tópicos, fontes e URLs `example.org` marcadas como demonstração), `emergencia.ts`, `mapa.ts`, `apoio.ts` (Sobre e Dúvidas).
 - **Componentes:** `FluxoRaioX`, `SessaoJornadaProvider`, `CartaoRecomendado`, `AvisoModoSalvamento`, `InicioJornada`, `PainelMeuManual`, `LeituraCapituloJornada`, `ProgressoJornada`, `PrivacidadeJornada`, `ManualJornada`, `EmergenciaJornada`, `ConfiguracoesJornada`, `ApagarDadosJornada`; ajustes em `LeituraCapitulo`, `ShellPagina`, `NavegacaoSite`, `FontesOficiais` e `BarraLateral` (que ganhou a seção `ADMIN` via `SecaoAdminSidebar`/`SecaoAdminNav`).
-- **Rotas:** `src/app/(frontend)/(jornada)/` com as 8 telas da jornada na raiz, as 3 telas de apoio (`/sobre`, `/duvidas`, `/configuracoes`) e o layout público. A vitrine `/laboratorio` ficou restrita a admin (`src/lib/laboratorio/acesso.ts`, `src/lib/auth/sessao.ts`) e a página inicial antiga da Fase 1 foi excluída.
-- **Testes:** `tests/raio-x-*.test.ts`, `tests/isolamento-conteudo-demo.test.ts`, `tests/jornada-demo.test.ts`, `tests/acesso-laboratorio.test.ts`, `tests/admin-navegacao.test.ts`.
+- **Rotas:** `src/app/(frontend)/(jornada)/` com `/` (redirector), `/bem-vindo`, `/manual`, `/artigos`, `/artigos/[id]`, `/raio-x`, `/progresso`, `/ajuda`, `/privacidade`, `/sobre`, `/duvidas`, `/configuracoes`, redirecionamentos legados e o layout público. O laboratório é a view `LaboratorioAdminView` em `/admin/laboratorio` (admin-only em qualquer ambiente, `src/lib/admin/acesso-view.ts` + `src/lib/auth/sessao.ts`); `/laboratorio` só redireciona. A página inicial antiga da Fase 1 foi excluída.
+- **Testes:** `tests/raio-x-*.test.ts`, `tests/isolamento-conteudo-demo.test.ts`, `tests/jornada-demo.test.ts`, `tests/conteudo-artigos.test.ts`, `tests/eventos.test.ts`, `tests/admin-navegacao.test.ts`.
 
-### Fase 4 — conteúdo real mínimo (próximo)
+### Fase 4 — conteúdo real mínimo (implementada em 22/12/2026)
 
-- Trocar as props de `src/conteudo-demo/` pelas queries de `src/lib/conteudo/queries.ts` nas rotas públicas já promovidas da tabela da seção 8.
-- Criar a coleção mínima `Capitulos` no Payload com `slug`, `titulo`, `resumo`, `eixo`, `topicos` (escolha entre os slugs canônicos), `tempoLeituraMinutos`, `revisadoEm`, `fontes`, `blocos` (com `para` como seleção de condições) e `_status`.
-- `socorro` deve ter uma página de emergência associada (`PaginaEmergencia`) e um capítulo publicado para o link de socorro.
-- Manter os mesmos módulos puros e o mesmo contrato de `localStorage` (versão 1); nada do perfil vai para o servidor.
+- CMS: coleção `Artigos` (ID numérico público, `slug` interno, `publicado`, autor padrão Lidriel, `fontes`, `blocos` com `para` como seleção múltipla de `CONDICOES`) e globais `Ajuda`, `Sobre` e `Duvidas`.
+- Queries públicas cacheadas com tags `artigos`/`ajuda`/`sobre`/`duvidas` e eventos no `/revalidar`; seed idempotente `npm run db:seed:conteudo` (18 artigos + 3 globais) e migração `20261222_032858_artigos_e_paginas_apoio`.
+- Rotas públicas da tabela da seção 8 lendo do CMS; redirecionamentos `/meu-manual`, `/emergencia`, `/capitulos/[slug]` e `/laboratorio`.
+- Mesmos módulos puros e mesmo contrato de `localStorage` (versão 1); nada do perfil vai para o servidor. A vitrine `/admin/laboratorio` continua sem filtro de perfil.
 
-### Fase 5 — CMS completo
+### Fase 5 — CMS completo (próximo)
 
-- Rascunhos/versões, pré-visualização segura e agendamento; blocos guiados com caixas de seleção de condições; canais oficiais reais cadastrados no CMS (substituindo os fictícios); tópicos sincronizados e imutáveis; testes de contrato com `TOPICOS`.
-
-### O que **não** mudou nesta promoção (pré-Fase 4)
-
-- Nenhuma coleção, global, migração, tipo gerado do Payload, query pública ou cache do CMS novo.
-- Os dados das telas públicas continuam vindo de `src/conteudo-demo/`, agora permitido apenas em `src/app/(frontend)/(jornada)/` e `src/app/(frontend)/laboratorio/` (garantido por teste estático).
-- O perfil e o progresso continuam exclusivamente no aparelho; a seção `ADMIN` da sidebar lê a sessão staff no servidor apenas para decidir quais atalhos exibir.
-- A vitrine visual de `/laboratorio` continua funcionando sem filtro de perfil, restrita a admin.
+- Rascunhos/versões, pré-visualização segura e agendamento; Lexical e blocos guiados; `PaginaEmergencia` e canais oficiais revisados no CMS; tópicos sincronizados e imutáveis (`Topicos`), testes de contrato com `TOPICOS`; revalidação por slug; guia final.
+- `socorro` deve ter uma página de emergência associada (`PaginaEmergencia`) e um artigo publicado para o link de socorro.
 
 ## 10. Checklist de validação e manutenção
 
 **Conteúdo e catálogo**
 
-- [ ] Os 28 tópicos canônicos existem em `TOPICOS` e cada um tem pelo menos um capítulo publicado no catálogo (teste `jornada-demo`).
-- [ ] Todo `para` de bloco usa uma condição de `CONDICOES` (teste `jornada-demo`).
-- [ ] Fontes e datas de revisão visíveis; na demonstração, fontes fictícias marcadas (`example.org`).
+- [ ] Os 28 tópicos canônicos existem em `TOPICOS` e cada um tem pelo menos um artigo publicado no catálogo (teste `jornada-demo` cobre o catálogo semeado).
+- [ ] Todo `para` de bloco usa uma condição de `CONDICOES` (teste `jornada-demo` e `conteudo-artigos`).
+- [ ] Fontes e datas de revisão visíveis; os artigos semeados mantêm `example.org` até revisão no painel, sem selos de demonstração no site público.
 - [ ] Slug desconhecido em `topicos` do capítulo é ignorado pelo motor; tópico sem capítulo não gera indicação.
 
 **Perguntas e perfil**
@@ -515,14 +509,14 @@ Quatro telas na mesma rota, sem respostas na URL:
 - [ ] Falha ou ausência de `localStorage` não quebra; modo sem armazenamento é informado na tela.
 - [ ] "Apagar meus dados" remove perfil e progresso e mostra confirmação.
 - [ ] Nenhuma rede/URL/log recebe respostas (teste estático `isolamento-conteudo-demo` + conferência manual na aba Rede).
-- [ ] `conteudo-demo` só é importado dentro de `src/app/(frontend)/(jornada)/` e `src/app/(frontend)/laboratorio/`; módulos de `raio-x`/`progresso` não usam rede, `fs`, `process.env` nem Payload.
-- [ ] `/laboratorio` com `APP_ENV=prod` responde 404, tem `noindex/nofollow`, e exige admin (sem login → `/admin/login`; editor → 404).
+- [ ] `conteudo-demo`, em `src/`, só é importado por `src/components/admin/LaboratorioAdmin.tsx` (origem do seed em `scripts/semear-conteudo.ts`, fora de `src/`); módulos de `raio-x`/`progresso` não usam rede, `fs`, `process.env` nem Payload.
+- [ ] `/admin/laboratorio` exige admin em qualquer ambiente (sem login → `/admin/login`; editor → 404); `/laboratorio` só redireciona com `noindex/nofollow`.
 
 **Visual e acessibilidade (conferência manual em 360 px e desktop)**
 
-- [ ] Fluxo completo: Início sem perfil → Raio-X (introdução, consentimento sem salvar e salvar, perguntas, resultado) → Meu manual → capítulo com trechos "Para você" mudando entre perfis → marcar como lido → Progresso → Privacidade → Apagar meus dados.
-- [ ] Caminho de emergência: alerta no topo do resultado e do Meu manual; página de emergência com canais, primeiros passos e capítulo de socorro.
-- [ ] Sem perfil: capítulo mostra só blocos gerais + convite ao Raio-X.
+- [ ] Fluxo completo: `/` sem perfil → `/bem-vindo` → Raio-X (introdução, consentimento sem salvar e salvar, perguntas, resultado) → `/manual` → artigo com trechos "Para você" mudando entre perfis → marcar como lido → Progresso → Privacidade → Apagar meus dados; com perfil salvo, `/` cai em `/manual`.
+- [ ] Caminho de emergência: alerta no topo do resultado e do Manual; `/ajuda` com canais do CMS, primeiros passos e artigo de socorro.
+- [ ] Sem perfil: artigo mostra só blocos gerais + convite ao Raio-X.
 - [ ] Sem armazenamento: botão "Salvar neste aparelho" desabilitado com aviso.
 - [ ] Teclado/foco visível, alvos de toque ≥ 44 px, contraste AA, nenhum erro no console (exceto o aviso esperado do banco ausente em desenvolvimento).
 

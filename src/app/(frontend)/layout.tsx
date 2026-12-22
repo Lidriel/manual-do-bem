@@ -1,18 +1,17 @@
 import type { Metadata, Viewport } from 'next'
 
-import { getConfiguracoesSite } from '@/lib/conteudo/queries'
 import '@/styles/globals.css'
 
-export async function generateMetadata(): Promise<Metadata> {
-  const configuracao = await getConfiguracoesSite()
+const NOME_SITE = 'Manual do BEM'
+const DESCRICAO_SITE =
+  'Educação socioeconômica e financeira para brasileiros: clareza e direcionamento prático, do que é urgente ao que você quer construir.'
 
-  return {
-    title: {
-      default: configuracao.nome,
-      template: `%s — ${configuracao.nome}`,
-    },
-    description: configuracao.descricaoCurta,
-  }
+export const metadata: Metadata = {
+  title: {
+    default: NOME_SITE,
+    template: `%s — ${NOME_SITE}`,
+  },
+  description: DESCRICAO_SITE,
 }
 
 export const viewport: Viewport = {

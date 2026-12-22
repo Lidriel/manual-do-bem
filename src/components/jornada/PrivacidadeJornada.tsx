@@ -40,7 +40,7 @@ export function PrivacidadeJornada() {
           </li>
           <li>
             <strong className="font-semibold">Progresso de leitura:</strong> {lidos}{' '}
-            {lidos === 1 ? 'capítulo marcado como lido' : 'capítulos marcados como lidos'}.
+            {lidos === 1 ? 'artigo marcado como lido' : 'artigos marcados como lidos'}.
           </li>
           <li>
             <strong className="font-semibold">Modo de uso:</strong>{' '}
@@ -62,7 +62,7 @@ export function PrivacidadeJornada() {
           </h2>
           <ul className="flex list-none flex-col gap-2 p-0 text-sm leading-relaxed text-texto-suave">
             <li>• Respostas do Raio-X e condições que elas ativam.</li>
-            <li>• Progresso de leitura: capítulos lidos e último capítulo aberto.</li>
+            <li>• Progresso de leitura: artigos lidos e último artigo aberto.</li>
             <li>• A sua escolha de salvar ou não neste aparelho.</li>
           </ul>
           <p className="text-xs leading-relaxed text-texto-suave">

@@ -52,9 +52,8 @@ export function PainelMeuManual({ capitulos, canaisEmergencia }: PainelMeuManual
           titulo={alerta.titulo}
           texto={alerta.texto}
           canais={canaisEmergencia}
-          nota="Demonstração — canais fictícios"
-          hrefSocorro={ROTAS_JORNADA.emergencia}
-          rotuloSocorro="Ver canais de emergência"
+          hrefSocorro={ROTAS_JORNADA.ajuda}
+          rotuloSocorro="Ver canais de ajuda"
         />
       ))}
 
@@ -71,7 +70,7 @@ export function PainelMeuManual({ capitulos, canaisEmergencia }: PainelMeuManual
             </p>
             <div className="flex flex-wrap gap-3">
               <BotaoLink href={ROTAS_JORNADA.raiox}>Fazer o Raio-X</BotaoLink>
-              <BotaoLink href={ROTAS_JORNADA.manual} variante="secundario">
+              <BotaoLink href={ROTAS_JORNADA.artigos} variante="secundario">
                 Ver manual completo
               </BotaoLink>
             </div>
@@ -87,7 +86,7 @@ export function PainelMeuManual({ capitulos, canaisEmergencia }: PainelMeuManual
                   Trilha geral para começar
                 </h2>
                 <p className="text-sm leading-relaxed text-texto-suave">
-                  Enquanto você não responde ao Raio-X, estes são os capítulos base do manual.
+                  Enquanto você não responde ao Raio-X, estes são os artigos base do manual.
                 </p>
               </div>
               <ol className="flex list-none flex-col gap-4 p-0">
@@ -113,7 +112,7 @@ export function PainelMeuManual({ capitulos, canaisEmergencia }: PainelMeuManual
                 {recomendacao.prioridades.length}{' '}
                 {recomendacao.prioridades.length === 1 ? 'prioridade' : 'prioridades'} ·{' '}
                 {progresso.lidos.length}{' '}
-                {progresso.lidos.length === 1 ? 'capítulo lido' : 'capítulos lidos'}
+                {progresso.lidos.length === 1 ? 'artigo lido' : 'artigos lidos'}
               </span>
             </div>
             <p className="leading-relaxed text-texto-suave text-pretty">
@@ -176,8 +175,8 @@ export function PainelMeuManual({ capitulos, canaisEmergencia }: PainelMeuManual
                   Trilha geral para começar
                 </h2>
                 <p className="text-sm leading-relaxed text-texto-suave">
-                  As suas respostas não indicaram uma urgência específica. Estes capítulos base
-                  ajudam a organizar o essencial.
+                  As suas respostas não indicaram uma urgência específica. Estes artigos base ajudam
+                  a organizar o essencial.
                 </p>
               </div>
               <ol className="flex list-none flex-col gap-4 p-0">
@@ -197,7 +196,7 @@ export function PainelMeuManual({ capitulos, canaisEmergencia }: PainelMeuManual
           <Cartao className="flex flex-col gap-4">
             <h2 className="font-titulo text-xl font-semibold text-texto">Continuar</h2>
             <div className="flex flex-wrap gap-3">
-              <BotaoLink href={ROTAS_JORNADA.manual} variante="secundario">
+              <BotaoLink href={ROTAS_JORNADA.artigos} variante="secundario">
                 Ver manual completo
               </BotaoLink>
               <BotaoLink href={ROTAS_JORNADA.progresso} variante="secundario">

@@ -63,7 +63,7 @@ export function ConfiguracoesJornada() {
           </li>
           <li>
             <strong className="font-semibold">Progresso de leitura:</strong> {lidos}{' '}
-            {lidos === 1 ? 'capítulo marcado como lido' : 'capítulos marcados como lidos'}.
+            {lidos === 1 ? 'artigo marcado como lido' : 'artigos marcados como lidos'}.
           </li>
           <li>
             <strong className="font-semibold">Modo de uso:</strong>{' '}

@@ -47,11 +47,11 @@ export function CartaoRecomendado({ item, posicao, lido = false }: CartaoRecomen
           {item.capitulo.tempoLeituraMinutos} min · {item.capitulo.eixo}
         </p>
         <BotaoLink
-          href={ROTAS_JORNADA.capitulo(item.capitulo.slug)}
+          href={ROTAS_JORNADA.artigo(item.capitulo.id)}
           variante="fantasma"
           className="min-h-11 px-2"
         >
-          {lido ? 'Reler capítulo' : 'Ler capítulo'} <span aria-hidden="true">→</span>
+          {lido ? 'Reler artigo' : 'Ler artigo'} <span aria-hidden="true">→</span>
         </BotaoLink>
       </div>
     </Cartao>

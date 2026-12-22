@@ -1,17 +1,16 @@
 import { FluxoRaioX } from '@/components/raio-x/FluxoRaioX'
-import { Selo } from '@/components/ui/Selo'
-import { RESUMOS_CAPITULOS_DEMO } from '@/conteudo-demo/capitulos'
-import { CANAIS_EMERGENCIA_DEMO } from '@/conteudo-demo/emergencia'
+import { getAjudaPublica, getArtigosPublicos } from '@/lib/conteudo/queries'
 
 import { metadataJornada } from '../metadata'
 
 export const metadata = metadataJornada('Raio-X')
 
-export default function JornadaRaioXPage() {
+export default async function JornadaRaioXPage() {
+  const [artigos, ajuda] = await Promise.all([getArtigosPublicos(), getAjudaPublica()])
+
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        <Selo variante="alerta">Demonstração · dados fictícios</Selo>
         <h1 className="font-titulo text-4xl leading-[1.08] font-semibold tracking-tight text-texto text-balance sm:text-5xl">
           Raio-X
         </h1>
@@ -20,7 +19,7 @@ export default function JornadaRaioXPage() {
           obrigatória e nada sai deste aparelho.
         </p>
       </header>
-      <FluxoRaioX capitulos={RESUMOS_CAPITULOS_DEMO} canaisEmergencia={CANAIS_EMERGENCIA_DEMO} />
+      <FluxoRaioX capitulos={artigos} canaisEmergencia={ajuda.canais} />
     </div>
   )
 }

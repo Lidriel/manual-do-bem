@@ -1,9 +1,10 @@
 import type { CapituloPublico, CapituloResumo, FonteOficial } from '@/lib/conteudo/tipos'
 
 /**
- * Conteúdo fictício da jornada de demonstração, usado nas rotas públicas e no laboratório.
- * Só pode ser importado por arquivos em src/app/(frontend)/(jornada)/ e src/app/(frontend)/laboratorio/.
- * Não importar em rotas do CMS, queries, cache ou metadados.
+ * Conteúdo fictício de demonstração, usado na vitrine do laboratório e como origem
+ * da semeadura do CMS (scripts/semear-conteudo.ts, que remove os avisos de demo).
+ * Em src/, só pode ser importado por src/components/admin/LaboratorioAdmin.tsx
+ * (há teste estático); o script de seed fica fora de src/.
  *
  * Os tópicos usam os slugs canônicos de src/lib/raio-x/topicos.ts.
  * Blocos com `para` são trechos condicionais (ver docs/FLUXO-ADAPTATIVO.md).
@@ -15,7 +16,9 @@ const fonteDemo = (caminho: string): FonteOficial => ({
   url: `https://example.org/${caminho}`,
 })
 
-export const CAPITULOS_DEMO: CapituloPublico[] = [
+type CapituloDemo = Omit<CapituloPublico, 'id' | 'autor'>
+
+const CAPITULOS_DEMO_BRUTOS: CapituloDemo[] = [
   {
     slug: 'quando-o-mes-nao-fecha',
     titulo: 'Quando o mês não fecha: os primeiros passos',
@@ -990,7 +993,14 @@ export const CAPITULOS_DEMO: CapituloPublico[] = [
   },
 ]
 
+export const CAPITULOS_DEMO: CapituloPublico[] = CAPITULOS_DEMO_BRUTOS.map((capitulo, indice) => ({
+  ...capitulo,
+  id: indice + 1,
+  autor: 'Lidriel',
+}))
+
 export const RESUMOS_CAPITULOS_DEMO: CapituloResumo[] = CAPITULOS_DEMO.map((capitulo) => ({
+  id: capitulo.id,
   slug: capitulo.slug,
   titulo: capitulo.titulo,
   resumo: capitulo.resumo,

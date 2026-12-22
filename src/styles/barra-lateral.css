@@ -296,13 +296,6 @@
   color: var(--bl-texto-suave);
 }
 
-.bl-logout-label {
-  color: var(--bl-texto);
-  text-decoration: underline;
-  text-decoration-color: var(--bl-borda-forte);
-  text-underline-offset: 4px;
-}
-
 @media (min-width: 1024px) {
   .bl-mobile-header {
     display: none;

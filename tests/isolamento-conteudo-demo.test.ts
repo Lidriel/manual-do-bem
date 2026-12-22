@@ -24,16 +24,14 @@ function normalizar(caminho: string) {
 }
 
 describe('isolamento de conteúdo fictício e privacidade dos módulos puros', () => {
-  it('conteudo-demo só é importado nas rotas de demonstração (jornada e laboratório)', () => {
+  it('conteudo-demo só é importado no laboratório do admin', () => {
     const infratores: string[] = []
     for (const arquivo of listarArquivos(src)) {
       const relativo = normalizar(path.relative(src, arquivo))
       if (relativo.startsWith('conteudo-demo/')) continue
       const conteudo = fs.readFileSync(arquivo, 'utf8')
       if (/from\s+['"]@\/conteudo-demo|from\s+['"]\.\.?\/.*conteudo-demo/.test(conteudo)) {
-        const permitido =
-          relativo.startsWith('app/(frontend)/laboratorio/') ||
-          relativo.startsWith('app/(frontend)/(jornada)/')
+        const permitido = relativo === 'components/admin/LaboratorioAdmin.tsx'
         if (!permitido) {
           infratores.push(relativo)
         }

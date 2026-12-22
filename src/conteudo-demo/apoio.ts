@@ -1,6 +1,7 @@
 /**
- * Conteúdo fictício das telas de apoio da jornada (Sobre, Dúvidas).
- * Nunca usar como orientação real. Importado pelas rotas da jornada e pelo laboratório.
+ * Conteúdo fictício das telas de apoio (Sobre, Dúvidas), usado na vitrine do
+ * laboratório e como origem da semeadura do CMS (scripts/semear-conteudo.ts).
+ * Nunca usar como orientação real.
  */
 
 export const SOBRE_PROJETO_DEMO = {
