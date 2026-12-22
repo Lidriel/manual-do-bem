@@ -10,6 +10,9 @@
  * - Por padrão cria apenas o que ainda não existe (identificado pelo slug do
  *   artigo ou pelo preenchimento do global), preservando edições feitas no painel.
  * - Use `--forcar` (ou SEED_FORCAR=1) para sobrescrever o conteúdo existente.
+ * - Com `--somente-se-vazio` (ou SEED_SO_SE_VAZIO=1), os artigos só são criados
+ *   quando a coleção está vazia; usado no `vercel-build` para popular um
+ *   ambiente novo sem recriar artigos apagados ou editados no painel.
  */
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -28,6 +31,8 @@ dotenv.config({ path: path.join(raiz, '.env.local'), quiet: true })
 dotenv.config({ path: path.join(raiz, '.env'), quiet: true })
 
 const forcar = process.argv.includes('--forcar') || process.env.SEED_FORCAR === '1'
+const somenteSeVazio =
+  process.argv.includes('--somente-se-vazio') || process.env.SEED_SO_SE_VAZIO === '1'
 
 /**
  * Os dados em src/conteudo-demo/ carregam avisos de demonstração para o
@@ -176,6 +181,14 @@ const contadores = {
 }
 
 async function semearArtigos(payload: Awaited<ReturnType<typeof getPayload>>) {
+  if (somenteSeVazio) {
+    const { totalDocs } = await payload.count({ collection: 'artigos', overrideAccess: true })
+    if (totalDocs > 0) {
+      contadores.artigosMantidos += CAPITULOS_DEMO.length
+      return
+    }
+  }
+
   for (const capitulo of CAPITULOS_DEMO) {
     const existente = await payload.find({
       collection: 'artigos',
@@ -289,7 +302,9 @@ async function principal() {
         `Globais: ${contadores.globaisCriados} criados, ${contadores.globaisAtualizados} atualizados, ${contadores.globaisMantidos} mantidos.`,
         forcar
           ? 'Modo --forcar: conteúdo existente foi sobrescrito.'
-          : 'Dica: use --forcar para sobrescrever conteúdo existente.',
+          : somenteSeVazio
+            ? 'Modo --somente-se-vazio: artigos existentes foram preservados.'
+            : 'Dica: use --forcar para sobrescrever conteúdo existente.',
       ].join('\n'),
     )
   } finally {

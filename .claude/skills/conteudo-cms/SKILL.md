@@ -28,7 +28,7 @@ Sempre que a tarefa envolver o painel `/admin`, coleções, globais, campos, blo
 - `Midia`: hooks usam `revalidarConteudo('midia')`; respeite `context.skipRevalidate`.
 - Eventos atuais de `src/lib/revalidacao/eventos.ts`: `site`, `midia`, `artigos`, `ajuda`, `sobre`, `duvidas`. Nenhum hook chama `revalidateTag`/`revalidatePath` direto.
 - Leitura pública futura (Fase 5: rascunhos/versões): `draft: false`, `overrideAccess: false`, `_status = published`. Rascunhos e preview só para staff — veja `AGENTS.md` seção 5.
-- Seed: `npm run db:seed:conteudo` (idempotente; `--forcar` sobrescreve) transforma `src/conteudo-demo/` em 18 artigos + Ajuda/Sobre/Dúvidas, remove avisos de demonstração e preserva `example.org` até revisão. Dados fictícios em `src/` só podem ser importados por `src/components/admin/LaboratorioAdmin.tsx`; o seed em `scripts/semear-conteudo.ts` fica fora de `src/`.
+- Seed: `npm run db:seed:conteudo` (idempotente; `--forcar` sobrescreve; `--somente-se-vazio` só cria artigos quando a coleção está vazia) transforma `src/conteudo-demo/` em 18 artigos + Ajuda/Sobre/Dúvidas, remove avisos de demonstração e preserva `example.org` até revisão. O `vercel-build` roda o seed com `--somente-se-vazio` depois das migrações, para popular preview/produção vazios sem recriar conteúdo apagado/editado. Dados fictícios em `src/` só podem ser importados por `src/components/admin/LaboratorioAdmin.tsx`; o seed em `scripts/semear-conteudo.ts` fica fora de `src/`.
 - A pessoa escritora não é técnica: priorize campos claros, com `description` em português, agrupamento no admin e nada que exija código; o guia dela está em `docs/GUIA-DE-CONTEUDO.md` e também em `/admin/instrucoes`.
 
 ## Visual e navegação do painel `/admin` (reconstruído na v5)
@@ -55,7 +55,7 @@ O visual e as ferramentas do produto vêm antes do CMS. As Fases 2 e 3 não alte
 - [ ] `npm run generate:types` (se mudou schema) e `npm run generate:importmap` (se mudou schema ou `admin.components`) rodados e commitados.
 - [ ] Se alterou `src/components/admin/` ou `src/styles/payload-admin.css`: login, dashboard e views `/admin/painel`, `/admin/conteudo`, `/admin/laboratorio`, `/admin/usuarios`, `/admin/instrucoes` e `/admin/sair`, sidebar idêntica à da home (grupos públicos + seção ADMIN com 6 atalhos e item ativo, `SAIR` sem `bl-logout-label`), fontes 16 px como na home e telas de lista/edição conferidos em 360 px e desktop, sem cores/cantos/sombras.
 - [ ] `Configurações do site` ausente do menu, dos cartões e dos metadados (global `admin.hidden: true` até o 2º deploy).
-- [ ] Seed idempotente (`npm run db:seed:conteudo`) sem duplicar artigos/globais e `example.org` preservado até revisão.
+- [ ] Seed idempotente (`npm run db:seed:conteudo`; `--somente-se-vazio` preserva artigos existentes) sem duplicar artigos/globais e `example.org` preservado até revisão.
 - [ ] Migração criada em `src/migrations` e aplicada em banco vazio de teste.
 - [ ] Testes de acesso e validação atualizados (`npm test`).
 - [ ] `npm run lint`, `npm run typecheck` e `npm run build` verdes.

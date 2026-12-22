@@ -34,7 +34,7 @@ npm run generate:importmap  # regenera src/app/(payload)/admin/importMap.js
 npm run db:migrate:create -- <nome>  # cria migração (somente APP_ENV=dev)
 npm run db:migrate          # aplica migrações pendentes
 npm run db:migrate:status   # mostra status das migrações
-npm run db:seed:conteudo    # semeia 18 artigos + Ajuda/Sobre/Dúvidas a partir de src/conteudo-demo/ (idempotente; --forcar sobrescreve)
+npm run db:seed:conteudo    # semeia 18 artigos + Ajuda/Sobre/Dúvidas (idempotente; --forcar sobrescreve; --somente-se-vazio só cria artigos em coleção vazia)
 ```
 
 Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` (o build pode rodar sem banco; as queries públicas têm fallback seguro).
@@ -77,6 +77,7 @@ Antes de considerar qualquer tarefa concluída, rode `npm run lint`, `npm run ty
 - Branches Neon: `prod` (Vercel Production), `preview` (Vercel Preview) e `dev` (local). CI usa banco efêmero/serviço de teste, nunca produção.
 - `DATABASE_URL` (pooled) é o runtime; `DATABASE_URL_DIRECT` (sem pool) é usado só por migrações/scripts (`scripts/db-migrate.mjs`).
 - Migrações rodam localmente contra `dev`; no `vercel-build` (antes do `next build`) para preview/produção com guarda `APP_ENV` × `VERCEL_ENV` (`scripts/ambiente-migracao.mjs`); falhou a migração, falhou o deploy e a versão anterior continua. Snapshot/branch antes de migração destrutiva.
+- Depois das migrações, o `vercel-build` roda `tsx scripts/semear-conteudo.ts --somente-se-vazio`: cria os 18 artigos e as telas de apoio apenas quando a coleção `Artigos` está vazia (e preenche globais vazias), preservando edições/exclusões em deploys seguintes, sempre com `context.skipRevalidate`.
 - A branch Neon `preview` é compartilhada por enquanto (projeto solo). Se houver concorrência entre previews, use a contingência do README (branch por preview ou mover migrações para fora do build).
 - Sempre rode `npm run generate:types` e `npm run generate:importmap` após mudar coleções, globais ou campos; commite `src/payload-types.ts` e `importMap.js`.
 

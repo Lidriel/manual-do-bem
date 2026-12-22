@@ -138,6 +138,7 @@ cp .env.example .env.local
 npm run db:migrate
 
 # 4. Conteúdo inicial no CMS (18 artigos + Ajuda/Sobre/Dúvidas; idempotente)
+# Na Vercel, o vercel-build executa este seed quando os artigos ainda não existem.
 npm run db:seed:conteudo
 
 # 5. Desenvolvimento
@@ -204,22 +205,22 @@ Nunca commite valores reais. `.env.example` documenta as chaves sem valores.
 
 ## Scripts
 
-| Comando                                   | O que faz                                                                                                                                         |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                             | Servidor de desenvolvimento (site + `/admin`).                                                                                                    |
-| `npm run build`                           | Build de produção.                                                                                                                                |
-| `npm run vercel-build`                    | Aplica migrações (`scripts/db-migrate.mjs migrate`) e roda `next build`; usado pela Vercel.                                                       |
-| `npm run start`                           | Serve o build de produção.                                                                                                                        |
-| `npm run lint`                            | ESLint.                                                                                                                                           |
-| `npm run typecheck`                       | `tsc --noEmit`.                                                                                                                                   |
-| `npm test` / `npm run test:watch`         | Vitest.                                                                                                                                           |
-| `npm run format` / `npm run format:check` | Prettier.                                                                                                                                         |
-| `npm run generate:types`                  | Gera `src/payload-types.ts`.                                                                                                                      |
-| `npm run generate:importmap`              | Gera `src/app/(payload)/admin/importMap.js`.                                                                                                      |
-| `npm run db:migrate:create -- <nome>`     | Cria migração em `src/migrations` (apenas `APP_ENV=dev`).                                                                                         |
-| `npm run db:migrate`                      | Aplica migrações pendentes (usa `DATABASE_URL_DIRECT`).                                                                                           |
-| `npm run db:migrate:status`               | Lista migrações e se já rodaram.                                                                                                                  |
-| `npm run db:seed:conteudo`                | Semeia 18 artigos + Ajuda/Sobre/Dúvidas a partir de `src/conteudo-demo/`, removendo avisos de demonstração (idempotente; `--forcar` sobrescreve). |
+| Comando                                   | O que faz                                                                                                                                                                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`                             | Servidor de desenvolvimento (site + `/admin`).                                                                                                                                                                     |
+| `npm run build`                           | Build de produção.                                                                                                                                                                                                 |
+| `npm run vercel-build`                    | Aplica migrações, semeia o conteúdo inicial se ainda não houver artigos (`--somente-se-vazio`) e roda `next build`; usado pela Vercel.                                                                             |
+| `npm run start`                           | Serve o build de produção.                                                                                                                                                                                         |
+| `npm run lint`                            | ESLint.                                                                                                                                                                                                            |
+| `npm run typecheck`                       | `tsc --noEmit`.                                                                                                                                                                                                    |
+| `npm test` / `npm run test:watch`         | Vitest.                                                                                                                                                                                                            |
+| `npm run format` / `npm run format:check` | Prettier.                                                                                                                                                                                                          |
+| `npm run generate:types`                  | Gera `src/payload-types.ts`.                                                                                                                                                                                       |
+| `npm run generate:importmap`              | Gera `src/app/(payload)/admin/importMap.js`.                                                                                                                                                                       |
+| `npm run db:migrate:create -- <nome>`     | Cria migração em `src/migrations` (apenas `APP_ENV=dev`).                                                                                                                                                          |
+| `npm run db:migrate`                      | Aplica migrações pendentes (usa `DATABASE_URL_DIRECT`).                                                                                                                                                            |
+| `npm run db:migrate:status`               | Lista migrações e se já rodaram.                                                                                                                                                                                   |
+| `npm run db:seed:conteudo`                | Semeia 18 artigos + Ajuda/Sobre/Dúvidas a partir de `src/conteudo-demo/`, removendo avisos de demonstração (idempotente; `--forcar` sobrescreve; `--somente-se-vazio` só cria artigos se a coleção estiver vazia). |
 
 ---
 
@@ -269,6 +270,7 @@ O mapa de eventos das próximas fases (capítulos, tópicos, emergência) está 
   - `APP_ENV` precisa bater com o ambiente da Vercel (`prod` em Production, `preview` em Preview).
   - `migrate:create` só é permitido localmente (`APP_ENV=dev`).
 - `vercel-build` roda as migrações antes do `next build`. Se a migração falhar, o deploy falha e a versão anterior continua no ar.
+- Depois das migrações, o `vercel-build` roda `tsx scripts/semear-conteudo.ts --somente-se-vazio`: em um ambiente sem artigos (primeiro deploy de preview/produção) os 18 artigos e as 3 telas de apoio são criados; se já houver artigos, nada é recriado ou sobrescrito (edições e exclusões feitas no painel são preservadas). Globais vazias também são preenchidas. O seed usa `context.skipRevalidate`.
 - Snapshot/branch Neon antes de qualquer migração destrutiva.
 
 ### Contingência do Neon `preview` compartilhado

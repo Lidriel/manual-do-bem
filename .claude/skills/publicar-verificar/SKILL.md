@@ -22,18 +22,18 @@ Antes de pedir revisão/push de uma branch, ao configurar Vercel/Neon, ao invest
 - [ ] `npm test`
 - [ ] `npm run build` (pode rodar sem banco; fallback das queries evita quebra)
 - [ ] Se mudou schema: `npm run generate:types`, `npm run generate:importmap`, migração criada e aplicada em banco local/vazio de teste
-- [ ] Em entrega que inclui conteúdo semeado: `npm run db:seed:conteudo` (idempotente; `--forcar` só quando a intenção for sobrescrever) e conferência de que o seed respeita `context.skipRevalidate`
+- [ ] Em entrega que inclui conteúdo semeado: `npm run db:seed:conteudo` (idempotente; `--forcar` só quando a intenção for sobrescrever; `--somente-se-vazio` usada no `vercel-build`) e conferência de que o seed respeita `context.skipRevalidate`
 - [ ] Nenhum segredo, `.env` ou dado sensível no `git status`
 - [ ] `README.md`, `AGENTS.md` e skills atualizados quando necessário
 
 ## Migrações e ambientes
 
 - Neon: branch `dev` (local), `preview` (Vercel Preview) e `prod` (Vercel Production). CI usa Postgres de serviço, nunca produção.
-- `vercel-build` = `node scripts/db-migrate.mjs migrate && next build`.
+- `vercel-build` = `node scripts/db-migrate.mjs migrate && tsx scripts/semear-conteudo.ts --somente-se-vazio && next build`.
 - Guarda: `APP_ENV` precisa existir e bater com `VERCEL_ENV` na Vercel (`prod`/`preview`); `APP_ENV=ci` é recusado na Vercel; `migrate:create` só local.
 - Em falha de migração, o deploy falha e a versão anterior continua. Nunca rode `push` do drizzle.
 - Antes de migração destrutiva: snapshot/branch no Neon; expandir → contrair em dois deploys. `ConfiguracoesSite` segue oculto no schema até a remoção física no 2º deploy (o 1º já tirou do menu, dos cartões e dos metadados).
-- Conteúdo inicial do CMS: depois de `db:migrate` em preview/produção, rodar `npm run db:seed:conteudo` com as variáveis do ambiente (a migração `20261222_032858_artigos_e_paginas_apoio` só cria as tabelas; sem seed o site mostra fallback seguro/vazio).
+- Conteúdo inicial do CMS: a migração `20261222_032858_artigos_e_paginas_apoio` só cria as tabelas; o `vercel-build` roda o seed `--somente-se-vazio` em seguida, preenchendo banco vazio em preview/produção. Se o banco já tiver artigos, o seed automático não recria nem sobrescreve; para rodar manualmente use `npm run db:seed:conteudo` com as variáveis do ambiente (sem seed, o site mostra fallback seguro/vazio).
 - Contingência do `preview` compartilhado: veja README (mover migrações para fora do build ou branch Neon por preview). Se adotar, atualize `AGENTS.md` e esta skill.
 
 ## Variáveis na Vercel
