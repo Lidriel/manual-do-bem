@@ -13,6 +13,7 @@ type ShellPaginaProps = {
   itensRodape?: ItemNavegacao[]
   hrefInicio?: string
   largura?: 'leitura' | 'ampla'
+  secaoAdmin?: ReactNode
 }
 
 export function ShellPagina({
@@ -22,6 +23,7 @@ export function ShellPagina({
   itensRodape,
   hrefInicio,
   largura = 'leitura',
+  secaoAdmin,
 }: ShellPaginaProps) {
   const conteudo = (
     <div
@@ -74,7 +76,7 @@ export function ShellPagina({
 
       {secoesNavegacao ? (
         <div className="lg:grid lg:min-h-dvh lg:grid-cols-[264px_minmax(0,1fr)]">
-          <BarraLateral secoes={secoesNavegacao} hrefInicio={hrefInicio} />
+          <BarraLateral secoes={secoesNavegacao} hrefInicio={hrefInicio} secaoAdmin={secaoAdmin} />
           <div className="flex min-w-0 flex-1 flex-col">{conteudo}</div>
         </div>
       ) : (

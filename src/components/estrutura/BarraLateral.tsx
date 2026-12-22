@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 
 import type { ItemBarraLateral, SecaoBarraLateral } from '@/lib/conteudo/tipos'
 
@@ -11,6 +11,7 @@ type BarraLateralProps = {
   hrefInicio?: string
   nome?: string
   assinatura?: string
+  secaoAdmin?: ReactNode
 }
 
 function normalizarCaminho(caminho: string): string {
@@ -82,6 +83,7 @@ function ConteudoBarra({
   nome,
   assinatura,
   onNavegar,
+  secaoAdmin,
 }: {
   secoes: SecaoBarraLateral[]
   caminhoAtual: string
@@ -89,6 +91,7 @@ function ConteudoBarra({
   nome: string
   assinatura: string
   onNavegar?: () => void
+  secaoAdmin?: ReactNode
 }) {
   return (
     <div className="flex h-full flex-col">
@@ -130,6 +133,7 @@ function ConteudoBarra({
             })}
           </ul>
         ))}
+        {secaoAdmin}
       </nav>
     </div>
   )
@@ -153,6 +157,7 @@ export function BarraLateral({
   hrefInicio = '/',
   nome = 'Manual do BEM',
   assinatura = 'Brasileiro Emergente',
+  secaoAdmin,
 }: BarraLateralProps) {
   const caminhoAtual = usePathname() ?? ''
   // Guarda a rota em que a gaveta foi aberta: ao navegar, ela fecha sozinha.
@@ -220,6 +225,7 @@ export function BarraLateral({
                 nome={nome}
                 assinatura={assinatura}
                 onNavegar={fechar}
+                secaoAdmin={secaoAdmin}
               />
             </div>
           </div>
@@ -233,6 +239,7 @@ export function BarraLateral({
           hrefInicio={hrefInicio}
           nome={nome}
           assinatura={assinatura}
+          secaoAdmin={secaoAdmin}
         />
       </aside>
     </>
