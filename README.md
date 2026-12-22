@@ -12,6 +12,7 @@
 - [Arquitetura e stack](#arquitetura-e-stack)
 - [Custos, limites gratuitos e fallback para Pro](#custos-limites-gratuitos-e-fallback-para-pro)
 - [Rodando localmente](#rodando-localmente)
+- [Onlook (edição visual local)](#onlook-edição-visual-local)
 - [Variáveis de ambiente](#variáveis-de-ambiente)
 - [Scripts](#scripts)
 - [Revalidação de cache sem deploy](#revalidação-de-cache-sem-deploy)
@@ -173,6 +174,67 @@ npm run build
 
 ---
 
+## Onlook (edição visual local)
+
+O **Onlook** é um aplicativo desktop opcional para visualizar o Manual do BEM em um canvas com frames do app real rodando em `http://localhost:3000`. Ele não faz parte do runtime do site nem do deploy: serve como painel visual para desktop/mobile e para todas as áreas administrativas, além de permitir que o Claude Code mostre onde está trabalhando e confira o resultado das edições.
+
+### Como o ambiente está montado
+
+- O projeto `manual-do-bem` é aberto no Onlook em modo **in-place**, apontando para a pasta real do repositório (branch atual). As edições de código vão direto para os arquivos dessa pasta.
+- Os frames são páginas locais (`localhost:3000`) servidas pelo `npm run dev`; o conteúdo e os dados continuam no seu ambiente local (`.env.local` com o banco Neon `dev`). O Onlook não substitui o `/admin` do Payload nem recebe os segredos do projeto.
+- O Claude Code desta máquina se conecta ao Onlook por um **MCP local** (`claude mcp list` deve mostrar `onlook ... Connected`). A URL e o token de integração ficam em `%APPDATA%\Onlook Studio\mcp.json`, fora do repositório; nunca versione esse arquivo.
+- O chat interno do Onlook e a caixinha de edição ao clicar ficam **desligados em projetos in-place** (`in-place-chat is off`, ONL-3462). Por isso não aparece chat lateral nem prompt ao selecionar um elemento: quem executa as edições de código é o Claude Code, e o Onlook funciona como preview e painel visual.
+
+### Como abrir
+
+1. Prepare o projeto local conforme a seção [Rodando localmente](#rodando-localmente): `npm install`, `.env.local` apontando para o Neon `dev`, `npm run db:migrate` e `npm run db:seed:conteudo` (quando necessário).
+2. Suba o servidor manualmente em um terminal:
+
+   ```bash
+   npm run dev -- --port 3000
+   ```
+
+   O projeto in-place não tem setup/Start próprio do Onlook; se o servidor cair ou a porta 3000 estiver ocupada, os frames não carregam.
+
+3. Abra o app **Onlook** no Windows e selecione o projeto `manual-do-bem`. Se ele ainda não aparecer, adicione a pasta raiz do repositório pelo próprio Onlook; o Claude Code se conecta ao MCP local exposto pelo app.
+4. No Claude Code, confira a conexão:
+
+   ```bash
+   claude mcp list
+   ```
+
+   A linha do `onlook` deve aparecer como `Connected` (ex.: `onlook: http://127.0.0.1:47820/mcp (HTTP) - ✔ Connected`).
+
+5. Em um banco `dev` vazio, o primeiro acesso a `/admin` (ou ao frame do admin) pede a criação do primeiro usuário, que é forçado a `admin`. Em um banco `dev` já configurado, os frames da página **Admin** aproveitam a sessão local; se a sessão expirar, faça login em `http://localhost:3000/admin/login` com o usuário local do banco `dev`. Não use a conta de produção no ambiente local.
+
+### O que já está no canvas
+
+- **Jornada**: `Bem-vindo`, `Raio-X`, `Manual`, `Artigos`, `Artigo` e `Bem-vindo mobile` (390 × 844).
+- **Apoio e conta**: `Ajuda`, `Sobre`, `Dúvidas`, `Configurações`, `Privacidade` e `Progresso`.
+- **Admin**: `Painel administrativo`, `Conteúdos adaptativos`, `Artigos (CMS)`, `Novo artigo`, `Mídias`, `Ajuda`, `Sobre`, `Dúvidas`, `Laboratório`, `Painel de usuários`, `Usuários (CMS)` e `Instruções administrativas`.
+
+### Como usar no dia a dia
+
+- **Textos de conteúdo (artigos, Ajuda, Sobre e Dúvidas):** edite pelos frames da página **Admin** ou por `http://localhost:3000/admin`, usando o formulário normal do Payload. Ao salvar, a revalidação do site é disparada; se o texto não aparecer na hora no frame público, recarregue o frame (o cache também tem TTL de segurança de 5 minutos).
+- **Design e textos fixos da interface (títulos, botões, espaçamentos, tipografia, layout):** descreva a mudança no chat do Claude Code, por exemplo:
+
+  > “Na tela Bem-vindo, aumente o título e reduza o texto de apoio.”
+
+  O Claude altera os componentes React/Tailwind no repositório, usa o MCP do Onlook para mostrar o cursor/frame e confere o resultado no preview. No Onlook, clique em **Follow your agent** (canto superior esquerdo do canvas) para acompanhar o cursor e ver o frame atualizar em tempo real.
+
+- **Navegação no canvas:** `D` entra no modo **Design**, `P` no modo **Preview**; `Files → Pages` alterna as páginas `Jornada`, `Apoio e conta` e `Admin`; `Files → Designs` lista e seleciona os frames da página atual.
+- **Conteúdo dinâmico:** não peça ao agente para “editar o texto de um artigo” pelo código do Onlook — esse texto vem do CMS e deve ser alterado pelo `/admin`.
+
+### Cuidados
+
+- O modo in-place grava as edições diretamente na working tree da branch atual. Antes de experimentar mudanças grandes, crie uma branch ou faça um commit e revise o `git diff`; valem as regras de `AGENTS.md` (sem push automático para `main` e sem abrir/mergear PR automaticamente).
+- Todo pedido de design deve preservar o padrão do Manual do BEM: tema claro monocromático (sem cores), cantos retos, sem sombras, mobile-first a partir de 360 px, alvos de toque ≥ 44 px e acessibilidade.
+- Nunca commite `%APPDATA%\Onlook Studio\mcp.json` nem valores reais do `.env.local`; os segredos ficam somente na máquina local.
+- Frames de páginas de canvas inativas não ficam montados até a página ser ativada no Onlook. Avisos de desenvolvimento do Next.js (`new Date()`/`generateMetadata`) podem aparecer nos metadados dos frames sem impedir a renderização da tela.
+- Se quiser evitar telemetria do próprio aplicativo Onlook, desative **Share analytics** nas configurações dele.
+
+---
+
 ## Variáveis de ambiente
 
 Nunca commite valores reais. `.env.example` documenta as chaves sem valores.
@@ -305,7 +367,7 @@ git push -u origin feat/fase-1-plataforma
 
 - Sem cadastro público de leitores; `/admin` é só para a equipe (`admin` e `editor`).
 - Respostas do Raio-X e progresso ficam só no aparelho do leitor, com consentimento explícito e botão de apagar (implementado nas rotas públicas da jornada na Fase 3; chave `manual-do-bem:estado`, versão 1). Nada de dados sensíveis em banco, logs ou analytics.
-- O Laboratório fica em `/admin/laboratorio`, acessível apenas por admin autenticado em **qualquer ambiente, inclusive produção** (sem login → `/admin/login`; editor → 404); `/laboratorio` redireciona para lá. A seção `ADMIN` da barra lateral só aparece com sessão staff (admin vê `PAINEL administrativo`, `CONTEÚDOS adaptativos`, `LABORATÓRIO`, `painel de USUÁRIOS`, `INSTRUÇÕES administrativas` e `SAIR`; editor vê `PAINEL administrativo` e `SAIR`).
+- O Laboratório fica em `/admin/laboratorio`, acessível apenas por admin autenticado em **qualquer ambiente, inclusive produção** (sem login → `/admin/login`; editor → 404); `/laboratorio` redireciona para lá. A seção `ADMIN` da barra lateral só aparece com sessão staff (admin vê `PAINEL administrativo`, `CONTEÚDOS adaptativos`, `LABORATÓRIO de design`, `painel de USUÁRIOS`, `INSTRUÇÕES administrativas` e `SAIR`; editor vê `PAINEL administrativo` e `SAIR`). O painel usa os rótulos nativos do Payload em português (`i18n` com `pt`, fallback `pt`), com atalho de conta em `/admin/usuarios/account`.
 - Segredos apenas em variáveis de ambiente; `.env*` fora do Git, exceto `.env.example` sem valores.
 - Headers de segurança em `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) sem bloquear `/revalidar`.
 - `alt` obrigatório em toda imagem; apenas formatos de imagem seguros (`jpeg`, `png`, `webp`, `avif`), sem SVG.
@@ -399,5 +461,6 @@ A produção de conteúdo começa como piloto na Fase 4 e corre em paralelo às 
   - `raio-x` — perfil, perguntas, tópicos, regras do motor e privacidade.
   - `design-ui` — tokens, componentes mobile-first, tema claro monocromático, barra lateral, laboratório visual e acessibilidade.
   - `publicar-verificar` — checklist de deploy, migrações no Neon, variáveis na Vercel e verificação do preview.
+  - `fast-design` — modo de iteração rápida de layout/estética: digite `ativar fast design` para subir o `npm run dev`, abrir o Onlook com o projeto e tratar o restante da conversa como ajustes visuais rápidos; digite `fecha essa etapa` para encerrar e rodar a suíte completa.
 
 > Em caso de dúvida sobre o Next.js instalado, leia `node_modules/next/dist/docs/` antes de codar: esta versão pode diferir do que você conhece (ex.: `revalidateTag` com dois argumentos).

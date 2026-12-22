@@ -5,14 +5,12 @@ import type { ItemNavegacao } from '@/lib/conteudo/tipos'
 type NavegacaoSiteProps = {
   itens: ItemNavegacao[]
   nome?: string
-  assinatura?: string
   hrefInicio?: string
 }
 
 export function NavegacaoSite({
   itens,
   nome = 'Manual do BEM',
-  assinatura = 'Brasileiro Emergente',
   hrefInicio = '/',
 }: NavegacaoSiteProps) {
   return (
@@ -28,10 +26,7 @@ export function NavegacaoSite({
           >
             B
           </span>
-          <span className="flex flex-col leading-tight">
-            <span className="font-titulo text-lg font-semibold text-texto">{nome}</span>
-            <span className="text-xs text-texto-suave">{assinatura}</span>
-          </span>
+          <span className="font-titulo text-lg leading-tight font-semibold text-texto">{nome}</span>
         </Link>
 
         <nav aria-label="Navegação principal">

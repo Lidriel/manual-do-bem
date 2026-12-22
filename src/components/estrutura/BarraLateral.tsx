@@ -10,7 +10,6 @@ type BarraLateralProps = {
   secoes: SecaoBarraLateral[]
   hrefInicio?: string
   nome?: string
-  assinatura?: string
   secaoAdmin?: ReactNode
 }
 
@@ -45,17 +44,7 @@ function RotuloItem({ item }: { item: ItemBarraLateral }) {
   )
 }
 
-function Marca({
-  href,
-  nome,
-  assinatura,
-  onNavegar,
-}: {
-  href: string
-  nome: string
-  assinatura: string
-  onNavegar?: () => void
-}) {
+function Marca({ href, nome, onNavegar }: { href: string; nome: string; onNavegar?: () => void }) {
   return (
     <Link href={href} onClick={onNavegar} className="bl-brand-link">
       <span aria-hidden="true" className="bl-brand-letter">
@@ -63,7 +52,6 @@ function Marca({
       </span>
       <span className="bl-brand-text">
         <span className="bl-brand-name">{nome}</span>
-        <span className="bl-brand-signature">{assinatura}</span>
       </span>
     </Link>
   )
@@ -74,7 +62,6 @@ function ConteudoBarra({
   caminhoAtual,
   hrefInicio,
   nome,
-  assinatura,
   onNavegar,
   secaoAdmin,
 }: {
@@ -82,14 +69,13 @@ function ConteudoBarra({
   caminhoAtual: string
   hrefInicio: string
   nome: string
-  assinatura: string
   onNavegar?: () => void
   secaoAdmin?: ReactNode
 }) {
   return (
     <div className="bl-content">
       <div className="bl-brand-wrap">
-        <Marca href={hrefInicio} nome={nome} assinatura={assinatura} onNavegar={onNavegar} />
+        <Marca href={hrefInicio} nome={nome} onNavegar={onNavegar} />
       </div>
 
       <nav aria-label="Navegação principal" className="bl-nav">
@@ -133,11 +119,18 @@ function IconeMenu() {
   )
 }
 
+function IconeFechar() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="bl-menu-icon" fill="none">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function BarraLateral({
   secoes,
   hrefInicio = '/',
   nome = 'Manual do BEM',
-  assinatura = 'Brasileiro Emergente',
   secaoAdmin,
 }: BarraLateralProps) {
   const caminhoAtual = usePathname() ?? ''
@@ -146,12 +139,71 @@ export function BarraLateral({
   const aberto = abertoEm === caminhoAtual
   const dialogoRef = useRef<HTMLDialogElement>(null)
   const botaoRef = useRef<HTMLButtonElement>(null)
+  const cabecalhoRef = useRef<HTMLElement>(null)
+  const deslocamentoRef = useRef(0)
 
   useEffect(() => {
     const dialogo = dialogoRef.current
     if (!dialogo) return
     if (aberto && !dialogo.open) dialogo.showModal()
     if (!aberto && dialogo.open) dialogo.close()
+  }, [aberto])
+
+  // Cabeçalho fixo: a rolagem para baixo empurra o transform para cima na
+  // mesma proporção; a rolagem para cima traz o cabeçalho de volta.
+  useEffect(() => {
+    const cabecalho = cabecalhoRef.current
+    if (!cabecalho) return
+
+    const mediaMobile = window.matchMedia('(max-width: 1023.98px)')
+    const aplicar = (deslocamento: number) => {
+      deslocamentoRef.current = deslocamento
+      cabecalho.style.transform = `translate3d(0, ${-deslocamento}px, 0)`
+    }
+
+    const limiteDeRolagem = () =>
+      Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+
+    let ultimoY = Math.min(Math.max(window.scrollY, 0), limiteDeRolagem())
+    let agendado = false
+
+    if (aberto || !mediaMobile.matches) aplicar(0)
+
+    const aoRolar = () => {
+      if (agendado) return
+      agendado = true
+      window.requestAnimationFrame(() => {
+        agendado = false
+
+        if (aberto || !mediaMobile.matches) {
+          ultimoY = Math.min(Math.max(window.scrollY, 0), limiteDeRolagem())
+          if (deslocamentoRef.current !== 0) aplicar(0)
+          return
+        }
+
+        // Ignora o bounce/overscroll além dos limites reais da página.
+        const y = Math.min(Math.max(window.scrollY, 0), limiteDeRolagem())
+        const diferenca = y - ultimoY
+        ultimoY = y
+
+        const altura = cabecalho.offsetHeight || 0
+        const proximo =
+          y <= 0 ? 0 : Math.min(altura, Math.max(0, deslocamentoRef.current + diferenca))
+
+        if (proximo !== deslocamentoRef.current) aplicar(proximo)
+      })
+    }
+
+    const aoMudarMedia = () => {
+      if (!mediaMobile.matches) aplicar(0)
+    }
+
+    window.addEventListener('scroll', aoRolar, { passive: true })
+    mediaMobile.addEventListener('change', aoMudarMedia)
+    return () => {
+      window.removeEventListener('scroll', aoRolar)
+      mediaMobile.removeEventListener('change', aoMudarMedia)
+    }
   }, [aberto])
 
   const abrir = () => setAbertoEm(caminhoAtual)
@@ -163,20 +215,22 @@ export function BarraLateral({
 
   return (
     <>
-      <header className="bl bl-mobile-header">
-        <Marca href={hrefInicio} nome={nome} assinatura={assinatura} />
+      <header ref={cabecalhoRef} className="bl bl-mobile-header">
+        <Marca href={hrefInicio} nome={nome} />
         <button
           ref={botaoRef}
           type="button"
+          aria-label={aberto ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
           aria-expanded={aberto}
           aria-controls="menu-lateral"
           onClick={abrir}
           className="bl-menu-button"
         >
           <IconeMenu />
-          Menu
         </button>
       </header>
+
+      <div className="bl-mobile-header-espaco" aria-hidden="true" />
 
       <dialog
         ref={dialogoRef}
@@ -190,8 +244,13 @@ export function BarraLateral({
           <div className="bl-dialog-content">
             <div className="bl-dialog-top">
               <span className="bl-dialog-title">Menu</span>
-              <button type="button" onClick={fechar} className="bl-close-button">
-                Fechar
+              <button
+                type="button"
+                aria-label="Fechar menu de navegação"
+                onClick={fechar}
+                className="bl-close-button"
+              >
+                <IconeFechar />
               </button>
             </div>
             <div className="bl-dialog-scroll">
@@ -200,7 +259,6 @@ export function BarraLateral({
                 caminhoAtual={caminhoAtual}
                 hrefInicio={hrefInicio}
                 nome={nome}
-                assinatura={assinatura}
                 onNavegar={fechar}
                 secaoAdmin={secaoAdmin}
               />
@@ -215,7 +273,6 @@ export function BarraLateral({
           caminhoAtual={caminhoAtual}
           hrefInicio={hrefInicio}
           nome={nome}
-          assinatura={assinatura}
           secaoAdmin={secaoAdmin}
         />
       </aside>

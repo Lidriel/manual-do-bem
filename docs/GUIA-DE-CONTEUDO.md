@@ -12,7 +12,7 @@ No fim da barra lateral aparece a seção **ADMIN**:
 
 - **PAINEL administrativo** (`/admin/painel`) — visão geral com os atalhos.
 - **CONTEÚDOS adaptativos** (`/admin/conteudo`) — lista dos artigos e atalhos para Ajuda, Sobre, Dúvidas e Mídias.
-- **LABORATÓRIO** (`/admin/laboratorio`) — vitrine visual com dados de exemplo (somente admin).
+- **LABORATÓRIO de design** (`/admin/laboratorio`) — vitrine visual com dados de exemplo (somente admin).
 - **painel de USUÁRIOS** (`/admin/usuarios`) — contas do painel (somente admin).
 - **INSTRUÇÕES administrativas** (`/admin/instrucoes`) — resumo rápido destas dicas (somente admin).
 - **SAIR** (`/admin/sair`) — encerra a sessão.
@@ -81,11 +81,11 @@ A biblioteca **Mídias** fica dentro de **CONTEÚDOS adaptativos** (e em `/admin
 
 ## 5. Laboratório
 
-**LABORATÓRIO** (`/admin/laboratorio`, somente admin) é a vitrine visual com dados de exemplo para conferir tokens, componentes e telas. Funciona em qualquer ambiente, inclusive em produção, e não aparece no site público. `/laboratorio` apenas redireciona para lá. O laboratório não filtra trechos por perfil.
+**LABORATÓRIO de design** (`/admin/laboratorio`, somente admin) é a vitrine visual com dados de exemplo para conferir tokens, componentes e telas. Funciona em qualquer ambiente, inclusive em produção, e não aparece no site público. `/laboratorio` apenas redireciona para lá. O laboratório não filtra trechos por perfil.
 
 ## 6. Usuários
 
-Em **painel de USUÁRIOS** (`/admin/usuarios`, somente admin) você cria, edita e remove contas do painel. Papéis:
+Em **painel de USUÁRIOS** (`/admin/usuarios`, somente admin) você cria, edita e remove contas do painel. O ícone de pessoa acima da lista abre as configurações da sua conta (`/admin/usuarios/account`). Papéis:
 
 - **admin** — acessa tudo, inclusive Laboratório, Usuários e Instruções, e cria/edita contas.
 - **editor** — acessa o painel e os conteúdos (Artigos, Ajuda, Sobre, Dúvidas, Mídias); só vê a própria conta e não altera o próprio papel.

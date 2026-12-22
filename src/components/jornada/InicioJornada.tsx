@@ -34,12 +34,11 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-4">
-        <h1 className="max-w-3xl font-titulo text-4xl leading-[1.05] font-semibold tracking-tight text-texto text-balance sm:text-6xl">
-          Um manual que começa onde você está.
+        <h1 className="max-w-4xl font-titulo text-3xl leading-[1.05] font-semibold tracking-tight text-texto text-balance sm:text-6xl">
+          O Manual do Bem começa onde você está
         </h1>
-        <p className="max-w-2xl text-lg leading-relaxed text-texto-suave text-pretty">
-          Responda algumas perguntas e receba artigos e trechos na ordem que faz sentido para o seu
-          momento: primeiro sobrevivência e direitos, depois dívidas, trabalho e crescimento.
+        <p className="max-w-3xl text-xl leading-relaxed text-texto text-pretty">
+          Entregamos clareza e direcionamento personalizado para você evoluir financeiramente.
         </p>
       </header>
 
@@ -59,25 +58,56 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
           <p className="text-texto-suave">Carregando o que está guardado neste aparelho…</p>
         </Cartao>
       ) : !temPerfil ? (
-        <Cartao className="flex flex-col gap-4" destaque>
-          <Selo variante="destaque">Comece pelo Raio-X</Selo>
-          <h2 className="font-titulo text-3xl leading-tight font-semibold text-texto text-balance">
-            Monte o seu manual em poucos minutos
-          </h2>
-          <p className="leading-relaxed text-texto-suave text-pretty">
-            O Raio-X tem três etapas curtas e todas as perguntas são opcionais. Com as respostas, o
-            manual destaca os artigos e os trechos que mais combinam com a sua vida hoje.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <BotaoLink href={ROTAS_JORNADA.raiox}>Fazer o Raio-X</BotaoLink>
-            <BotaoLink href={ROTAS_JORNADA.artigos} variante="secundario">
-              Ver manual completo
-            </BotaoLink>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-stretch">
+          <Cartao className="flex min-w-0 flex-col gap-4" destaque>
+            <h2 className="text-center font-titulo text-2xl leading-tight font-semibold text-texto text-balance sm:text-3xl">
+              Personalize seu Manual do Bem
+            </h2>
+            <p className="my-auto text-center leading-relaxed text-texto-suave text-pretty">
+              Responda algumas perguntas para filtrar
+              <br />
+              conteúdo personalizado ao seu momento
+            </p>
+            <div className="flex justify-center">
+              <BotaoLink href={ROTAS_JORNADA.raiox} className="w-64" style={{ fontWeight: 400 }}>
+                <span className="font-bold">RAIO-X</span> financeiro
+              </BotaoLink>
+            </div>
+          </Cartao>
+          <div className="flex items-center gap-3 lg:flex-col lg:justify-center">
+            <span
+              aria-hidden="true"
+              className="h-px flex-1 bg-borda lg:h-auto lg:min-h-4 lg:w-px lg:flex-1"
+            />
+            <span className="text-base font-bold tracking-[0.06em] text-texto-suave">OU</span>
+            <span
+              aria-hidden="true"
+              className="h-px flex-1 bg-borda lg:h-auto lg:min-h-4 lg:w-px lg:flex-1"
+            />
           </div>
-          <p className="text-sm leading-relaxed text-texto-suave">
-            Suas respostas ficam só neste aparelho e podem ser apagadas quando você quiser.
-          </p>
-        </Cartao>
+          <Cartao className="flex min-w-0 flex-col gap-4">
+            <div className="my-auto flex flex-col gap-4">
+              <h2 className="text-center font-titulo text-2xl leading-tight font-semibold text-texto text-balance sm:text-3xl">
+                Veja todos os artigos
+              </h2>
+              <p className="text-center leading-relaxed text-texto-suave text-pretty">
+                Conheça a qualidade dos artigos sem a
+                <br />
+                personalização de ordem ou conteúdo
+              </p>
+            </div>
+            <div className="flex justify-center">
+              <BotaoLink
+                href={ROTAS_JORNADA.artigos}
+                variante="secundario"
+                className="w-64"
+                style={{ fontWeight: 400 }}
+              >
+                todos os <span className="font-bold">ARTIGOS</span>
+              </BotaoLink>
+            </div>
+          </Cartao>
+        </div>
       ) : (
         <div className="flex flex-col gap-4">
           <Cartao className="flex flex-col gap-4" destaque>
@@ -133,28 +163,32 @@ export function InicioJornada({ capitulos, canaisEmergencia }: InicioJornadaProp
         </div>
       )}
 
-      <Cartao className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Selo variante="alerta">Emergência</Selo>
-          <span className="text-xs text-texto-suave">Sempre a um toque</span>
-        </div>
-        <h2 className="font-titulo text-2xl leading-tight font-semibold text-texto text-balance">
-          Precisa de ajuda agora?
-        </h2>
-        <p className="text-texto-suave text-pretty">
-          Se há risco de fome, de perder a moradia, de violência ou de saúde, a ajuda vem antes de
-          qualquer conta.
+      <div className="flex flex-col gap-3">
+        <p className="text-center text-sm leading-relaxed text-texto-suave text-pretty sm:text-left">
+          Conteúdo educativo. Não substitui atendimento oficial (CRAS, Defensoria, Procon, saúde ou
+          emergência).
         </p>
-        <div>
-          <BotaoLink href={ROTAS_JORNADA.ajuda} variante="secundario">
-            Abrir canais de ajuda
-          </BotaoLink>
-        </div>
-      </Cartao>
 
-      <p className="text-sm leading-relaxed text-texto-suave">
-        Nada do que você responde ou lê sai deste aparelho.
-      </p>
+        <Cartao className="flex flex-col gap-3 pl-8 sm:pr-10 sm:pl-16">
+          <h2 className="text-center font-titulo text-2xl leading-tight font-semibold text-texto text-balance sm:-mb-1 sm:text-left">
+            Precisa de ajuda agora?
+          </h2>
+          <p className="text-center text-texto-suave text-pretty sm:text-left">
+            Acione os serviços de emergência aqui e descubra projetos sociais e atendimentos
+            gratuitos perto de você.
+          </p>
+          <div className="flex justify-center sm:justify-start">
+            <BotaoLink
+              href={ROTAS_JORNADA.ajuda}
+              variante="secundario"
+              className="w-64"
+              style={{ fontWeight: 400 }}
+            >
+              canais de <span className="font-bold">AJUDA</span>
+            </BotaoLink>
+          </div>
+        </Cartao>
+      </div>
     </div>
   )
 }
